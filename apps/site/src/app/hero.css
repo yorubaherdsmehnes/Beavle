@@ -163,8 +163,10 @@
   border: 1px solid var(--border-subtle);
 }
 
-/* Transparent header over top of hero until scrolled */
-.bh-header-clear {
+/* Transparent header over the top of the hero until scrolled.
+   The state lives on <html data-nav="top|scrolled">, set by a tiny inline script in layout.tsx before first paint and kept
+   fresh by Header.tsx. With no data-nav (no JS yet) the bar is the solid charcoal one, so it can never be missing. */
+html[data-nav="top"] .site-header {
   background-color: transparent !important;
   border-bottom-color: transparent !important;
 }
@@ -331,10 +333,10 @@
 .bh-fill { background-color: var(--ink-primary); }
 
 /* Header over the ivory hero: charcoal logo and menu icon until the page scrolls */
-.bh-header-clear { color: var(--ink-primary) !important; }
-.bh-header-clear img { filter: brightness(0); }
+html[data-nav="top"] .site-header { color: var(--ink-primary) !important; }
+html[data-nav="top"] .site-header img { filter: brightness(0); }
 .bh-hero .bh-controls a { color: var(--ink-muted) !important; }
-.bh-header-clear button { color: var(--ink-primary); }
+html[data-nav="top"] .site-header button { color: var(--ink-primary); }
 
 
 /* ---------- Phones: tight stack (title, body, button), pagination just under the button ---------- */

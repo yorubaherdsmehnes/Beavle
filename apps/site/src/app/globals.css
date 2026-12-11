@@ -124,6 +124,7 @@ body {
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  overflow-x: clip; /* clip (not hidden) so body never becomes a scroll container, which can break position: sticky */
   font-variant-numeric: tabular-nums;
 }
 
@@ -489,3 +490,6 @@ body {
   vertical-align: baseline;
   margin-inline: 0.04em;
 }
+/* Engine name as the heading of an engine card: the wordmark at a clear, readable size. */
+.engine-mark { font-size: 1.6rem; line-height: 1; margin: 2px 0 12px; }
+.engine-mark .wm { height: 1em; margin-inline: 0; }

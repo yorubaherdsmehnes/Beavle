@@ -79,7 +79,7 @@ export const ENGINES = [
   { name: "NCID", desc: "Construction activity and timeline data." },
   { name: "DCID", desc: "Planning control benchmarks. Permits come from the planning authority." },
   { name: "BMED", desc: "Building material price benchmarks, updated often." },
-];
+] as const;
 
 export const NON_RELIANCE =
   "BEAVLE outputs, district comparisons, cost benchmarks, and documentation risk indicators are private decision-support tools. They do not constitute legal opinions, statutory land-registry searches, architectural or quantity-surveying sign-off, or guaranteed investment or development outcomes.";

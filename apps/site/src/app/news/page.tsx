@@ -2,6 +2,7 @@ import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import { SubPage } from "@/components/SubPage";
 import { WithTm } from "@/components/Tm";
+import { ModuleWordmark } from "@/components/ModuleWordmark";
 import { SuiteCard } from "@/components/SuiteCard";
 import { SUITES, ENGINES, ROLLOUT, VAT_NOTE } from "@/config/landing";
 
@@ -27,7 +28,11 @@ export default function NewsPage() {
         <Link href="/modules#engines" className="intent-card">
           <div>
             <div className="intent-tag">PROPRIETARY ENGINES</div>
-            <div className="intent-title">{ENGINES.map((e) => e.name).join(", ")}</div>
+            <div className="intent-title">
+              {ENGINES.map((e, i) => (
+                <span key={e.name}>{i > 0 && ", "}<ModuleWordmark name={e.name} /></span>
+              ))}
+            </div>
             <p className="intent-desc">Decision-support benchmarks that sit behind the modules.</p>
           </div>
           <span className="intent-cta">See engines</span>

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-// The six module wordmarks, each with its TM mark at the top right (drawn into the SVG, in the same face). Each one is an SVG in /public/wordmarks, drawn in the current text colour
+// The six module wordmarks and the three engine wordmarks. Each module one has its TM mark at the top right (drawn into the SVG, in the same face). Each one is an SVG in /public/wordmarks, drawn in the current text colour
 // (CSS mask), so it reads on ivory and on charcoal without a second file. The plain name stays in the
 // page as screen-reader text, so search, copy and paste and assistive tech still see the word.
 export const WORDMARKS = {
@@ -10,6 +10,10 @@ export const WORDMARKS = {
   WaVES: { slug: "waves", ratio: 6.862 },
   SiteOS: { slug: "siteos", ratio: 6.494 },
   OrbitOS: { slug: "orbitos", ratio: 7.19 },
+  // The three engines. Same mechanism, but no TM mark: these are internal engine names, not products.
+  NCID: { slug: "ncid", ratio: 3.907 },
+  DCID: { slug: "dcid", ratio: 3.958 },
+  BMED: { slug: "bmed", ratio: 5.149 },
 } as const;
 
 export type ModuleName = keyof typeof WORDMARKS;

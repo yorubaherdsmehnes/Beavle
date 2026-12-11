@@ -1,5 +1,6 @@
 import { pageMeta } from "@/lib/seo";
 import { SubPage } from "@/components/SubPage";
+import { ModuleWordmark } from "@/components/ModuleWordmark";
 import { ENGINES, NON_RELIANCE } from "@/config/landing";
 
 export const metadata = pageMeta({
@@ -18,7 +19,7 @@ export default function EnginesPage() {
       <div className="intel-grid" style={{ marginTop: 0 }}>
         {ENGINES.map((e) => (
           <div key={e.name} className="intel-item">
-            <h2 style={{ fontSize: "0.95rem", fontWeight: 700, marginBottom: 6 }}>{e.name}</h2>
+            <h2 className="engine-mark"><ModuleWordmark name={e.name} /></h2>
             <p>{e.desc}</p>
           </div>
         ))}

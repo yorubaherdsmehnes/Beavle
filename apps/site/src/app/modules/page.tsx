@@ -3,6 +3,7 @@ import { pageMeta } from "@/lib/seo";
 import { SubPage } from "@/components/SubPage";
 import { MiniHero } from "@/components/MiniHero";
 import { WithTm } from "@/components/Tm";
+import { ModuleWordmark } from "@/components/ModuleWordmark";
 import { ENGINES, MODULES, NON_RELIANCE, moduleSlug } from "@/config/landing";
 import { LIVE_DEMOS } from "@/config/site";
 
@@ -62,7 +63,7 @@ export default function ModulesPage() {
         <div className="intel-grid engine-grid" style={{ marginTop: 16 }}>
           {ENGINES.map((e) => (
             <div key={e.name} className="intel-item">
-              <h2 style={{ fontSize: "0.95rem", fontWeight: 700, marginBottom: 6 }}>{e.name}</h2>
+              <h2 className="engine-mark"><ModuleWordmark name={e.name} /></h2>
               <p>{e.desc}</p>
             </div>
           ))}

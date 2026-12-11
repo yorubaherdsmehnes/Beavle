@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { pageMeta } from "@/lib/seo";
 import { SubPage } from "@/components/SubPage";
 import { WithTm } from "@/components/Tm";
+import { ModuleWordmark } from "@/components/ModuleWordmark";
 import { MODULES, moduleSlug } from "@/config/landing";
 import { LIVE_DEMOS } from "@/config/site";
 
@@ -35,7 +36,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
         <p className="card-desc"><WithTm text={mod.demo.detail} /></p>
         <p className="tax-note">Available in: {mod.plans}</p>
         <div className="disclaimer-banner">
-          <strong>Architecture Note:</strong> Proprietary backend engines (NCID, DCID, BMED) power analytical benchmarks behind the scenes without exposing raw internal datasets. Outputs are for decision support only.
+          <strong>Architecture Note:</strong> Proprietary backend engines (<ModuleWordmark name="NCID" />, <ModuleWordmark name="DCID" />, <ModuleWordmark name="BMED" />) power analytical benchmarks behind the scenes without exposing raw internal datasets. Outputs are for decision support only.
         </div>
         <div className="flex flex-wrap gap-2.5" style={{ marginTop: 16 }}>
           {LIVE_DEMOS[moduleSlug(mod.name)] ? (

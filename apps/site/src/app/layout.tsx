@@ -41,6 +41,10 @@ export const viewport: Viewport = {
   themeColor: "#111413",
 };
 
+// Runs before the first paint: sets html[data-nav] from the scroll position and keeps it current from then on (scroll,
+// back/forward cache restores), without waiting for React to hydrate. See Header.tsx and the .site-header rules in hero.css.
+const NAV_STATE_SCRIPT = `(function(){var d=document.documentElement;function s(){d.dataset.nav=window.scrollY>20?"scrolled":"top"}s();addEventListener("scroll",s,{passive:true});addEventListener("pageshow",s)})()`;
+
 const jsonLd = {
   "@context": "https://schema.org",
   "@graph": [
@@ -51,8 +55,9 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={inter.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="page-shell isolate bg-bg text-ink">
+        <script dangerouslySetInnerHTML={{ __html: NAV_STATE_SCRIPT }} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-white">
           Skip to content
         </a>

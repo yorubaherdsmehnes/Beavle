@@ -3,6 +3,7 @@ import { pageMeta } from "@/lib/seo";
 import { SITE } from "@/config/site";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { GlowZone } from "@/components/GlowZone";
+import { WithTm } from "@/components/Tm";
 import { ENGINES, MODULES, SUITES } from "@/config/landing";
 
 export const metadata = pageMeta({
@@ -36,7 +37,7 @@ export default function HomePage() {
                 <Link key={e.href} href={e.href} className="intent-card">
                   <div>
                     <div className="intent-title">{e.title}</div>
-                    <p className="intent-desc">{e.desc}</p>
+                    <p className="intent-desc"><WithTm text={e.desc} /></p>
                   </div>
                   <span className="intent-cta">{e.cta}</span>
                 </Link>
