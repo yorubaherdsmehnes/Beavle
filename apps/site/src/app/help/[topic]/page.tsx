@@ -24,8 +24,7 @@ export default async function HelpTopicPage({ params }: { params: Promise<{ topi
   return (
     <SubPage
       kicker="HELP DESK"
-      title={`BEAVLE ${topic}`}
-      sub={topic === "CONTACT" ? "CONTACT" : HELP_LABELS[topic]}
+      title={topic}
       back={{ href: "/help", label: "Help desk" }}
     >
       <div className="form-panel">
