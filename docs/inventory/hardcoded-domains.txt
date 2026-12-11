@@ -1,0 +1,126 @@
+app_beavle/src/shared/SubscribeCard.tsx:101:  // /plans page on app.beavle.com; restore that from git history when
+app_beavle/src/shared/layout/BrandLogo.tsx:7:  href = "https://www.beavle.com",
+app_beavle/src/app/api/engine/[...path]/route.ts:43:const DEFAULT_BEAVLE_API_URL = "https://api.beavle.com/api/v1";
+app_beavle/src/app/layout.tsx:45:  metadataBase: new URL("https://app.beavle.com"),
+app_beavle/src/domains/homes/HomesEngineHeader.tsx:170:                "https://app.beavle.com/viability",
+app_beavle/src/domains/homes/HomesEngineInputsSection.tsx:931:                      "https://app.beavle.com/viability",
+app_beavle/src/lib/allowed-origins.ts:8:  "https://app.beavle.com",
+app_beavle/src/lib/allowed-origins.ts:9:  "https://beavle.com",
+app_beavle/src/lib/allowed-origins.ts:10:  "https://www.beavle.com",
+app_beavle/src/lib/allowed-origins.ts:11:  "https://app.eazybuild.ng",
+app_beavle/src/lib/allowed-origins.ts:12:  "https://eazybuild.ng",
+app_beavle/src/lib/allowed-origins.ts:13:  "https://www.eazybuild.ng",
+app_beavle/src/lib/allowed-origins.ts:14:  "https://cms.eazybuild.ng",
+app_beavle/src/lib/notify-neither.ts:60:    "A new Neither-path submission came in from app.eazybuild.ng.",
+app_beavle/src/lib/notify-neither.ts:69:    <p>A new Neither-path submission came in from app.eazybuild.ng.</p>
+app_eazybuild/src/shared/SubscribeCard.tsx:59:  // /plans page on app.eazybuild.ng; restore that from git history when
+app_eazybuild/src/shared/layout/BrandLogo.tsx:3:// Single source of truth for rendering the eazybuild.ng brand in nav
+app_eazybuild/src/shared/layout/BrandLogo.tsx:39:  href = "https://www.eazybuild.ng",
+app_eazybuild/src/shared/layout/BrandLogo.tsx:51:      aria-label="eazybuild.ng"
+app_eazybuild/src/shared/layout/BrandLogo.tsx:58:          alt="eazybuild.ng"
+app_eazybuild/src/shared/layout/BrandLogo.tsx:79:          alt="eazybuild.ng"
+app_eazybuild/src/config/constants/ads.json:41:      "clickUrl": "https://eazybuild.ng",
+app_eazybuild/src/config/constants/ads.json:52:      "clickUrl": "https://app.eazybuild.ng/plans",
+app_eazybuild/src/config/constants/ads.json:63:      "clickUrl": "https://app.eazybuild.ng/plans",
+app_eazybuild/src/config/constants/ads.json:74:      "clickUrl": "https://eazybuild.ng",
+app_eazybuild/src/config/constants/ads.json:85:      "clickUrl": "https://app.eazybuild.ng/plans",
+app_eazybuild/src/config/constants/ads.json:96:      "clickUrl": "https://eazybuild.ng",
+app_eazybuild/src/config/constants/ads.json:107:      "clickUrl": "https://eazybuild.ng",
+app_eazybuild/src/config/constants/ads.json:118:      "clickUrl": "https://eazybuild.ng",
+app_eazybuild/src/config/constants/ads.json:129:      "clickUrl": "https://eazybuild.ng",
+app_eazybuild/src/config/constants/ads.json:140:      "clickUrl": "https://eazybuild.ng",
+app_eazybuild/src/config/constants/ads.json:151:      "clickUrl": "https://eazybuild.ng",
+app_eazybuild/src/config/site.ts:3:export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://beavle.com").replace(/\/$/, "");
+app_eazybuild/src/config/site.ts:4:export const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://app.eazybuild.ng").replace(/\/$/, "");
+app_eazybuild/src/config/site.ts:5:export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@beavle.com";
+app_eazybuild/src/app/begin/page.tsx:11:  title: "BEGiN — Bill of Quantities | eazybuild.ng",
+app_eazybuild/src/app/robots.ts:3:const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://eazybuild.ng").replace(/\/$/, "");
+app_eazybuild/src/app/auth/callback/route.ts:9://     https://app.eazybuild.ng@evil.com, i.e. an open redirect on a
+app_eazybuild/src/app/api/eb/[...path]/route.ts:87:  const baseUrl = (process.env.EAZYBUILD_API_URL || "https://api.eazybuild.ng").replace(/\/+$/, "");
+app_eazybuild/src/app/(app)/projects/page.tsx:3:export const metadata = { title: "Projects | eazybuild.ng" };
+app_eazybuild/src/app/(app)/account/profile/page.tsx:3:export const metadata = { title: "Profile | eazybuild.ng" };
+app_eazybuild/src/app/(app)/account/plan/page.tsx:4:export const metadata = { title: "Plan | eazybuild.ng" };
+app_eazybuild/src/app/(app)/account/legal/page.tsx:4:export const metadata = { title: "Legal | eazybuild.ng" };
+app_eazybuild/src/app/(app)/account/security/page.tsx:4:export const metadata = { title: "Security | eazybuild.ng" };
+app_eazybuild/src/app/(app)/idraw/page.tsx:9:  title: "iDRAW — Plan Drawing & 3D Model Engine | eazybuild.ng",
+app_eazybuild/src/app/(app)/idraw/cost/page.tsx:7:  title: "Total cost | iDRAW | eazybuild.ng",
+app_eazybuild/src/app/login/page.tsx:169:  // ?next=: back to whatever app.eazybuild.ng page the person was on
+app_eazybuild/src/app/login/page.tsx:177:  // client, or eazybuild.ng's marketing site can't redirect anywhere),
+app_eazybuild/src/app/login/page.tsx:203:  //  - Sign-in: back to the app.eazybuild.ng page they started on, if
+app_eazybuild/src/app/login/page.tsx:484:            alt="eazybuild.ng"
+app_eazybuild/src/app/login/page.tsx:727:            href="https://www.eazybuild.ng/terms"
+app_eazybuild/src/app/login/page.tsx:736:            href="https://www.eazybuild.ng/privacy"
+app_eazybuild/src/app/login/IdrawShowcase.tsx:33:          eazybuild.ng · iDRAW
+app_eazybuild/src/app/layout.tsx:34:  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://eazybuild.ng"),
+app_eazybuild/src/app/layout.tsx:35:  title: { default: "eazybuild.ng", template: "%s | eazybuild.ng" },
+app_eazybuild/src/app/layout.tsx:37:  applicationName: "eazybuild.ng",
+app_eazybuild/src/app/sitemap.ts:3:const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://eazybuild.ng").replace(/\/$/, "");
+app_eazybuild/src/domains/plan/components/IDrawLoader.tsx:32:const COOKIE_POLICY_URL = "https://www.eazybuild.ng/cookies";
+app_eazybuild/src/domains/plan/components/IDrawLoader.tsx:33:const PRIVACY_POLICY_URL = "https://www.eazybuild.ng/privacy";
+app_eazybuild/src/domains/plan/components/IDrawLoader.tsx:34:const TERMS_URL = "https://www.eazybuild.ng/terms";
+app_eazybuild/src/domains/account/components/LegalContent.tsx:57:    else window.open("https://www.eazybuild.ng/cookies", "_blank", "noopener,noreferrer");
+app_eazybuild/src/domains/account/components/LegalLinks.tsx:4:// the right one without opening all three. All open in a new tab (they live on eazybuild.ng's marketing site).
+app_eazybuild/src/domains/account/components/LegalLinks.tsx:10:  { label: "Privacy Policy", blurb: "What we collect, why we collect it, and how we look after it.", href: "https://www.eazybuild.ng/priv
+app_eazybuild/src/domains/account/components/LegalLinks.tsx:11:  { label: "Terms & Conditions", blurb: "The rules for using eazybuild, for you and for us.", href: "https://www.eazybuild.ng/terms", Ico
+app_eazybuild/src/domains/account/components/LegalLinks.tsx:12:  { label: "Cookie Policy", blurb: "Which cookies the site uses, and what each one is for.", href: "https://www.eazybuild.ng/cookies", Ic
+app_eazybuild/src/lib/allowed-origins.ts:8:  "https://app.eazybuild.ng",
+app_eazybuild/src/lib/allowed-origins.ts:9:  "https://eazybuild.ng",
+app_eazybuild/src/lib/allowed-origins.ts:10:  "https://www.eazybuild.ng",
+app_eazybuild/src/lib/allowed-origins.ts:11:  "https://cms.eazybuild.ng",
+app_eazybuild/src/lib/marketer-invite/sendApprovalAlert.ts:25://                          e.g. https://app.eazybuild.ng (no trailing slash).
+app_eazybuild/src/lib/marketer-invite/sendApprovalAlert.ts:84:    "New marketer interest submission on app.eazybuild.ng.",
+app_eazybuild/src/lib/marketer-invite/sendApprovalAlert.ts:98:    <p>New marketer interest submission on app.eazybuild.ng.</p>
+app_eazybuild/src/lib/marketer-invite/sendProspectInvite.ts:24://                          e.g. https://app.eazybuild.ng (no trailing slash).
+app_eazybuild/src/lib/ads/sendAdInquiryAlert.ts:77:    "New advertiser inquiry on app.eazybuild.ng.",
+app_eazybuild/src/lib/ads/sendAdInquiryAlert.ts:93:    <p>New advertiser inquiry on app.eazybuild.ng.</p>
+app_eazybuild/src/core/consent/consent.ts:30:export const DECLINE_URL = "https://www.eazybuild.ng/about";
+app_eazybuild/public/manifest.json:2:  "name": "eazybuild.ng — QuESTT, BEGiN, HOMES & WaVES",
+app_eazybuild/public/manifest.json:3:  "short_name": "eazybuild.ng",
+app_eazybuild/tests/apiProxies.test.ts:40:    process.env.BEAVLE_API_URL = "https://api.beavle.com";
+app_eazybuild/tests/apiProxies.test.ts:42:    process.env.EAZYBUILD_API_URL = "https://api.eazybuild.ng";
+app_eazybuild/tests/apiProxies.test.ts:69:      makeNextRequest("https://app.eazybuild.ng/api/engine/viability/gfa", {
+app_eazybuild/tests/apiProxies.test.ts:79:      makeNextRequest("https://app.eazybuild.ng/api/eb/entitlements/check", {
+app_eazybuild/tests/apiProxies.test.ts:105:      makeNextRequest("https://app.eazybuild.ng/api/engine/admin/secret"),
+app_eazybuild/tests/apiProxies.test.ts:111:      makeNextRequest("https://app.eazybuild.ng/api/eb/webhooks/paystack", {
+app_eazybuild/tests/apiProxies.test.ts:136:      makeNextRequest("https://app.eazybuild.ng/api/engine/dci/.."),
+app_eazybuild/tests/apiProxies.test.ts:142:      makeNextRequest("https://app.eazybuild.ng/api/eb/constants/.."),
+app_eazybuild/tests/apiProxies.test.ts:149:  it("strips tier, app_metadata, role, and is_pro recursively and never forwards browser Authorization to api.beavle.com", async () => {
+app_eazybuild/tests/apiProxies.test.ts:164:      makeNextRequest("https://app.eazybuild.ng/api/engine/viability/gfa", {
+app_eazybuild/tests/apiProxies.test.ts:170:          origin: "https://app.eazybuild.ng",
+app_eazybuild/tests/apiProxies.test.ts:192:    expect(calledUrl).toBe("https://api.beavle.com/api/v1/viability/gfa");
+app_eazybuild/tests/cookieConsent.test.ts:71:    expect(c.DECLINE_URL).toBe("https://www.eazybuild.ng/about");
+app_eazybuild/apps/api/src/index.ts:29:  baseUrl: process.env.BEAVLE_API_URL ?? "https://api.beavle.com",
+app_eazybuild/apps/api/src/index.ts:72:    service: "api.eazybuild.ng",
+app_eazybuild/apps/api/src/index.ts:73:    upstream: "https://api.beavle.com",
+beavle_site/src/components/InstallAppButton.tsx:11:// It opens this site's own /install page (beavle.com/install), which lists every module as
+beavle_site/src/config/units.ts:57:    href: "https://eazybuild.ng",
+beavle_site/src/config/site.ts:3:export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://beavle.com").replace(/\/$/, "");
+beavle_site/src/config/site.ts:4:export const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://app.beavle.com").replace(/\/$/, "");
+beavle_site/src/config/site.ts:6:export const APP_INSTALL_URL = (process.env.NEXT_PUBLIC_PWA_URL ?? "https://app.beavle.com").replace(/\/$/, "");
+beavle_site/src/config/site.ts:7:export const CONTACT_EMAIL = process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "hello@beavle.com";
+beavle_site/src/app/terms/TermsOfUseContent.tsx:13:      <div><span data-custom-class="body_text">We operate the website <a target="_blank" data-custom-class="link" href="https://beavle.com">https://b
+beavle_site/src/app/terms/TermsOfUseContent.tsx:14:      <div><span data-custom-class="body_text">You can contact us by email at <a target="_blank" data-custom-class="link" href="mailto:hello@beavle.c
+beavle_site/src/app/terms/TermsOfUseContent.tsx:64:      <div><span data-custom-class="body_text">If you wish to make any use of the Services, Content, or Marks other than as set out in this section o
+beavle_site/src/app/terms/TermsOfUseContent.tsx:143:      <div><span data-custom-class="body_text">You may terminate your account at any time from your account settings, or by contacting us at <a targ
+beavle_site/src/app/terms/TermsOfUseContent.tsx:154:      <div><span data-custom-class="body_text">All subscription fees are non-refundable, except where required by applicable Nigerian law. If you be
+beavle_site/src/app/terms/TermsOfUseContent.tsx:217:      <div><span data-custom-class="body_text">Email: <a target="_blank" data-custom-class="link" href="mailto:hello@beavle.com">hello@beavle.com</a
+beavle_site/src/app/terms/TermsOfUseContent.tsx:218:      <div><span data-custom-class="body_text">Online: <a target="_blank" data-custom-class="link" href="https://beavle.com/contact">https://beavle.
+beavle_site/src/app/cookies/CookiePolicyContent.tsx:11:      <div><span data-custom-class="body_text">This Cookie Policy explains how Beavle ("<strong>Company</strong>," "<strong>we</strong>," "<stron
+beavle_site/src/app/cookies/CookiePolicyContent.tsx:34:        <div><strong>Provider:</strong> .app.beavle.com</div>
+beavle_site/src/app/cookies/CookiePolicyContent.tsx:48:        <div><strong>Provider:</strong> .beavle.com</div>
+beavle_site/src/app/cookies/CookiePolicyContent.tsx:56:        <div><strong>Provider:</strong> .beavle.com</div>
+beavle_site/src/app/cookies/CookiePolicyContent.tsx:65:        <div><strong>Provider:</strong> .beavle.com</div>
+beavle_site/src/app/cookies/CookiePolicyContent.tsx:106:      <div><span data-custom-class="body_text">If you have any questions about our use of cookies or other technologies, please email us at <a t
+beavle_site/src/app/privacy/PrivacyPolicyContent.tsx:10:      <div><span data-custom-class="body_text">This Privacy Notice for Beavle ("we," "us," or "our"), describes how and why we might access, col
+beavle_site/src/app/privacy/PrivacyPolicyContent.tsx:11:      <div><span data-custom-class="body_text"><strong>Questions or concerns?</strong> Reading this Privacy Notice will help you understand your
+beavle_site/src/app/privacy/PrivacyPolicyContent.tsx:151:      <div><span data-custom-class="body_text">We do not knowingly collect, solicit data from, or market to children under 18 years of age or t
+beavle_site/src/app/privacy/PrivacyPolicyContent.tsx:161:      <li><span data-custom-class="body_text"><strong>Online:</strong> <a target="_blank" data-custom-class="link" href="https://beavle.com/con
+beavle_site/src/app/privacy/PrivacyPolicyContent.tsx:162:      <li><span data-custom-class="body_text"><strong>Email:</strong> <a target="_blank" data-custom-class="link" href="mailto:hello@beavle.com
+beavle_site/src/app/privacy/PrivacyPolicyContent.tsx:182:      <div><span data-custom-class="heading_2"><h3>Account Information</h3></span><span data-custom-class="body_text">If you would at any time 
+beavle_site/src/app/privacy/PrivacyPolicyContent.tsx:184:      <div><span data-custom-class="body_text">If you have questions or comments about your privacy rights, you may email us at <a target="_bla
+beavle_site/src/app/privacy/PrivacyPolicyContent.tsx:227:      <div><span data-custom-class="heading_2"><h3>How to Exercise Your Rights</h3></span><span data-custom-class="body_text">To exercise these
+beavle_site/src/app/privacy/PrivacyPolicyContent.tsx:239:      <span data-custom-class="body_text">If you have questions or comments about this notice, you may email us at <a target="_blank" data-cust
+beavle_site/src/app/privacy/PrivacyPolicyContent.tsx:247:      <span data-custom-class="body_text">Based on the applicable laws of your country or state of residence in the US, you may have the right 
+beavle_site/src/domains/homes/HomesEngineHeader.tsx:170:                "https://app.beavle.com/viability",
+beavle_site/src/domains/homes/HomesEngineInputsSection.tsx:773:                      "https://app.beavle.com/viability",
+beavle_site/README.md:26:- `public/llms.txt`, `public/llms-full.txt`  AI-readable summaries (hard-coded to https://beavle.com)

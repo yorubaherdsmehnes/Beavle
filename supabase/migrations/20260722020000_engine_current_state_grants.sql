@@ -1,0 +1,23 @@
+-- supabase/migrations/20260722020000_engine_current_state_grants.sql
+--
+-- Follow-up to 20260722010000_engine_current_state.sql.
+--
+-- RLS policies only ever narrow which ROWS a role can touch, Postgres
+-- still checks table-level privileges first, and denies access outright
+-- (42501 "permission denied for table") if the role has none, before RLS
+-- policies ever get evaluated. entitlements.sql and every other existing
+-- table here work without an explicit grant because this project's
+-- default privileges (set up once, for whichever role originally
+-- provisioned the project via the Studio table editor) already cover
+-- anon/authenticated/service_role for tables created that way. This
+-- table was created via a plain migration instead, which doesn't pick up
+-- those defaults, hence the explicit grants below.
+--
+-- authenticated gets exactly the operations its RLS policies allow for
+-- (select/insert/update/delete, all scoped to auth.uid() = user_id).
+-- anon is deliberately NOT granted anything: an unauthenticated user has
+-- no user_id to key on, so useEngineSession.ts never calls this table
+-- for a signed-out session in the first place (see its signed-out
+-- fallback), there's nothing for anon to legitimately do here.
+
+grant select, insert, update, delete on engine_current_state to authenticated;
