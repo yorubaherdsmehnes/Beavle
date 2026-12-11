@@ -7,7 +7,7 @@ export function SubPage({
   kicker, title, sub, back, theme = "bridge", variant, actions, children,
 }: {
   kicker: string;
-  title: string;
+  title: ReactNode;
   sub?: ReactNode;
   back?: { href: string; label: string };
   theme?: MiniHeroTheme;

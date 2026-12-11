@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { pageMeta } from "@/lib/seo";
 import { SubPage } from "@/components/SubPage";
 import { WithTm } from "@/components/Tm";
-import { ModuleWordmark } from "@/components/ModuleWordmark";
+import { ModuleWordmark, type ModuleName } from "@/components/ModuleWordmark";
 import { MODULES, moduleSlug } from "@/config/landing";
 import { LIVE_DEMOS } from "@/config/site";
 
@@ -27,7 +27,12 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
   return (
     <SubPage
       kicker={mod.code}
-      title={`${mod.name}™ Workflow Preview`}
+      title={
+        <>
+          <span className="mh-mark"><ModuleWordmark name={mod.name as ModuleName} /></span>
+          <span className="mh-mark-sub">Workflow Preview</span>
+        </>
+      }
       sub={mod.desc}
       back={{ href: "/modules", label: "All modules" }}
     >

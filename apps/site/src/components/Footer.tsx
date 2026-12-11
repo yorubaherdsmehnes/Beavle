@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
-import { ModuleWordmark } from "./ModuleWordmark";
 import { CONTACT_EMAIL } from "@/config/site";
 import { COMPANY, HELP_TOPICS, SUITES, helpSlug, suiteSlug } from "@/config/landing";
 
@@ -42,7 +41,7 @@ export function Footer() {
                 {HELP_TOPICS.map((t) => (
                   <li key={t}><Link className={LINK} href={`/help/${helpSlug(t)}`}>{HELP_LINK_LABELS[t]}</Link></li>
                 ))}
-                <li><Link className={LINK} href="/modules#engines"><ModuleWordmark name="NCID" />, <ModuleWordmark name="DCID" /> &amp; <ModuleWordmark name="BMED" /> engines</Link></li>
+                <li><Link className={LINK} href="/modules#engines">NCID, DCID &amp; BMED engines</Link></li>
                 <li><a className={LINK} href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
               </ul>
             </div>

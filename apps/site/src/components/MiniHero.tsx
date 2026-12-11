@@ -40,7 +40,7 @@ export function MiniHero({
   variant?: "default" | "feature";
   id?: string;
   kicker: string;
-  title: string;
+  title: ReactNode;
   sub?: ReactNode;
   back?: { href: string; label: string };
   children?: ReactNode;

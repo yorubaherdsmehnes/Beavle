@@ -468,6 +468,21 @@ html[data-nav="top"] .site-header button { color: var(--ink-primary); }
 .mh-title { font-size: clamp(2.25rem, 6vw, 3.5rem); line-height: 1.1; margin-bottom: 12px; }
 .mh-section .mh-title { font-size: clamp(1.875rem, 4.5vw, 2.75rem); }
 .mh-sub { font-size: clamp(1.0625rem, 2.4vw, 1.3125rem); line-height: 1.55; max-width: 52ch; }
+
+/* Module preview pages: the module's wordmark is the title, with "Workflow Preview" as a small label under it. */
+.mh-mark { display: block; font-size: clamp(2.75rem, 11vw, 4.5rem); line-height: 1; }
+.mh-mark .wm { height: 0.8em; max-width: 100%; margin-inline: 0; }
+.mh-mark-sub {
+  display: block;
+  margin-top: 16px;
+  font-family: var(--font-body);
+  font-size: clamp(0.75rem, 1.8vw, 0.875rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--accent-ink);
+}
 .mh-actions { margin-top: 24px; }
 
 /* Thin light grey rule where the navbar ends and the mini hero begins */
