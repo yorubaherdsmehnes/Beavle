@@ -4,6 +4,7 @@ import { pageMeta } from "@/lib/seo";
 import { SubPage } from "@/components/SubPage";
 import { WithTm } from "@/components/Tm";
 import { MODULES, moduleSlug } from "@/config/landing";
+import { LIVE_DEMOS } from "@/config/site";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -37,7 +38,10 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
           <strong>Architecture Note:</strong> Proprietary backend engines (NCID, DCID, BMED) power analytical benchmarks behind the scenes without exposing raw internal datasets. Outputs are for decision support only.
         </div>
         <div className="flex flex-wrap gap-2.5" style={{ marginTop: 16 }}>
-          <Link href="/suites" className="btn btn-primary no-underline">View Suite Access</Link>
+          {LIVE_DEMOS[moduleSlug(mod.name)] ? (
+            <a href={LIVE_DEMOS[moduleSlug(mod.name)]} className="btn btn-primary no-underline">Try the live demo</a>
+          ) : null}
+          <Link href="/suites" className={LIVE_DEMOS[moduleSlug(mod.name)] ? "btn btn-quiet no-underline" : "btn btn-primary no-underline"}>View Suite Access</Link>
           <Link href="/modules" className="btn btn-quiet no-underline">All Modules</Link>
         </div>
       </div>

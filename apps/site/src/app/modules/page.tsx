@@ -4,6 +4,7 @@ import { SubPage } from "@/components/SubPage";
 import { MiniHero } from "@/components/MiniHero";
 import { WithTm } from "@/components/Tm";
 import { ENGINES, MODULES, NON_RELIANCE, moduleSlug } from "@/config/landing";
+import { LIVE_DEMOS } from "@/config/site";
 
 export const metadata = pageMeta({
   title: "Modules & Engines",
@@ -34,7 +35,11 @@ export default function ModulesPage() {
           <article key={m.name} className="surface-card">
             <div>
               <h2 className="card-title" style={{ display: "inline" }}><WithTm text={m.name} /></h2>
-<Link href={`/modules/${moduleSlug(m.name)}`} className="action-chip" style={{ float: "right" }}>DEMO</Link>
+{LIVE_DEMOS[moduleSlug(m.name)] ? (
+                <a href={LIVE_DEMOS[moduleSlug(m.name)]} className="action-chip" style={{ float: "right" }}>DEMO</a>
+              ) : (
+                <Link href={`/modules/${moduleSlug(m.name)}`} className="action-chip" style={{ float: "right" }}>DEMO</Link>
+              )}
               <p className="card-desc">{m.desc}</p>
             </div>
             <span className="tax-note">{m.plans}</span>
