@@ -32,7 +32,7 @@ export default function ModulesPage() {
         </>
       }
     >
-      <div id="modules" className="cards-grid-3">
+      <div id="modules" className="cards-grid-3 mod-grid">
         {MODULES.map((m) => {
           const slug = moduleSlug(m.name);
           const live = LIVE_DEMOS[slug];
@@ -66,7 +66,7 @@ export default function ModulesPage() {
           title="Internal engines"
           sub="These run on our servers. You see the results, not the raw data."
         />
-        <div className="intel-grid" style={{ marginTop: 16 }}>
+        <div className="intel-grid engine-grid" style={{ marginTop: 16 }}>
           {ENGINES.map((e) => (
             <div key={e.name} className="intel-item">
               <h2 style={{ fontSize: "0.95rem", fontWeight: 700, marginBottom: 6 }}>{e.name}</h2>

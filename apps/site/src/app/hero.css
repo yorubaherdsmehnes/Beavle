@@ -501,32 +501,89 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 52px;
-  padding: 0 30px;
+  min-height: 56px;
+  padding: 0 34px;
   border-radius: var(--radius-pill);
-  border: 1px solid transparent;
+  border: 2px solid var(--btn-color);
+  background-color: transparent;
+  color: var(--btn-ink, var(--btn-color));
   font-family: var(--font-body);
-  font-size: 0.9375rem;
+  font-size: 1.125rem;
   font-weight: 600;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.005em;
   text-decoration: none;
   white-space: nowrap;
-  color: var(--ink-inverse);
-  box-shadow: 0 2px 6px rgba(17, 20, 19, 0.16);
-  transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s;
 }
-.mh-btn-primary { background-color: var(--accent-terracotta); }
-.mh-btn-primary:hover { background-color: var(--accent-hover); }
-.mh-btn-dark { background-color: var(--surface-charcoal); }
-.mh-btn-dark:hover { background-color: color-mix(in srgb, var(--surface-charcoal) 82%, var(--ink-inverse) 18%); }
-.mh-btn:hover { box-shadow: 0 6px 16px rgba(17, 20, 19, 0.22); transform: translateY(-1px); }
-.mh-btn:active { transform: translateY(0); box-shadow: 0 1px 3px rgba(17, 20, 19, 0.2); }
+.mh-btn-primary { --btn-color: var(--accent-terracotta); --btn-ink: var(--accent-ink); --btn-shadow: rgba(216, 90, 42, 0.32); }
+.mh-btn-dark { --btn-color: var(--surface-charcoal); --btn-shadow: rgba(17, 20, 19, 0.28); }
+
+/* Hover: the outline fills in, the button lifts */
+@media (hover: hover) {
+  .mh-btn:hover {
+    background-color: var(--btn-color);
+    color: var(--ink-inverse);
+    box-shadow: 0 8px 20px var(--btn-shadow);
+    transform: translateY(-2px);
+  }
+}
+.mh-btn:active { background-color: var(--btn-color); color: var(--ink-inverse); transform: translateY(0); box-shadow: none; }
+.mh-btn:focus-visible { outline: 3px solid var(--btn-color); outline-offset: 3px; }
 
 @media (max-width: 480px) {
   .mh-feature .mh-actions { display: grid; grid-template-columns: 1fr 1fr; }
-  .mh-btn { padding: 0 16px; }
+  .mh-btn { padding: 0 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mh-btn { transition: none; }
   .mh-btn:hover, .mh-btn:active { transform: none; }
 }
+
+/* ---------- Home hero buttons: a clear hover (lift, glow, deeper fill) and a press state ---------- */
+.bh-actions .cta-primary {
+  box-shadow: 0 2px 6px rgba(216, 90, 42, 0.18);
+  transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+@media (hover: hover) {
+  .bh-actions .cta-primary:hover {
+    background-color: var(--accent-hover);
+    box-shadow: 0 10px 24px rgba(216, 90, 42, 0.38);
+    transform: translateY(-2px);
+  }
+}
+.bh-actions .cta-primary:active { transform: translateY(0); box-shadow: 0 1px 3px rgba(216, 90, 42, 0.3); }
+.bh-actions .cta-primary:focus-visible { outline: 3px solid var(--accent-navy); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .bh-actions .cta-primary { transition: none; }
+  .bh-actions .cta-primary:hover, .bh-actions .cta-primary:active { transform: none; }
+}
+
+
+/* ---------- Colour coding on Modules & Engines: each hero button and the content it jumps to share a colour ---------- */
+#modules { scroll-margin-top: 84px; }
+
+/* Modules = terracotta (matches the "6 Modules" button) */
+.mod-grid .surface-card:hover { border-color: var(--accent-terracotta); }
+.mod-grid .surface-card::before,
+.engine-grid .intel-item::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 22px;
+  width: 44px;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background-color: var(--accent-terracotta);
+}
+
+/* Engines = charcoal (matches the "3 Engines" button): the section header becomes a charcoal band, items carry a charcoal tab */
+#engines.mh-section.on-charcoal {
+  background-color: var(--surface-charcoal);
+  border-color: var(--surface-charcoal);
+  box-shadow: none;
+}
+#engines .mh-title { color: var(--ink-inverse); }
+#engines .mh-sub { color: var(--muted-dark); }
+
+.engine-grid .intel-item { position: relative; border-color: var(--border-strong-light); }
+.engine-grid .intel-item::before { background-color: var(--surface-charcoal); left: 16px; }
