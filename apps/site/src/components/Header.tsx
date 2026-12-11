@@ -1,14 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { useDialog } from "@/hooks/useDialog";
-import { PAGES } from "@/config/site";
 import { COMPANY, HELP_TOPICS, helpSlug } from "@/config/landing";
-
-const NAV = PAGES.filter((p) => p.nav);
 
 const CloseIcon = () => (
   <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -62,49 +59,74 @@ export function Header() {
   );
 }
 
+const DRAWER_LINKS = [
+  { href: "/suites", label: "SUITES" },
+  { href: "/modules", label: "MODULES & ENGINES" },
+  { href: "/news", label: "NEWS" },
+  { href: "/careers", label: "CAREERS" },
+  { href: "/adverts", label: "ADVERTS" },
+];
+
 function Drawer({ onClose }: { onClose: () => void }) {
-  const ref = useDialog<HTMLElement>(onClose);
+  const pathname = usePathname();
   const [help, setHelp] = useState(false);
+  const [closing, setClosing] = useState(false);
+  const closingRef = useRef(false);
+  const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+
+  // Closing plays the slide-out first; the drawer unmounts when the animation ends.
+  const requestClose = useCallback(() => {
+    if (closingRef.current) return;
+    closingRef.current = true;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      onClose();
+      return;
+    }
+    setClosing(true);
+    window.setTimeout(onClose, 480); // safety net if animationend never fires
+  }, [onClose]);
+
+  const ref = useDialog<HTMLElement>(requestClose);
 
   return (
-    <div className="drawer-backdrop open" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <aside id="site-menu" ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Site menu" className="drawer-panel on-charcoal">
+    <div className={`drawer-backdrop open${closing ? " closing" : ""}`} onMouseDown={(e) => { if (e.target === e.currentTarget) requestClose(); }}>
+      <aside
+        id="site-menu"
+        ref={ref}
+        tabIndex={-1}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site menu"
+        className="drawer-panel on-charcoal"
+        onAnimationEnd={(e) => { if (closing && e.target === e.currentTarget) onClose(); }}
+      >
+        {/* Same height, icon size and right inset as the page navbar, so the close button sits exactly where the menu button was. */}
         <div className="drawer-top">
           <Logo className="h-5 w-[107px]" />
-          <button type="button" className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-full bg-transparent text-[var(--ink-inverse)]" aria-label="Close menu" onClick={onClose}><CloseIcon /></button>
+          <button type="button" className="drawer-close" aria-label="Close menu" onClick={requestClose}><CloseIcon /></button>
         </div>
 
-        <Link href="/suites" className="drawer-row" onClick={onClose}>
-          <span>SUITES</span>
-        </Link>
-        <Link href="/modules" className="drawer-row" onClick={onClose}>
-          <span>MODULES & ENGINES</span>
-        </Link>
-        {NAV.map((p) => (
-          <Link key={p.path} href={p.path} className="drawer-row" onClick={onClose}>
-            <span>{p.label.toUpperCase()}</span>
-          </Link>
-        ))}
-        <Link href="/news" className="drawer-row" onClick={onClose}>
-          <span>NEWS</span>
-        </Link>
-        <Link href="/careers" className="drawer-row" onClick={onClose}>
-          <span>CAREERS</span>
-        </Link>
-        <Link href="/adverts" className="drawer-row" onClick={onClose}>
-          <span>ADVERTS</span>
-        </Link>
-
-        <button type="button" className="drawer-row" aria-expanded={help} aria-controls="help-accordion" onClick={() => setHelp((v) => !v)}>
-          <span>HELP</span>
-        </button>
-        <div id="help-accordion" className={`accordion-body ${help ? "open" : ""}`}>
-          {HELP_TOPICS.map((t) => (
-            <Link key={t} href={`/help/${helpSlug(t)}`} className="sub-action-btn" onClick={onClose}>
-              <span>{t}</span><span aria-hidden="true">&#8594;</span>
+        <nav className="drawer-nav" aria-label="Site">
+          {DRAWER_LINKS.map((l) => (
+            <Link key={l.href} href={l.href} className="drawer-row" aria-current={isActive(l.href) ? "page" : undefined} onClick={requestClose}>
+              <span>{l.label}</span>
             </Link>
           ))}
-        </div>
+
+          <button type="button" className="drawer-row" aria-expanded={help} aria-controls="help-accordion" onClick={() => setHelp((v) => !v)}>
+            <span>HELP</span>
+            <svg viewBox="0 0 24 24" width="18" height="18" style={{ width: 18, height: 18, flex: "none" }} className="drawer-chevron" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+          <div id="help-accordion" className={`accordion-body ${help ? "open" : ""}`}>
+            {HELP_TOPICS.map((t) => (
+              <Link key={t} href={`/help/${helpSlug(t)}`} className="sub-action-btn" onClick={requestClose}>
+                <span>{t}</span><span aria-hidden="true">&#8594;</span>
+              </Link>
+            ))}
+          </div>
+        </nav>
       </aside>
     </div>
   );

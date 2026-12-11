@@ -470,9 +470,9 @@ body {
 
 .intent-card { color: inherit; cursor: pointer; width: 100%; }
 .surface-card .action-chip { cursor: pointer; }
-.drawer-row, .sub-action-btn, .footer-link-btn { color: inherit; cursor: pointer; background: none; }
-.drawer-row { background: none; border-left: 0; border-right: 0; border-top: 0; }
-.sub-action-btn { background-color: var(--surface-2); }
+.footer-link-btn { color: inherit; cursor: pointer; background: none; }
+.drawer-row, .sub-action-btn { cursor: pointer; background: none; border: 0; border-bottom: 1px solid var(--border-subtle-dark); }
+.sub-action-btn { border-bottom: 0; }
 .inline-policy-link { background: none; cursor: pointer; }
 .w-full { width: 100%; }
 

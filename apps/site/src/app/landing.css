@@ -546,56 +546,157 @@
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background-color: color-mix(in srgb, var(--surface-charcoal) 68%, transparent);
   z-index: 60;
   display: none;
   justify-content: flex-end;
 }
 
+/* The dim layer is its own element so it can fade without fading the panel. */
+.drawer-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-color: color-mix(in srgb, var(--surface-charcoal) 68%, transparent);
+}
+
 .drawer-backdrop.open { display: flex; }
+.drawer-backdrop.open::before { animation: drawer-fade-in 400ms ease-out both; }
+.drawer-backdrop.closing { pointer-events: none; }
+.drawer-backdrop.closing::before { animation: drawer-fade-out 290ms ease-in both; }
+
+/* Slides in from the right and eases out to a stop; eases in as it leaves. */
+.drawer-backdrop.open .drawer-panel { animation: drawer-slide-in 400ms cubic-bezier(0.22, 1, 0.36, 1) both; will-change: transform; }
+.drawer-backdrop.closing .drawer-panel { animation: drawer-slide-out 290ms cubic-bezier(0.55, 0, 1, 0.45) both; }
+
+@keyframes drawer-slide-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+@keyframes drawer-slide-out { from { transform: translateX(0); } to { transform: translateX(100%); } }
+@keyframes drawer-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes drawer-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .drawer-backdrop.open::before, .drawer-backdrop.open .drawer-panel { animation: none; }
+}
 
 .drawer-panel {
+  position: relative;
+  /* Right inset matches the page navbar's .wrap padding, so the close button
+     lands exactly on top of the menu button (including on wide screens, where
+     .wrap is centred at 1200px). */
+  --drawer-inset-left: 1.25rem;
+  --drawer-inset-right: 1.25rem;
   width: 100%;
   max-width: 420px;
   height: 100%;
   background-color: var(--surface-charcoal);
   color: var(--ink-inverse);
-  border-left: 1px solid var(--border-subtle-dark);
-  padding: 24px 20px;
   overflow-y: auto;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 8px;
 }
 
+/* A left edge only when the panel does not fill the screen (a border here would push mobile content 1px off the navbar) */
+@media (min-width: 421px) {
+  .drawer-panel { box-shadow: inset 1px 0 0 var(--border-subtle-dark); }
+}
+
+@media (min-width: 768px) {
+  .drawer-panel {
+    --drawer-inset-left: 2rem;
+    --drawer-inset-right: 2rem;
+  }
+}
+
+@media (min-width: 1264px) {
+  .drawer-panel { --drawer-inset-right: calc((100vw - 1200px) / 2 + 2rem); }
+}
+
+/* Mirrors the navbar: 68px bar + 1px bottom border, same vertical centre. */
 .drawer-top {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding-bottom: 14px;
+  height: 69px;
+  padding-inline: var(--drawer-inset-left) var(--drawer-inset-right);
   border-bottom: 1px solid var(--border-subtle-dark);
 }
 
+.drawer-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 0;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--ink-inverse);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.drawer-close:hover { background-color: color-mix(in srgb, var(--ink-inverse) 10%, transparent); }
+
+.drawer-nav {
+  display: flex;
+  flex-direction: column;
+  padding: 8px var(--drawer-inset-left) 32px;
+}
+
 .drawer-row {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   width: 100%;
-  min-height: 44px;
-  padding: 12px 4px;
+  min-height: 56px;
+  padding: 0;
   border-bottom: 1px solid var(--border-subtle-dark);
-  font-size: 0.9375rem;
+  font-size: 0.875rem;
   font-weight: 600;
+  letter-spacing: 0.08em;
   text-align: left;
+  text-decoration: none;
+  color: color-mix(in srgb, var(--ink-inverse) 82%, transparent);
+  transition: color 0.15s ease, padding-left 0.15s ease;
 }
 
+.drawer-row:hover,
+.drawer-row:focus-visible,
+.drawer-row[aria-current="page"],
+.drawer-row[aria-expanded="true"] { color: var(--ink-inverse); }
+
+.drawer-row:hover { padding-left: 4px; }
+
+/* Current page: a short accent bar on the left edge */
+.drawer-row[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: calc(var(--drawer-inset-left) * -1);
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background-color: var(--accent-terracotta);
+}
+
+.drawer-chevron {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  opacity: 0.6;
+  transition: transform 0.2s ease;
+}
+
+.drawer-row[aria-expanded="true"] .drawer-chevron { transform: rotate(180deg); }
+
 .accordion-body {
-  padding: 10px 4px 16px;
-  border-bottom: 1px solid var(--border-subtle-dark);
   display: none;
   flex-direction: column;
-  gap: 8px;
+  padding: 4px 0 12px;
+  border-bottom: 1px solid var(--border-subtle-dark);
 }
 
 .accordion-body.open { display: flex; }
@@ -604,15 +705,26 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 44px;
-  padding: 10px 14px;
-  border-radius: var(--radius-pill);
-  background-color: var(--surface-charcoal-2);
-  color: var(--ink-inverse);
-  border: 1px solid var(--border-subtle-dark);
-  font-size: 0.875rem;
+  min-height: 48px;
+  padding: 0 0 0 16px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted-dark);
+  font-size: 0.8125rem;
   font-weight: 500;
+  letter-spacing: 0.06em;
   text-align: left;
+  text-decoration: none;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.sub-action-btn > span:last-child { padding-right: 12px; opacity: 0.6; }
+
+.sub-action-btn:hover,
+.sub-action-btn:focus-visible {
+  color: var(--ink-inverse);
+  background-color: color-mix(in srgb, var(--ink-inverse) 7%, transparent);
 }
 
 /* Modal & Forms */
