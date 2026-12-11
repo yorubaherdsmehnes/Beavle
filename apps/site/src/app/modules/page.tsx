@@ -31,20 +31,28 @@ export default function ModulesPage() {
       }
     >
       <div id="modules" className="cards-grid-3">
-        {MODULES.map((m) => (
-          <article key={m.name} className="surface-card">
-            <div>
-              <h2 className="card-title" style={{ display: "inline" }}><WithTm text={m.name} /></h2>
-{LIVE_DEMOS[moduleSlug(m.name)] ? (
-                <a href={LIVE_DEMOS[moduleSlug(m.name)]} className="action-chip" style={{ float: "right" }}>DEMO</a>
-              ) : (
-                <Link href={`/modules/${moduleSlug(m.name)}`} className="action-chip" style={{ float: "right" }}>DEMO</Link>
-              )}
-              <p className="card-desc">{m.desc}</p>
-            </div>
-            <span className="tax-note">{m.plans}</span>
-          </article>
-        ))}
+        {MODULES.map((m) => {
+          const slug = moduleSlug(m.name);
+          const live = LIVE_DEMOS[slug];
+          // The DEMO chip is the card's one real link. Its ::after stretches over the whole card, so a click anywhere
+          // on the card opens the demo (or the preview page when the module has no live demo yet).
+          const chip =
+            "action-chip focus-visible:outline-none after:absolute after:inset-0 after:rounded-[var(--radius-card)] active:transform-none! after:content-[''] focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-[color:var(--accent)]";
+          return (
+            <article key={m.name} className="surface-card relative cursor-pointer">
+              <div>
+                <h2 className="card-title" style={{ display: "inline" }}><WithTm text={m.name} /></h2>
+                {live ? (
+                  <a href={live} className={chip} style={{ float: "right" }} aria-label={`${m.name} demo`}>DEMO</a>
+                ) : (
+                  <Link href={`/modules/${slug}`} className={chip} style={{ float: "right" }} aria-label={`${m.name} demo`}>DEMO</Link>
+                )}
+                <p className="card-desc">{m.desc}</p>
+              </div>
+              <span className="tax-note">{m.plans}</span>
+            </article>
+          );
+        })}
       </div>
 
       <div style={{ marginTop: 56 }}>
