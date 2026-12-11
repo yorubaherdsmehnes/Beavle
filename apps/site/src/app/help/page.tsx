@@ -21,7 +21,7 @@ export default function HelpPage() {
                 <div className="intent-tag">{name}</div>
                 <div className="intent-title">{rest.join(" — ")}</div>
               </div>
-              <span className="intent-cta" style={{ marginTop: 14 }}>Open form &#8594;</span>
+              <span className="intent-cta">Open form</span>
             </Link>
           );
         })}

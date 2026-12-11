@@ -28,7 +28,7 @@ export default function CareersPage() {
             <div className="intent-title">Introduce yourself</div>
             <p className="intent-desc">No roles are listed yet. Tell us what you would like to work on and send your details.</p>
           </div>
-          <span className="intent-cta">{CONTACT_EMAIL} &#8594;</span>
+          <span className="intent-cta">{CONTACT_EMAIL}</span>
         </a>
       </div>
     </SubPage>

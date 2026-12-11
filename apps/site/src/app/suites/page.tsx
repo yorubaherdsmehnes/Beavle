@@ -26,7 +26,7 @@ export default function SuitesPage() {
               <div className="intent-title">{s.name}</div>
               <p className="intent-desc"><WithTm text={s.blurb} /></p>
             </div>
-            <span className="intent-cta">View suite &#8594;</span>
+            <span className="intent-cta">View suite</span>
           </Link>
         ))}
       </div>

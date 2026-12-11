@@ -430,3 +430,43 @@
   pointer-events: none;
 }
 .bh-sky-dusk > svg { filter: saturate(0.7); }
+
+/* ---------- Mini heroes (inner pages): plain ivory, charcoal text, no artwork ---------- */
+.mh.on-charcoal {
+  background-color: var(--bg-ivory);
+  color: var(--ink-primary);
+}
+.mh > [aria-hidden="true"] { display: none; }          /* sky, grid, glow, artwork and fade */
+.mh-title { color: var(--ink-primary); }
+.mh-sub { color: var(--ink-muted); }
+.mh-back { color: var(--ink-muted); }
+.mh-back:hover { color: var(--ink-primary); }
+.mh-chip {
+  color: var(--ink-primary);
+  background-color: #fff;
+  border-color: var(--border-subtle);
+}
+.mh-chip:hover { background-color: #fff; border-color: var(--ink-primary); }
+.mh.on-charcoal :focus-visible { outline-color: var(--accent-navy); }
+
+/* The in-page section hero (Internal engines) becomes a plain white card */
+.mh-section.on-charcoal {
+  background-color: #fff;
+  border-color: var(--border-subtle);
+  box-shadow: 0 1px 3px rgba(17, 20, 19, 0.05);
+}
+
+/* Mini hero sizing: compact, text centred in the band, larger heading and body */
+.mh { align-items: center; }
+.mh-page { min-height: 0; }
+.mh-section { min-height: 0; }
+.mh-inner { padding-top: 40px; padding-bottom: 40px; }
+.mh-inner-section { padding-top: 32px; padding-bottom: 32px; }
+.mh-back { margin-bottom: 4px; }
+.mh-title { font-size: clamp(2.25rem, 6vw, 3.5rem); line-height: 1.1; margin-bottom: 12px; }
+.mh-section .mh-title { font-size: clamp(1.875rem, 4.5vw, 2.75rem); }
+.mh-sub { font-size: clamp(1.0625rem, 2.4vw, 1.3125rem); line-height: 1.55; max-width: 52ch; }
+.mh-actions { margin-top: 24px; }
+
+/* Thin light grey rule where the navbar ends and the mini hero begins */
+.mh-page { border-top: 2px solid #E3E1DB; }

@@ -24,14 +24,14 @@ export function Header() {
 
   useEffect(() => setMenu(false), [pathname]);
 
-  // On the home page the bar is clear over the hero until the page is scrolled.
+  // The bar is clear over the ivory hero until the page is scrolled.
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
-  const clear = pathname === "/" && !scrolled;
+  const clear = !scrolled;
 
   return (
     <>

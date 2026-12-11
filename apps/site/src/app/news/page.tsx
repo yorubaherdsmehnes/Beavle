@@ -27,7 +27,7 @@ export default function NewsPage() {
               <div className="intent-title">{s.name}</div>
               <p className="intent-desc"><WithTm text={s.modules.join(" + ")} /></p>
             </div>
-            <span className="intent-cta">View suite &#8594;</span>
+            <span className="intent-cta">View suite</span>
           </Link>
         ))}
         <Link href="/modules#engines" className="intent-card">
@@ -36,7 +36,7 @@ export default function NewsPage() {
             <div className="intent-title">{ENGINES.map((e) => e.name).join(", ")}</div>
             <p className="intent-desc">Decision-support benchmarks that sit behind the modules.</p>
           </div>
-          <span className="intent-cta">See engines &#8594;</span>
+          <span className="intent-cta">See engines</span>
         </Link>
       </div>
       <p className="tax-note" style={{ marginTop: 12 }}>

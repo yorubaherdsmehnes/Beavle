@@ -4,7 +4,7 @@ export function PageHero({ title, intro, children }: { title: string; intro: str
   return (
     <section className="section pb-10 pt-12 md:pt-20">
       <div className="wrap">
-        <h1 className="hero-headline max-w-[18ch] text-[var(--accent-navy)]">{title}</h1>
+        <h1 className="hero-headline max-w-[18ch] text-[var(--ink-primary)]">{title}</h1>
         <p className="lede mt-6">{intro}</p>
         {children && <div className="mt-8 flex flex-wrap gap-3">{children}</div>}
       </div>

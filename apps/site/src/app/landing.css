@@ -1013,12 +1013,11 @@
 /* ---------- Home: "Where to next?" ----------
    Light grey page, white cards. Two typefaces only: Georgia for headings, Inter for the rest.
    Spacing steps: 8 / 16 / 24 / 48. Top text is charcoal; supporting text is muted charcoal. No icons, no pills. */
-body:has(.explore) { background-color: #EFEEEA; }  /* just a shade darker than the ivory #F9F7F2 */
 body:has(.explore) .footer { margin-top: 0; }  /* no ivory strip between the last card and the footer */
 
 .explore {
   padding: 48px 0;
-  background-color: transparent;
+  background-color: #EFEEEA;   /* just a shade darker than the ivory #F9F7F2 */
   border-top: 1px solid var(--border-subtle);
 }
 
@@ -1061,6 +1060,19 @@ body:has(.explore) .footer { margin-top: 0; }  /* no ivory strip between the las
 .explore .intent-card > div { display: flex; flex-direction: column; gap: 8px; }
 
 /* Level 1: title */
+.explore .intent-tag {
+  align-self: flex-start;
+  padding: 0;
+  margin: 0;
+  background: none;
+  border-radius: 0;
+  font-family: var(--font-body);
+  font-size: var(--text-submark);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--ink-muted);
+}
+
 .explore .intent-title {
   margin: 0;
   font-size: 1.375rem;

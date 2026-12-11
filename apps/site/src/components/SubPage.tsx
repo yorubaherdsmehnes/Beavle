@@ -18,7 +18,7 @@ export function SubPage({
     <div className="landing sub-page">
       <MiniHero theme={theme} kicker={kicker} title={title} sub={sub} back={back}>{actions}</MiniHero>
       <GlowZone>
-        <section className="intent-section">
+        <section className="intent-section explore">
           <div className="wrap">{children}</div>
         </section>
       </GlowZone>
