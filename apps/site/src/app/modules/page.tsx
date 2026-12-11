@@ -16,17 +16,19 @@ export default function ModulesPage() {
   return (
     <SubPage
       theme="bridge"
+      variant="feature"
       kicker="MODULES & ENGINES"
       title="Modules & Engines"
-      sub="Six modules, one for each stage of the job, backed by three engines that run on our servers. Open a module to see a preview."
+      sub={
+        <>
+          Six modules, one for each stage of the job, backed by three engines that run on our servers.
+          <span className="mh-note">Open a module to see a preview.</span>
+        </>
+      }
       actions={
         <>
-<div style={{width: "100vw"}}>
-          <a href="#modules" className="mh-chip">{MODULES.length} Modules</a> 
-</div>
-<div>
-          <a href="#engines" className="mh-chip">{ENGINES.length} Engines</a>
-</div>
+          <a href="#modules" className="mh-btn mh-btn-primary">{MODULES.length} Modules</a>
+          <a href="#engines" className="mh-btn mh-btn-dark">{ENGINES.length} Engines</a>
         </>
       }
     >

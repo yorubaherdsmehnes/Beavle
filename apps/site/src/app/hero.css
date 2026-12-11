@@ -470,3 +470,63 @@
 
 /* Thin light grey rule where the navbar ends and the mini hero begins */
 .mh-page { border-top: 2px solid #E3E1DB; }
+
+
+/* ---------- Feature mini hero (Modules & Engines): title, lead, solid action buttons ---------- */
+.mh-feature {
+  position: relative;
+  border-bottom: 1px solid var(--border-subtle);
+  background-image:
+    radial-gradient(60% 120% at 100% 0%, color-mix(in srgb, var(--accent-terracotta) 9%, transparent), transparent 70%),
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink-primary) 9%, transparent) 1px, transparent 0);
+  background-size: auto, 22px 22px;
+  background-position: 0 0, 0 0;
+}
+.mh-feature .mh-inner { padding-top: 44px; padding-bottom: 44px; }
+@media (min-width: 768px) { .mh-feature .mh-inner { padding-top: 64px; padding-bottom: 60px; } }
+
+.mh-feature .mh-title { margin-bottom: 16px; letter-spacing: -0.02em; text-wrap: balance; }
+.mh-feature .mh-sub { max-width: 46ch; font-size: clamp(1.0625rem, 2.2vw, 1.25rem); color: color-mix(in srgb, var(--ink-primary) 80%, var(--bg-ivory)); }
+.mh-note {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.mh-feature .mh-actions { gap: 12px; margin-top: 28px; }
+
+.mh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 30px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--ink-inverse);
+  box-shadow: 0 2px 6px rgba(17, 20, 19, 0.16);
+  transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.mh-btn-primary { background-color: var(--accent-terracotta); }
+.mh-btn-primary:hover { background-color: var(--accent-hover); }
+.mh-btn-dark { background-color: var(--surface-charcoal); }
+.mh-btn-dark:hover { background-color: color-mix(in srgb, var(--surface-charcoal) 82%, var(--ink-inverse) 18%); }
+.mh-btn:hover { box-shadow: 0 6px 16px rgba(17, 20, 19, 0.22); transform: translateY(-1px); }
+.mh-btn:active { transform: translateY(0); box-shadow: 0 1px 3px rgba(17, 20, 19, 0.2); }
+
+@media (max-width: 480px) {
+  .mh-feature .mh-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .mh-btn { padding: 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mh-btn { transition: none; }
+  .mh-btn:hover, .mh-btn:active { transform: none; }
+}

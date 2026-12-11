@@ -27,6 +27,7 @@ const THEMES = {
 export function MiniHero({
   theme = "bridge",
   size = "page",
+  variant = "default",
   id,
   title,
   sub,
@@ -35,6 +36,8 @@ export function MiniHero({
 }: {
   theme?: MiniHeroTheme;
   size?: "page" | "section";
+  // "feature" gives the page hero a roomier layout with solid action buttons (see .mh-feature in hero.css).
+  variant?: "default" | "feature";
   id?: string;
   kicker: string;
   title: string;
@@ -49,7 +52,7 @@ export function MiniHero({
   return (
     <section
       id={id}
-      className={`on-charcoal mh ${isPage ? "mh-page" : "mh-section"} relative overflow-hidden`}
+      className={`on-charcoal mh ${isPage ? "mh-page" : "mh-section"}${variant === "feature" ? " mh-feature" : ""} relative overflow-hidden`}
     >
       <div className={`absolute inset-0 ${t.sky}`} aria-hidden="true">
         <div className="absolute inset-0 bh-grid" />
