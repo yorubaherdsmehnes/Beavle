@@ -20,6 +20,14 @@ const BODY = "bh-body text-[15px] sm:text-lg text-[var(--muted-dark)] leading-[1
 const ROW = "bh-actions flex flex-wrap items-center gap-3";
 
 
+function PreviewCard({ className }: { className: string }) {
+  return (
+    <div className={`bh-preview flex items-center justify-center overflow-hidden rounded-2xl ${className}`}>
+      <Wordmark className="h-auto w-[44%] text-[var(--ink-inverse)]" />
+    </div>
+  );
+}
+
 function Slide({ active, sky, glow, art, children }: { active: boolean; sky: string; glow: string; art: ReactNode; children: ReactNode }) {
   return (
     <div className={`bh-slide ${active ? "active" : ""}`} inert={!active} aria-hidden={!active}>
@@ -207,12 +215,16 @@ export function HeroCarousel() {
             </a>
           </div>
         </div>
+
+        {/* Phones: hero is full page height and the preview fills the band under the pagination */}
+        <div className="bh-preview-slot z-10 sm:hidden">
+          <PreviewCard className="h-full w-full" />
+        </div>
       </section>
 
-      <section className="wrap pt-1 pb-16 sm:pt-24 sm:pb-24">
-        <div className="bh-preview relative mx-auto aspect-[4/3] w-full max-w-[22rem] flex items-center justify-center overflow-hidden rounded-2xl">
-          <Wordmark className="h-auto w-[44%] text-[var(--ink-inverse)]" />
-        </div>
+      {/* Desktop/tablet: preview sits below the full-height hero */}
+      <section className="wrap hidden sm:block sm:pt-24 sm:pb-24">
+        <PreviewCard className="relative mx-auto aspect-[4/3] w-full max-w-[22rem]" />
       </section>
     </>
   );

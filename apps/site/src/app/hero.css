@@ -23,8 +23,7 @@
 .bh-hero {
   display: grid;
   grid-template-rows: 1fr auto;
-  --bh-peek: 33dvh;
-  height: calc(100dvh - var(--bh-peek));
+  height: 100dvh;
   min-height: 500px;
   background-color: var(--surface-charcoal);
   color: var(--ink-inverse);
@@ -52,8 +51,8 @@
       color-mix(in srgb, var(--surface-charcoal) 58%, transparent) 0%,
       color-mix(in srgb, var(--surface-charcoal) 32%, transparent) 42%,
       color-mix(in srgb, var(--surface-charcoal) 10%, transparent) 62%,
-      color-mix(in srgb, var(--surface-charcoal) 58%, transparent) 86%,
-      var(--surface-charcoal) 100%
+      color-mix(in srgb, var(--surface-charcoal) 14%, transparent) 86%,
+      color-mix(in srgb, var(--surface-charcoal) 34%, transparent) 100%
     );
   }
 }
@@ -314,7 +313,8 @@
 
 /* ---------- Phones: tight stack (title, body, button), pagination just under the button ---------- */
 @media (max-width: 639px) {
-  .bh-art > svg { top: 25dvh; bottom: auto; height: 62dvh; }
+  /* No skyline artwork on phones: just the sky gradient, glow and grid behind the copy and the solid preview */
+  .bh-art > svg { display: none; }
 
   .bh-slide-inner { height: auto !important; padding-bottom: 0; }
 
@@ -322,6 +322,17 @@
   .bh-slide .bh-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 34rem; }
   .bh-slide .bh-copy > * { margin: 0; }
   .bh-slide .bh-copy > .bh-actions { margin-top: 12px; }
+
+  /* Preview sits inside the hero: clear of the pagination above and of the bottom edge / corner badges below */
+  .bh-preview-slot {
+    grid-area: 1 / 1 / 3 / 2;
+    position: absolute;
+    left: 1.25rem;
+    right: 1.25rem;
+    top: calc(68px + 14px + 15.5rem + 5.75rem);
+    bottom: 5rem;
+    min-height: 9rem;
+  }
 
   /* Pagination sits in the clear band between the button and the skyline, in line with the copy */
   .bh-hero > .bh-controls {
