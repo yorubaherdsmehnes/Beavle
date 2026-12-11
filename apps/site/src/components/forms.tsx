@@ -60,7 +60,7 @@ export function SubscribeForm({ initial }: { initial?: SuiteName }) {
           <Link href="/privacy" className="inline-policy-link">Privacy Policy</Link>.
         </span>
       </label>
-      <button type="submit" className="btn btn-primary w-full">Get {suite.name.replace(" Suite", "")}</button>
+      <button type="submit" className="btn btn-primary w-full">Get {suite.name}</button>
       <Status text={status} />
     </form>
   );

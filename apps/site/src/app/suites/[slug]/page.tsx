@@ -24,9 +24,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 // Short, direct copy used only on these pages.
 const LOOK: Record<SuiteName, { theme: MiniHeroTheme; rgb: string; line: string }> = {
-  "EazyBuild Suite": { theme: "dusk", rgb: "224, 112, 40", line: "From drawing to site." },
-  "Diaspora Suite": { theme: "bridge", rgb: "47, 111, 237", line: "Build at home with clarity." },
-  "Developers Suite": { theme: "skyline", rgb: "18, 150, 104", line: "Run every project from one stack." },
+  "EazyBuild": { theme: "dusk", rgb: "224, 112, 40", line: "From drawing to site." },
+  "JV Desk": { theme: "bridge", rgb: "47, 111, 237", line: "Build at home with clarity." },
+  "PD Viability": { theme: "skyline", rgb: "18, 150, 104", line: "Run every project from one stack." },
 };
 
 const TILE: Record<string, { text: string; icon: string }> = {
@@ -67,7 +67,7 @@ export default async function SuitePage({ params }: { params: Promise<{ slug: st
           <nav className="sx-tabs" aria-label="Choose a suite">
             {SUITES.map((s) => (
               <Link key={s.name} href={`/suites/${suiteSlug(s.name)}`} scroll={false} aria-current={s.name === suite.name ? "page" : undefined}>
-                {s.name.replace(" Suite", "")}
+                {s.name}
               </Link>
             ))}
           </nav>

@@ -443,14 +443,28 @@
   color: var(--text-secondary);
 }
 
+/* Fine print on terracotta. Hierarchy comes from size and opacity only: a larger, full-white heading over smaller,
+   lighter body text. */
 .disclaimer-banner {
-  margin-top: 18px;
-  padding: 14px 16px;
+  margin-top: 28px;
+  padding: 18px 20px 20px;
   border-radius: 12px;
-  background-color: var(--surface-2);
-  border: 1px solid var(--border-subtle);
-  font-size: 0.8125rem;
-  color: var(--text-secondary);
+  background-color: var(--accent-terracotta);
+  color: rgb(255 255 255 / 0.88);   /* body: softer white */
+  font-size: 0.75rem;
+  font-weight: 400;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.disclaimer-banner strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9375rem;             /* heading: larger, full white */
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.005em;
+  text-wrap: balance;
+  color: #fff;
 }
 
 /* Charcoal footer band */

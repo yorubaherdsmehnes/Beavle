@@ -22,29 +22,29 @@ export const SLIDES: Slide[] = [
   {
     kicker: "03 // MODULAR SUITE STACK",
     title: "The EazyBuild & Beavle Stack.",
-    copy: "Move seamlessly from iDRAW™ and EstimOS™ to SiteOS™ across EazyBuild, Diaspora, and Developers suites built for Nigerian construction realities.",
+    copy: "Move seamlessly from iDRAW™ and EstimOS™ to SiteOS™ across the EazyBuild, JV Desk, and PD Viability suites built for Nigerian construction realities.",
     accent: "#169c6b", accentText: "#55d4a4", rgb: "22, 156, 107",
   },
 ];
 export const SLIDE_TABS = ["01 Rollout", "02 Corridor & Viability", "03 Suite Stack"];
 
-export type SuiteName = "EazyBuild Suite" | "Diaspora Suite" | "Developers Suite";
+export type SuiteName = "EazyBuild" | "JV Desk" | "PD Viability";
 
 export const SUITES: { name: SuiteName; code: string; price: string; modules: string[]; blurb: string; summary: string }[] = [
   {
-    name: "EazyBuild Suite", code: "SUITE 01", price: "₦25,000 / month",
+    name: "EazyBuild", code: "SUITE 01", price: "₦25,000 / month",
     modules: ["iDRAW", "EstimOS", "SiteOS"],
     blurb: "Drafting, cost estimates and site tracking.",
     summary: "Core drafting, BOQ estimation, and site tracking for builders and estimators.",
   },
   {
-    name: "Diaspora Suite", code: "SUITE 02", price: "₦35,000 / month",
+    name: "JV Desk", code: "SUITE 02", price: "₦35,000 / month",
     modules: ["EstimOS", "LOC8d", "OrbitOS"],
     blurb: "Remote cost checks, district comparison and growth tracking.",
     summary: "Remote cost benchmarking, corridor screening, and area growth tracking.",
   },
   {
-    name: "Developers Suite", code: "SUITE 03", price: "₦150,000 / month",
+    name: "PD Viability", code: "SUITE 03", price: "₦150,000 / month",
     modules: ["iDRAW", "EstimOS", "LOC8d", "WaVES", "SiteOS", "OrbitOS"],
     blurb: "All six modules.",
     summary: "Full six-module access for development teams and multi-project operators.",
@@ -55,22 +55,22 @@ export const MODULES: {
   name: string; code: string; desc: string; plans: string;
   demo: { title: string; detail: string; badge: string };
 }[] = [
-  { name: "iDRAW", code: "01 // DESIGN & DRAFTING", plans: "EazyBuild & Developers Suites",
+  { name: "iDRAW", code: "01 // DESIGN & DRAFTING", plans: "EazyBuild & PD Viability",
     desc: "Floor plans and layouts for homes and offices.",
     demo: { title: "iDRAW™ Workflow Preview", badge: "Design & Drafting Module", detail: "Preview structured architectural layout and floor-plan zoning blocks before exporting to BOQ estimation." } },
-  { name: "EstimOS", code: "02 // BOQ & ESTIMATION", plans: "EazyBuild, Diaspora & Developers Suites",
+  { name: "EstimOS", code: "02 // BOQ & ESTIMATION", plans: "EazyBuild, JV Desk & PD Viability",
     desc: "Bill of quantities and material cost estimates.",
     demo: { title: "EstimOS™ Workflow Preview", badge: "BOQ & Estimation Module", detail: "Preview element-by-element bill-of-quantities structure using BMED-powered material cost benchmarks." } },
-  { name: "LOC8d", code: "03 // CORRIDOR & DISTRICT", plans: "Diaspora & Developers Suites",
+  { name: "LOC8d", code: "03 // CORRIDOR & DISTRICT", plans: "JV Desk & PD Viability",
     desc: "Compare districts and screen for risk.",
     demo: { title: "LOC8d™ Workflow Preview", badge: "Corridor & District Module", detail: "Preview district comparison scoring and documentation/title-risk screening indicators without exposing raw internal engines." } },
-  { name: "WaVES", code: "04 // VIABILITY & RISK", plans: "Developers Suite",
+  { name: "WaVES", code: "04 // VIABILITY & RISK", plans: "PD Viability",
     desc: "Test feasibility and risk before you build.",
     demo: { title: "WaVES™ Workflow Preview", badge: "Viability & Risk Module", detail: "Preview development feasibility stress-testing, cost contingencies, and scenario trade-offs." } },
-  { name: "SiteOS", code: "05 // SITE EXECUTION", plans: "EazyBuild & Developers Suites",
+  { name: "SiteOS", code: "05 // SITE EXECUTION", plans: "EazyBuild & PD Viability",
     desc: "Track milestones, site logs and budget against progress.",
     demo: { title: "SiteOS™ Workflow Preview", badge: "Site Execution Module", detail: "Preview milestone checklists, daily site logs, and budget-versus-progress tracking." } },
-  { name: "OrbitOS", code: "06 // SPATIAL & GROWTH", plans: "Diaspora & Developers Suites",
+  { name: "OrbitOS", code: "06 // SPATIAL & GROWTH", plans: "JV Desk & PD Viability",
     desc: "Track growth in an area over time.",
     demo: { title: "OrbitOS™ Workflow Preview", badge: "Spatial & Growth Module", detail: "Preview corridor expansion signals and multi-period spatial development indicators." } },
 ];
@@ -116,7 +116,7 @@ export const GOVERNANCE_TEXTS: Record<GovernanceTitle, string> = {
 
 // URL slugs for the individual pages (/suites/[slug], /modules/[slug], /help/[topic]).
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-export const suiteSlug = (name: string) => slugify(name.replace(/ Suite$/, "")); // eazybuild, diaspora, developers
+export const suiteSlug = (name: string) => slugify(name); // eazybuild, jv-desk, pd-viability
 export const moduleSlug = (name: string) => slugify(name); // idraw, estimos, loc8d, waves, siteos, orbitos
 export const helpSlug = (t: HelpTopic) => t.toLowerCase(); // contact, support, report
 export const governanceSlug = (t: GovernanceTitle) => slugify(t); // privacy-policy, terms-of-use, data-security, data-governance

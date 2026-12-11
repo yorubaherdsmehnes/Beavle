@@ -8,7 +8,7 @@ Next.js 16 (App Router) + Tailwind 4. Fully static: one route per page, SEO file
 
 ## Pages
 - `/` hero and links to everything else
-- `/suites`, `/suites/[slug]`: the three suites and a subscribe form for each (eazybuild, diaspora, developers)
+- `/suites`, `/suites/[slug]`: the three suites and a subscribe form for each (eazybuild, jv-desk, pd-viability)
 - `/modules`, `/modules/[slug]`: modules and engines on one page (NCID, DCID, BMED and the non-reliance notice under `#engines`), plus a preview per module
 - `/plots`, `/waves`: product pages. `/homes` redirects to `/plots`, `/engines` to `/modules#engines`
 - `/install`: a standalone screen with its own top bar (the site header, footer and floating Install button are hidden there by `ChromeGate`)

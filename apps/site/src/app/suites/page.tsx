@@ -6,7 +6,7 @@ import { SUITES, VAT_NOTE } from "@/config/landing";
 
 export const metadata = pageMeta({
   title: "Suites",
-  description: "Beavle suites for builders, diaspora buyers and development teams. EazyBuild, Diaspora and Developers.",
+  description: "Beavle suites for builders, diaspora buyers and development teams. EazyBuild, JV Desk and PD Viability.",
   path: "/suites",
 });
 

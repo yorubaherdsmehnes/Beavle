@@ -20,6 +20,9 @@ const nextConfig: NextConfig = {
       { source: "/homes", destination: "/plots", permanent: true },
       // The engines page is now a section of the modules page.
       { source: "/engines", destination: "/modules#engines", permanent: true },
+      // Two suites were renamed, so their pages moved (EazyBuild kept its slug).
+      { source: "/suites/diaspora", destination: "/suites/jv-desk", permanent: true },
+      { source: "/suites/developers", destination: "/suites/pd-viability", permanent: true },
     ];
   },
   skipTrailingSlashRedirect: true,

@@ -567,7 +567,7 @@ html[data-nav="top"] .site-header button { color: var(--ink-primary); }
 /* Modules = terracotta (matches the "6 Modules" button) */
 .mod-grid .surface-card:hover { border-color: var(--accent-terracotta); }
 .mod-grid .surface-card::before,
-.engine-grid .intel-item::before {
+.engine-card::before {
   content: "";
   position: absolute;
   top: -1px;
@@ -587,8 +587,26 @@ html[data-nav="top"] .site-header button { color: var(--ink-primary); }
 #engines .mh-title { color: var(--ink-inverse); }
 #engines .mh-sub { color: var(--muted-dark); }
 
-.engine-grid .intel-item { position: relative; border-color: var(--border-strong-light); }
-.engine-grid .intel-item::before { background-color: var(--surface-charcoal); left: 16px; }
+/* Engine cards: laid out like the module cards (name, then description) with the charcoal tab. No link or button, so no
+   pointer cursor and no hover lift: they should not look clickable. */
+.engine-grid { gap: 26px; }
+.engine-card { padding: 26px 24px 24px; gap: 0; justify-content: flex-start; border-color: var(--border-strong-light); cursor: default; }
+.engine-card::before { background-color: var(--surface-charcoal); }
+.engine-card:hover { border-color: var(--border-strong-light); transform: none; }
+
+.engine-name {
+  margin-bottom: 12px;
+  font-size: 2.1rem;            /* same size as the module names; the wordmark is 0.8em tall */
+  line-height: 1.1;
+  color: var(--ink-primary);
+}
+
+.engine-desc {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
 
 
 /* Section headers on Modules & Engines: title only, coloured to match their hero buttons */
