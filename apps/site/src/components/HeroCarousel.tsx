@@ -216,14 +216,14 @@ export function HeroCarousel() {
           </div>
         </div>
 
-        {/* Phones: hero is full page height and the preview fills the band under the pagination */}
-        <div className="bh-preview-slot z-10 sm:hidden">
+        {/* Phones: fills the band under the pagination. Desktop: sits to the right of the copy, top-aligned with it */}
+        <div className="bh-preview-slot z-10">
           <PreviewCard className="h-full w-full" />
         </div>
       </section>
 
-      {/* Desktop/tablet: preview sits below the full-height hero */}
-      <section className="wrap hidden sm:block sm:pt-24 sm:pb-24">
+      {/* Small tablets only: preview sits below the full-height hero */}
+      <section className="wrap hidden sm:block md:hidden sm:pt-24 sm:pb-24">
         <PreviewCard className="relative mx-auto aspect-[4/3] w-full max-w-[22rem]" />
       </section>
     </>
