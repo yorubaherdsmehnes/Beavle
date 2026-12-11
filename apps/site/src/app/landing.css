@@ -1009,3 +1009,85 @@
   .intent-card, .surface-card, .action-chip, .intent-cta-arrow, .footer-link-btn { transition: none; }
   .intent-card:hover, .surface-card:hover, .footer-link-btn:hover { transform: none; }
 }
+
+/* ---------- Home: "Where to next?" ----------
+   Light grey page, white cards. Two typefaces only: Georgia for headings, Inter for the rest.
+   Spacing steps: 8 / 16 / 24 / 48. Top text is charcoal; supporting text is muted charcoal. No icons, no pills. */
+body:has(.explore) { background-color: #EFEEEA; }  /* just a shade darker than the ivory #F9F7F2 */
+body:has(.explore) .footer { margin-top: 0; }  /* no ivory strip between the last card and the footer */
+
+.explore {
+  padding: 48px 0;
+  background-color: transparent;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.explore .section-label {
+  margin: 0 0 8px;
+  font-family: var(--font-body);
+  color: var(--ink-muted);
+}
+
+.explore .section-heading {
+  margin: 0 0 8px;
+  color: var(--ink-primary);
+}
+
+.explore .section-sub {
+  margin: 0 0 24px;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: var(--ink-muted);
+}
+
+.explore .intent-grid { gap: 16px; }
+
+.explore .intent-card {
+  justify-content: flex-start;
+  gap: 24px;
+  padding: 24px;
+  background-color: #fff;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(17, 20, 19, 0.05), 0 0 0 1px rgba(17, 20, 19, 0.02);
+}
+
+.explore .intent-card:hover {
+  border-color: var(--ink-primary);
+  transform: none;
+  box-shadow: 0 2px 6px rgba(17, 20, 19, 0.07);
+}
+
+.explore .intent-card > div { display: flex; flex-direction: column; gap: 8px; }
+
+/* Level 1: title */
+.explore .intent-title {
+  margin: 0;
+  font-size: 1.375rem;
+  line-height: 1.2;
+  color: var(--ink-primary);
+}
+
+/* Level 2: description */
+.explore .intent-desc {
+  margin: 0;
+  font-size: var(--text-body);
+  line-height: 1.6;
+  color: var(--ink-muted);
+}
+
+/* Level 3: action, set apart by a hairline */
+.explore .intent-cta {
+  display: block;
+  min-height: 0;
+  margin-top: auto;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+
+.explore .intent-card:hover .intent-cta { text-decoration: underline; text-underline-offset: 4px; }
