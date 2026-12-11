@@ -35,6 +35,7 @@
 
   /* Palette Tints & Derived Tokens */
   --bg-soft: color-mix(in srgb, var(--bg-ivory) 92%, var(--surface-charcoal) 8%);
+  --bg-grey: #E8E6E1;            /* the light grey page behind the white cards, a little darker than ivory */
   --surface-ivory: #FFFFFF;
   --surface-ivory-2: color-mix(in srgb, var(--bg-ivory) 88%, var(--surface-charcoal) 12%);
   --surface-ivory-3: color-mix(in srgb, var(--bg-ivory) 82%, var(--surface-charcoal) 18%);

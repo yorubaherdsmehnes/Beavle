@@ -32,26 +32,20 @@ export default function ModulesPage() {
         </>
       }
     >
-      <div id="modules" className="cards-grid-3 mod-grid">
+      <MiniHero id="modules" size="section" theme="dusk" kicker="MODULES" title="Modules" />
+      <div className="cards-grid-3 mod-grid" style={{ marginTop: 16 }}>
         {MODULES.map((m) => {
           const slug = moduleSlug(m.name);
-          const live = LIVE_DEMOS[slug];
-          // The DEMO chip is the card's one real link. Its ::after stretches over the whole card, so a click anywhere
-          // on the card opens the demo (or the preview page when the module has no live demo yet).
-          const chip =
-            "action-chip focus-visible:outline-none after:absolute after:inset-0 after:rounded-[var(--radius-card)] active:transform-none! after:content-[''] focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-[color:var(--accent)]";
+          const demo = LIVE_DEMOS[slug];
+          // The module name is the card's main link: its ::after stretches over the whole card, so a click anywhere on the
+          // card opens /modules/<slug>. The "Try the demo" button sits above that and goes straight to the demo.
           return (
-            <article key={m.name} className="surface-card relative cursor-pointer">
-              <div>
-                <h2 className="card-title" style={{ display: "inline" }}><WithTm text={m.name} /></h2>
-                {live ? (
-                  <a href={live} className={chip} style={{ float: "right" }} aria-label={`${m.name} demo`}>DEMO</a>
-                ) : (
-                  <Link href={`/modules/${slug}`} className={chip} style={{ float: "right" }} aria-label={`${m.name} demo`}>DEMO</Link>
-                )}
-                <p className="card-desc">{m.desc}</p>
-              </div>
-              <span className="tax-note">{m.plans}</span>
+            <article key={m.name} className="surface-card mod-card">
+              <h2 className="mod-name">
+                <Link href={`/modules/${slug}`} className="mod-link"><WithTm text={m.name} /></Link>
+              </h2>
+              <p className="mod-desc">{m.desc}</p>
+              {demo && <a href={demo} className="mod-cta" aria-label={`Try the ${m.name} demo`}>Try the demo</a>}
             </article>
           );
         })}
@@ -64,7 +58,6 @@ export default function ModulesPage() {
           theme="skyline"
           kicker="BACKEND ENGINES"
           title="Internal engines"
-          sub="These run on our servers. You see the results, not the raw data."
         />
         <div className="intel-grid engine-grid" style={{ marginTop: 16 }}>
           {ENGINES.map((e) => (

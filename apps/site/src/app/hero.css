@@ -587,3 +587,76 @@
 
 .engine-grid .intel-item { position: relative; border-color: var(--border-strong-light); }
 .engine-grid .intel-item::before { background-color: var(--surface-charcoal); left: 16px; }
+
+
+/* Section headers on Modules & Engines: title only, coloured to match their hero buttons */
+#modules.mh-section.on-charcoal {
+  background-color: var(--accent-terracotta);
+  border-color: var(--accent-terracotta);
+  box-shadow: none;
+}
+#modules .mh-title { color: var(--ink-inverse); }
+#modules .mh-inner-section, #engines .mh-inner-section { padding-top: 20px; padding-bottom: 20px; }
+#modules .mh-title, #engines .mh-title { margin-bottom: 0; font-size: clamp(1.5rem, 3.4vw, 2rem); }
+
+
+/* ---------- Module cards: name first, then what it does, then where it is included, then one clear button ---------- */
+.mod-card { padding: 26px 24px 24px; gap: 0; justify-content: flex-start; cursor: pointer; }
+
+.mod-name {
+  margin-bottom: 12px;
+  font-size: 2.1rem;            /* the wordmark scales with this (it is 0.8em tall) */
+  line-height: 1.1;
+  color: var(--ink-primary);
+}
+
+.mod-desc {
+  margin-bottom: 24px;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.mod-grid { gap: 26px; }
+
+/* The name is the card's link; its ::after covers the whole card so any click opens the module page */
+.mod-link { color: inherit; text-decoration: none; }
+.mod-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
+.mod-link:focus-visible { outline: none; }
+.mod-link:focus-visible::after { outline: 3px solid var(--accent-terracotta); outline-offset: 3px; }
+
+/* The demo button: outlined, fills in on hover. It sits above the card link (z-index) so it keeps its own target. */
+.mod-cta {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 24px;
+  border: 2px solid var(--accent-terracotta);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--accent-ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.mod-cta:focus-visible { outline: 3px solid var(--accent-terracotta); outline-offset: 3px; }
+@media (hover: hover) {
+  .mod-cta:hover {
+    background-color: var(--accent-terracotta);
+    color: var(--ink-inverse);
+    box-shadow: 0 8px 20px rgba(216, 90, 42, 0.32);
+    transform: translateY(-2px);
+  }
+}
+.mod-cta:active { background-color: var(--accent-terracotta); color: var(--ink-inverse); transform: translateY(0); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mod-cta { transition: none; }
+  .mod-cta:hover, .mod-cta:active { transform: none; }
+}

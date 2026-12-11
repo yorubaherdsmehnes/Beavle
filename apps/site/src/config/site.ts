@@ -41,9 +41,9 @@ export const TOOLS = {
   ncid: process.env.NEXT_PUBLIC_NCID_URL ?? APP_URL,
 } as const;
 
-// Live demos hosted on the demo app (apps/demo), keyed by module slug. The DEMO button on /modules and the
-// "Try the live demo" button on /modules/<slug> go straight to the matching demo page. Modules not listed here
-// (waves, siteos, orbitos) keep their /modules/<slug> preview page until a demo exists.
+// Live demos hosted on the demo app (apps/demo), keyed by module slug. The "Try the demo" button on /modules and the
+// "Try the live demo" button on /modules/<slug> go straight to the matching demo page (<demo base>/<slug>).
+// Every module has an entry, so each demo page (waves, siteos, orbitos included) must exist on the demo app.
 // Locally, set NEXT_PUBLIC_DEMO_URL=http://demo.localhost:3003 to point at the dev server.
 const DEMO_BASE = (process.env.NEXT_PUBLIC_DEMO_URL ?? "https://demo.beavle.com").replace(/\/$/, "");
 const demoUrl = (override: string | undefined, path: string) => (override ?? `${DEMO_BASE}${path}`).replace(/\/$/, "");
@@ -52,4 +52,7 @@ export const LIVE_DEMOS: Record<string, string> = {
   idraw: demoUrl(process.env.NEXT_PUBLIC_IDRAW_DEMO_URL, "/idraw"),
   estimos: demoUrl(process.env.NEXT_PUBLIC_ESTIMOS_DEMO_URL, "/estimos"),
   loc8d: demoUrl(process.env.NEXT_PUBLIC_LOC8D_DEMO_URL, "/loc8d"),
+  waves: demoUrl(process.env.NEXT_PUBLIC_WAVES_DEMO_URL, "/waves"),
+  siteos: demoUrl(process.env.NEXT_PUBLIC_SITEOS_DEMO_URL, "/siteos"),
+  orbitos: demoUrl(process.env.NEXT_PUBLIC_ORBITOS_DEMO_URL, "/orbitos"),
 };

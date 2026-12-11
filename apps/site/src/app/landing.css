@@ -1129,7 +1129,7 @@ body:has(.explore) .footer { margin-top: 0; }  /* no ivory strip between the las
 
 .explore {
   padding: 48px 0;
-  background-color: #EFEEEA;   /* just a shade darker than the ivory #F9F7F2 */
+  background-color: var(--bg-grey);
   border-top: 1px solid var(--border-subtle);
 }
 
