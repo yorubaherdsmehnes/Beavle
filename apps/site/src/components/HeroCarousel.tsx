@@ -142,6 +142,18 @@ export function HeroCarousel() {
 
         <Slide active={index === 0} sky="bh-sky-dusk" glow="top-[22%] right-[12%] w-64 h-64 sm:w-96 sm:h-96 bg-[var(--accent-terracotta)]/30" art={<ArtDusk />}>
           <h1 className={TITLE}>Data Backed <br /> Clarity</h1>
+          <p className={`${BODY} max-w-xl`}>
+            BOQ costing, development control benchmarks, material rates, and site progress tracking across Nigerian cities.
+          </p>
+          <div className={ROW}>
+            <Link href="/suites" className={BTN}>
+              Join Priority Access
+            </Link>
+          </div>
+        </Slide>
+
+        <Slide active={index === 1} sky="bh-sky-bridge" glow="top-[25%] left-[20%] w-72 h-72 sm:w-[28rem] sm:h-[28rem] bg-[var(--accent-navy)]/45" art={<ArtBridge />}>
+          <h2 className={TITLE}>Viability Test</h2>
           <p className={`${BODY} max-w-lg`}>
             Six connected tools across three enterprise suites for builders, diaspora buyers, and property developers in Nigeria.
           </p>
@@ -152,25 +164,13 @@ export function HeroCarousel() {
           </div>
         </Slide>
 
-        <Slide active={index === 1} sky="bh-sky-bridge" glow="top-[25%] left-[20%] w-72 h-72 sm:w-[28rem] sm:h-[28rem] bg-[var(--accent-navy)]/45" art={<ArtBridge />}>
-          <h2 className={TITLE}>Viability Test </h2>
+        <Slide active={index === 2} sky="bh-sky-skyline" glow="top-[18%] right-[25%] w-80 h-80 bg-[var(--accent-teal)]/35" art={<ArtSkyline />}>
+          <h2 className={TITLE}>The Stack.</h2>
           <p className={`${BODY} max-w-xl`}>
             <ModuleWordmark name="iDRAW" />, <ModuleWordmark name="EstimOS" />, <ModuleWordmark name="LOC8d" />, <br /><ModuleWordmark name="WaVES" />, <ModuleWordmark name="SiteOS" />, and <ModuleWordmark name="OrbitOS" />, <br />from site checks to active construction logs.
           </p>
           <div className={ROW}>
             <Link href="/modules" className={BTN}>See All 6 Modules</Link>
-          </div>
-        </Slide>
-
-        <Slide active={index === 2} sky="bh-sky-skyline" glow="top-[18%] right-[25%] w-80 h-80 bg-[var(--accent-teal)]/35" art={<ArtSkyline />}>
-          <h2 className={TITLE.replace("sm:text-6xl lg:text-7xl", "sm:text-5xl lg:text-6xl")}>The Stack.</h2>
-          <p className={`${BODY} max-w-xl`}>
-            BOQ costing, development control benchmarks, material rates, and site progress tracking across Nigerian cities.
-          </p>
-          <div className={ROW}>
-            <Link href="/suites" className={BTN}>
-              Join Priority Access
-            </Link>
           </div>
         </Slide>
 
