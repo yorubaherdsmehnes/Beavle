@@ -311,33 +311,34 @@
   .mh-art { transform: translate(-50%, -36.7%); }
 }
 
+/* Plain ivory hero at every size: no gradient, artwork, grid, glow or particles; charcoal text */
+.bh-art > svg { display: none; }
+
+.bh-hero.on-charcoal {
+  background-color: var(--bg-ivory);
+  color: var(--ink-primary);
+}
+.bh-art, .bh-shade, .bh-hero > canvas { display: none; }
+.bh-hero .hero-headline { color: var(--ink-primary) !important; }
+.bh-hero .bh-body { color: var(--ink-muted) !important; }
+.bh-hero.on-charcoal :focus-visible { outline-color: var(--accent-navy); }
+
+/* Pagination pill in charcoal-on-white */
+.bh-pill { background-color: #fff; border-color: var(--border-subtle); }
+.bh-pause { background-color: color-mix(in srgb, var(--ink-primary) 10%, transparent); color: var(--ink-primary); }
+.bh-dot { background-color: color-mix(in srgb, var(--ink-primary) 22%, transparent); }
+.bh-dot.active { background-color: color-mix(in srgb, var(--ink-primary) 16%, transparent); }
+.bh-fill { background-color: var(--ink-primary); }
+
+/* Header over the ivory hero: charcoal logo and menu icon until the page scrolls */
+.bh-header-clear { color: var(--ink-primary) !important; }
+.bh-header-clear img { filter: brightness(0); }
+.bh-hero .bh-controls a { color: var(--ink-muted) !important; }
+.bh-header-clear button { color: var(--ink-primary); }
+
+
 /* ---------- Phones: tight stack (title, body, button), pagination just under the button ---------- */
 @media (max-width: 639px) {
-  /* No skyline artwork on phones: just the sky gradient, glow and grid behind the copy and the solid preview */
-  .bh-art > svg { display: none; }
-
-  /* Plain ivory hero: no gradient, artwork, grid, glow or particles; charcoal text */
-  .bh-hero.on-charcoal {
-    background-color: var(--bg-ivory);
-    color: var(--ink-primary);
-  }
-  .bh-art, .bh-shade, .bh-hero > canvas { display: none; }
-  .bh-hero .hero-headline { color: var(--ink-primary) !important; }
-  .bh-hero .bh-body { color: var(--ink-muted) !important; }
-  .bh-hero.on-charcoal :focus-visible { outline-color: var(--accent-navy); }
-
-  /* Pagination pill in charcoal-on-white */
-  .bh-pill { background-color: #fff; border-color: var(--border-subtle); }
-  .bh-pause { background-color: color-mix(in srgb, var(--ink-primary) 10%, transparent); color: var(--ink-primary); }
-  .bh-dot { background-color: color-mix(in srgb, var(--ink-primary) 22%, transparent); }
-  .bh-dot.active { background-color: color-mix(in srgb, var(--ink-primary) 16%, transparent); }
-  .bh-fill { background-color: var(--ink-primary); }
-
-  /* Header over the ivory hero: charcoal logo and menu icon until the page scrolls */
-  .bh-header-clear { color: var(--ink-primary) !important; }
-  .bh-header-clear img { filter: brightness(0); }
-  .bh-header-clear button { color: var(--ink-primary); }
-
   .bh-slide-inner { height: auto !important; padding-bottom: 0; }
 
   /* One reading order, one rhythm: 12px title to body, 24px body to button */
