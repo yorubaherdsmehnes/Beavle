@@ -6,7 +6,7 @@ import { trackEvent } from "@/lib/analytics";
 import { CONTACT_EMAIL } from "@/config/site";
 import { WithTm } from "./Tm";
 import {
-  ADVERT_INTERESTS, ADVERT_TIERS, HELP_LABELS, HELP_TOPICS, SUITES, VAT_NOTE,
+  ADVERT_INTERESTS, ADVERT_TIERS, HELP_TOPICS, SUITES, VAT_NOTE,
   type HelpTopic, type SuiteName,
 } from "@/config/landing";
 
@@ -149,18 +149,19 @@ export function HelpForm({ initial }: { initial?: HelpTopic }) {
 
   return (
     <form onSubmit={submit}>
+      <h2 className="form-panel-title">Send us a message</h2>
       <div className="form-group">
-        <label className="form-label" htmlFor="helpTopic">Category *</label>
+        <label className="form-label" htmlFor="helpTopic">Category</label>
         <select id="helpTopic" className="form-select" value={topic} onChange={(e) => setTopic(e.target.value as HelpTopic)}>
-          {HELP_TOPICS.map((t) => <option key={t} value={t}>{HELP_LABELS[t]}</option>)}
+          {HELP_TOPICS.map((t) => <option key={t} value={t}>{t}</option>)}
         </select>
       </div>
       <div className="form-group">
-        <label className="form-label" htmlFor="helpEmail">Your Email *</label>
+        <label className="form-label" htmlFor="helpEmail">Email</label>
         <input id="helpEmail" name="email" className="form-input" type="email" required autoComplete="email" placeholder="you@domain.com" />
       </div>
       <div className="form-group">
-        <label className="form-label" htmlFor="helpMsg">Details *</label>
+        <label className="form-label" htmlFor="helpMsg">Details</label>
         <textarea id="helpMsg" name="message" className="form-textarea" rows={4} required placeholder="Describe how our team can help..." />
       </div>
       <label className="consent-row">
