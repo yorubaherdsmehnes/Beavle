@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./hero.css";
+import "./desktop.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ChromeGate } from "@/components/ChromeGate";

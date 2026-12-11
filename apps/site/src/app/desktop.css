@@ -1,0 +1,83 @@
+/* Desktop refinements (1024px and up). Additive only: nothing here changes the phone or tablet layout.
+   Loaded last (layout.tsx) so it wins over the base rules at equal specificity. */
+
+/* ---------- All sizes: rendering and accessibility polish ---------- */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+:focus-visible { outline-offset: 3px; }
+::selection { background: color-mix(in srgb, var(--accent-terracotta) 28%, transparent); }
+/* The footer is below the fold on every page: skip its layout and paint work until it is near the viewport. */
+.footer { content-visibility: auto; contain-intrinsic-size: auto 420px; }
+
+@media (min-width: 1024px) {
+  /* ---------- Layout: use the width ---------- */
+  .wrap { max-width: 1280px; padding-inline: 2.5rem; }
+  .explore .wrap { max-width: 80rem; padding-inline: 2.5rem; }
+  .explore { padding: 96px 0; }
+  .explore .section-heading { font-size: clamp(2.25rem, 3vw, 2.75rem); letter-spacing: -0.02em; }
+  .explore .section-sub { font-size: 1.125rem; margin-bottom: 48px; max-width: 60ch; }
+
+  /* ---------- Cards ---------- */
+  .explore .intent-grid { gap: 28px; }
+  .explore .intent-card { padding: 36px 32px 32px; min-height: 240px; }
+  .explore .intent-title { font-size: 1.625rem; letter-spacing: -0.01em; }
+  .intent-card,
+  .mod-card,
+  .ad-tier { transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease; }
+  .intent-card:hover,
+  .mod-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -16px rgba(17, 20, 19, 0.22); }
+  .ad-tier:hover { transform: translateY(-3px); box-shadow: 0 16px 36px -16px rgba(17, 20, 19, 0.2); }
+  .engine-card:hover { transform: none; box-shadow: none; }
+
+  /* ---------- Inner pages (mini hero + content) ---------- */
+  .sub-page .intent-section { padding-top: 48px; padding-bottom: 112px; }
+  .mh-feature .mh-inner { padding-top: 80px; padding-bottom: 72px; }
+  .mh-feature .mh-title { letter-spacing: -0.025em; }
+
+  /* ---------- Help desk forms: card centred under the heading's left edge, roomier ---------- */
+  .form-panel { max-width: 720px; padding: 44px 48px 40px; border-radius: 20px; box-shadow: 0 2px 6px rgba(17, 20, 19, 0.05), 0 24px 48px -28px rgba(17, 20, 19, 0.25); }
+  .form-panel-title { font-size: 1.875rem; margin-bottom: 28px; }
+  .form-panel .form-textarea { min-height: 180px; }
+  .form-panel .btn-primary { min-height: 56px; font-size: 1.0625rem; }
+  .ad-form { max-width: none; padding: 44px 48px 40px; border-radius: 20px; }
+  .ad-form .ad-opts { grid-template-columns: repeat(4, 1fr); }
+  .ad-form .btn-primary { max-width: 380px; }
+  .ad-tiers { gap: 28px; }
+
+  /* ---------- Footer ---------- */
+  .footer { padding: 72px 0 32px; }
+  .footer-top { gap: 72px; margin-bottom: 48px; }
+  .footer-grid { gap: 40px 32px; }
+
+}
+
+/* Large monitors: let the hero and grids breathe a little more, without stretching line lengths. */
+@media (min-width: 1440px) {
+  .wrap, .explore .wrap { max-width: 1360px; }
+  .explore .intent-card { min-height: 264px; }
+  .explore .section-heading { font-size: 3rem; }
+}
+
+/* Hover effects only on devices that can hover, and never when motion is reduced. */
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .intent-card:hover, .mod-card:hover, .ad-tier:hover { transform: none; }
+}
+
+/* ---------- Help desk: form beside a short "other ways to reach us" column ---------- */
+.help-layout { display: grid; grid-template-columns: 1fr; gap: 24px; align-items: start; }
+.help-layout .form-panel { max-width: none; }
+.help-aside { display: grid; gap: 16px; }
+.help-aside-card { padding: 24px; border-radius: var(--radius-card); background: #fff; border: 1px solid var(--border-subtle); box-shadow: 0 1px 3px rgba(17, 20, 19, 0.05); }
+.help-aside-title { margin: 0 0 8px; font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; line-height: 1.2; color: var(--ink-primary); }
+.help-aside-text { margin: 0 0 12px; font-size: 0.9375rem; line-height: 1.5; color: var(--ink-muted); }
+.help-aside-mail { color: var(--accent-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.help-aside-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.help-aside-list a { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; margin: 0 -12px; border-radius: 10px; color: var(--ink-primary); font-weight: 700; font-size: 0.9375rem; letter-spacing: 0.04em; transition: background-color 0.2s ease; }
+.help-aside-list a:hover { background: var(--accent-soft); }
+.help-aside-sub { font-weight: 400; font-size: 0.875rem; letter-spacing: 0; color: var(--ink-muted); }
+@media (min-width: 1024px) {
+  .help-layout { grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; }
+  .help-aside { position: sticky; top: 100px; }
+}
