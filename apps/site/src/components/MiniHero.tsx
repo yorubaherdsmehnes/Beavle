@@ -66,7 +66,10 @@ export function MiniHero({
       <div className={isPage ? "wrap mh-inner" : "mh-inner mh-inner-section"}>
         {back && (
           <Link href={back.href} className="mh-back bh-mono">
-            &#8592; {back.label}
+            <svg className="mh-back-icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M13 8H3M7.5 3.5 3 8l4.5 4.5" />
+            </svg>
+            <span>{back.label}</span>
           </Link>
         )}
         <Heading className="bh-display mh-title">{title}</Heading>
