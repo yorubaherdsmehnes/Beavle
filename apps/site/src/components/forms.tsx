@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, type CSSProperties, type FormEvent } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { CONTACT_EMAIL } from "@/config/site";
 import { WithTm } from "./Tm";
@@ -19,18 +19,6 @@ const SENT = `Your email app should open with this request ready to send. If not
 
 function Status({ text }: { text: string | null }) {
   return text ? <div className="status-banner visible" role="status">{text}</div> : null;
-}
-
-function Consent() {
-  return (
-    <label className="consent-row">
-      <input type="checkbox" required />
-      <span>
-        I agree to the <Link href="/terms" className="inline-policy-link">Terms of Use</Link> and{" "}
-        <Link href="/privacy" className="inline-policy-link">Privacy Policy</Link> (NDPA 2023).
-      </span>
-    </label>
-  );
 }
 
 export function SubscribeForm({ initial }: { initial?: SuiteName }) {
@@ -66,6 +54,17 @@ export function SubscribeForm({ initial }: { initial?: SuiteName }) {
   );
 }
 
+// Tier colours, in the same order as the tiers: terracotta, teal, deep blue. "ink" is the shade used for text on white.
+const TIER_COLOURS = [
+  { accent: "var(--accent-terracotta)", ink: "var(--accent-ink)" },
+  { accent: "var(--accent-teal)", ink: "var(--accent-teal)" },
+  { accent: "var(--accent-navy)", ink: "var(--accent-navy)" },
+];
+const tierStyle = (i: number) => {
+  const c = TIER_COLOURS[i];
+  return c ? ({ "--tier": c.accent, "--tier-ink": c.ink } as CSSProperties) : undefined;
+};
+
 export function AdvertsForm() {
   const [status, setStatus] = useState<string | null>(null);
 
@@ -76,40 +75,60 @@ export function AdvertsForm() {
     trackEvent("lead_submit", { form: "adverts", interests: interests.length });
     sendByEmail("Sponsorship rate card request", [
       `Interests: ${interests.join("; ") || "none selected"}`,
-      `Organization and contact: ${String(f.get("org") ?? "")}`,
+      `Organisation: ${String(f.get("org") ?? "")}`,
+      `Email: ${String(f.get("email") ?? "")}`,
     ]);
     setStatus(SENT);
   };
 
   return (
     <>
-      <div className="cards-grid-3" style={{ marginBottom: 18 }}>
-        {ADVERT_TIERS.map((t) => (
-          <div key={t.code} className="intel-item">
-            <div className="card-code">{t.code}</div>
-            <h4 style={{ marginTop: 4 }}>{t.price}</h4>
-            <p><WithTm text={t.desc} /></p>
-          </div>
-        ))}
+      <div className="ad-tiers">
+        {ADVERT_TIERS.map((t, i) => {
+          const [amount, period] = t.price.split(" / ");
+          return (
+            <article key={t.name} className="ad-tier" style={tierStyle(i)}>
+              <h2 className="ad-tier-name">{t.name}</h2>
+              <p className="ad-tier-desc"><WithTm text={t.desc} /></p>
+              <p className="ad-tier-price">{amount}<span> / {period}</span></p>
+            </article>
+          );
+        })}
       </div>
-      <form onSubmit={submit} className="form-panel">
-        <fieldset className="form-group" style={{ border: 0, padding: 0, margin: "0 0 14px" }}>
-          <legend className="form-label">Select Sponsorship Interests *</legend>
-          <div className="checkbox-list">
-            {ADVERT_INTERESTS.map((o) => (
-              <label key={o.value} className="checkbox-item">
+      <p className="ad-note">Subject to availability and a Sponsorship Agreement.</p>
+
+      <form onSubmit={submit} className="ad-form">
+        <h2 className="ad-form-title">Request the rate card</h2>
+
+        <fieldset className="ad-fieldset">
+          <legend className="ad-legend">Interested in</legend>
+          <div className="ad-opts">
+            {ADVERT_INTERESTS.map((o, i) => (
+              <label key={o.value} className="ad-opt" style={tierStyle(i)}>
                 <input type="checkbox" name="advTier" value={o.value} defaultChecked={o.checked} />
-                <span>{o.label}</span>
+                <span className="ad-opt-mark" aria-hidden="true" />
+                <span className="ad-opt-text">{o.label}</span>
               </label>
             ))}
           </div>
         </fieldset>
-        <div className="form-group">
-          <label className="form-label" htmlFor="advOrg">Organization &amp; Contact Email *</label>
-          <input id="advOrg" name="org" className="form-input" type="text" required placeholder="Company Name — name@company.com" />
+
+        <div className="ad-fields">
+          <div className="form-group">
+            <label className="form-label" htmlFor="advOrg">Organisation</label>
+            <input id="advOrg" name="org" className="form-input" type="text" required autoComplete="organization" placeholder="Company name" />
+          </div>
+          <div className="form-group">
+            <label className="form-label" htmlFor="advEmail">Email</label>
+            <input id="advEmail" name="email" className="form-input" type="email" required autoComplete="email" placeholder="name@company.com" />
+          </div>
         </div>
-        <Consent />
-        <button type="submit" className="btn btn-primary w-full">Request Sponsorship Rate Card &amp; Availability</button>
+
+        <label className="consent-row">
+          <input type="checkbox" required />
+          <span>I agree to the <Link href="/terms" className="inline-policy-link">Terms</Link> and <Link href="/privacy" className="inline-policy-link">Privacy Policy</Link>.</span>
+        </label>
+        <button type="submit" className="btn btn-primary w-full">Request rate card</button>
         <Status text={status} />
       </form>
     </>

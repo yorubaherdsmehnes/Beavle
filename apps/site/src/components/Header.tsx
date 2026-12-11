@@ -132,14 +132,11 @@ function Drawer({ onClose }: { onClose: () => void }) {
 
           <button type="button" className="drawer-row" aria-expanded={help} aria-controls="help-accordion" onClick={() => setHelp((v) => !v)}>
             <span>HELP</span>
-            <svg viewBox="0 0 24 24" width="18" height="18" style={{ width: 18, height: 18, flex: "none" }} className="drawer-chevron" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="m6 9 6 6 6-6" />
-            </svg>
           </button>
           <div id="help-accordion" className={`accordion-body ${help ? "open" : ""}`}>
             {HELP_TOPICS.map((t) => (
               <Link key={t} href={`/help/${helpSlug(t)}`} className="sub-action-btn" onClick={requestClose}>
-                <span>{t}</span><span aria-hidden="true">&#8594;</span>
+                <span>{t}</span>
               </Link>
             ))}
           </div>

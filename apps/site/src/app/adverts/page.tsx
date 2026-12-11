@@ -1,7 +1,6 @@
 import { pageMeta } from "@/lib/seo";
 import { SubPage } from "@/components/SubPage";
 import { AdvertsForm } from "@/components/forms";
-import { ModuleWordmark } from "@/components/ModuleWordmark";
 import { VAT_NOTE } from "@/config/landing";
 
 export const metadata = pageMeta({
@@ -14,9 +13,10 @@ export default function AdvertsPage() {
   return (
     <SubPage
       theme="dusk"
+      variant="feature"
       kicker="RATES & SPONSORSHIPS"
       title="Advertising & Partner Rates"
-      sub={<>All placements appear inside user-facing workflows, generated dossiers, or rollout touchpoints, keeping <ModuleWordmark name="NCID" />, <ModuleWordmark name="DCID" />, and <ModuleWordmark name="BMED" /> strictly proprietary behind the scenes. Rates exclude {VAT_NOTE}.</>}
+      sub={<>Placements sit inside the workflows.<span className="mh-note">Rates exclude {VAT_NOTE}.</span></>}
     >
       <AdvertsForm />
     </SubPage>

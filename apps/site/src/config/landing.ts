@@ -85,16 +85,17 @@ export const NON_RELIANCE =
   "BEAVLE outputs, district comparisons, cost benchmarks, and documentation risk indicators are private decision-support tools. They do not constitute legal opinions, statutory land-registry searches, architectural or quantity-surveying sign-off, or guaranteed investment or development outcomes.";
 
 export const ADVERT_TIERS = [
-  { code: "TIER 01 // WORKFLOW BANNER", price: "₦250,000 / month", desc: "Persistent bottom strip inside free-tier sessions of iDRAW, EstimOS, and LOC8d." },
-  { code: "TIER 02 // INTELLIGENCE SPONSOR", price: "₦500,000 / month", desc: "Featured Category Sponsor placement inside LOC8d, WaVES, or downloadable EstimOS dossiers. Subject to category availability and Sponsorship Agreement." },
-  { code: "TIER 03 // ECOSYSTEM PARTNER", price: "₦1,200,000 / quarter", desc: "Headline partner across Jan 1, 2027 rollout briefings, workshops, and diaspora showcases. Subject to category availability and Sponsorship Agreement." },
+  { name: "Workflow Banner", price: "₦250,000 / month", desc: "A bottom strip in free-tier iDRAW, EstimOS and LOC8d." },
+  { name: "Intelligence Sponsor", price: "₦500,000 / month", desc: "Featured sponsor in LOC8d, WaVES and EstimOS dossiers." },
+  { name: "Ecosystem Partner", price: "₦1,200,000 / quarter", desc: "Headline partner for the Jan 1, 2027 rollout." },
 ];
 
+// What a sponsor can ask about on the form. Short names, so the email subject lines stay readable.
 export const ADVERT_INTERESTS = [
-  { value: "₦250k Workflow Banner", label: "Free-Tier Workflow Banner (₦250,000 / month)", checked: true },
-  { value: "₦500k Dossier Sponsor", label: "Module & Dossier Sponsor (₦500,000 / month)", checked: false },
-  { value: "₦1.2M Ecosystem Partner", label: "Ecosystem Launch Partner (₦1,200,000 / quarter)", checked: false },
-  { value: "Diaspora & Briefing Showcase", label: "Diaspora & Jan 1, 2027 Briefings", checked: false },
+  { value: "Workflow Banner (₦250k/month)", label: "Workflow Banner", checked: true },
+  { value: "Intelligence Sponsor (₦500k/month)", label: "Intelligence Sponsor", checked: false },
+  { value: "Ecosystem Partner (₦1.2M/quarter)", label: "Ecosystem Partner", checked: false },
+  { value: "Diaspora & briefing showcases", label: "Briefings & showcases", checked: false },
 ];
 
 export const HELP_TOPICS = ["CONTACT", "SUPPORT", "REPORT"] as const;
