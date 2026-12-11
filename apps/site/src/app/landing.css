@@ -1057,7 +1057,7 @@ body:has(.explore) .footer { margin-top: 0; }  /* no ivory strip between the las
   box-shadow: 0 2px 6px rgba(17, 20, 19, 0.07);
 }
 
-.explore .intent-card > div { display: flex; flex-direction: column; gap: 8px; }
+.explore .intent-card > div:first-child { display: flex; flex-direction: column; gap: 8px; }
 
 /* Level 1: title */
 .explore .intent-tag {
@@ -1114,4 +1114,49 @@ body:has(.explore) .footer { margin-top: 0; }  /* no ivory strip between the las
   .explore .intent-card { padding: 32px; gap: 32px; }
   .explore .intent-title { font-size: 1.5rem; }
   .explore .intent-desc { font-size: 1rem; max-width: 48ch; }
+}
+
+/* Suite cards: price gets its own row so it reads as the second most important fact after the name */
+.suite-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.suite-price {
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.suite-per {
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--ink-muted);
+}
+
+.suite-link {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--accent-ink);
+  white-space: nowrap;
+}
+
+.suite-card:hover .suite-link { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Suites page: the three suites sit on one line from tablet landscape up */
+@media (min-width: 900px) {
+  .explore .intent-grid.intent-grid-3 { grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  .explore .intent-grid.intent-grid-3 .intent-card { padding: 28px; }
 }

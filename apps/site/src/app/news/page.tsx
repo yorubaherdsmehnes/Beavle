@@ -2,7 +2,8 @@ import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import { SubPage } from "@/components/SubPage";
 import { WithTm } from "@/components/Tm";
-import { SUITES, ENGINES, ROLLOUT, VAT_NOTE, suiteSlug } from "@/config/landing";
+import { SuiteCard } from "@/components/SuiteCard";
+import { SUITES, ENGINES, ROLLOUT, VAT_NOTE } from "@/config/landing";
 
 export const metadata = pageMeta({
   title: "News: Launch Brief",
@@ -21,14 +22,7 @@ export default function NewsPage() {
     >
       <div className="intent-grid">
         {SUITES.map((s) => (
-          <Link key={s.name} href={`/suites/${suiteSlug(s.name)}`} className="intent-card">
-            <div>
-              <div className="intent-tag">{s.code} // {s.price.toUpperCase()}</div>
-              <div className="intent-title">{s.name}</div>
-              <p className="intent-desc"><WithTm text={s.modules.join(" + ")} /></p>
-            </div>
-            <span className="intent-cta">View suite</span>
-          </Link>
+          <SuiteCard key={s.name} suite={s}><WithTm text={s.modules.join(" + ")} /></SuiteCard>
         ))}
         <Link href="/modules#engines" className="intent-card">
           <div>
