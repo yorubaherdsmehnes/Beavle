@@ -495,6 +495,14 @@ html[data-nav="top"] .site-header button { color: var(--ink-primary); }
 
 .mh-feature .mh-title { margin-bottom: 16px; letter-spacing: -0.02em; text-wrap: balance; }
 .mh-feature .mh-sub { max-width: 46ch; font-size: clamp(1.0625rem, 2.2vw, 1.25rem); color: color-mix(in srgb, var(--ink-primary) 80%, var(--bg-ivory)); }
+/* A headline set as short stacked lines (news page): one phrase per line, a little more air between lines. */
+.mh-stack { display: block; }
+.mh-stack > span { display: block; }
+.mh-feature .mh-title:has(.mh-stack) {
+  font-size: clamp(1.875rem, 7.6vw, 3.25rem);
+  line-height: 1.15;
+  margin-bottom: 20px;
+}
 .mh-note {
   display: block;
   margin-top: 10px;

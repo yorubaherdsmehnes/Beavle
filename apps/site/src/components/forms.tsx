@@ -156,3 +156,45 @@ export function HelpForm({ initial }: { initial?: HelpTopic }) {
     </form>
   );
 }
+
+// Careers: the "Introduce yourself" form. Like the others it opens the visitor's email app with the details filled in.
+export function CareersForm() {
+  const [status, setStatus] = useState<string | null>(null);
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const name = String(f.get("name") ?? "");
+    trackEvent("lead_submit", { form: "careers" });
+    sendByEmail(`Careers at Beavle: ${name}`, [
+      `Name: ${name}`,
+      `Email: ${String(f.get("email") ?? "")}`,
+      "",
+      String(f.get("message") ?? ""),
+    ]);
+    setStatus(`Your email app should open with your message. If not, write to ${CONTACT_EMAIL}.`);
+  };
+
+  return (
+    <form onSubmit={submit}>
+      <div className="form-group">
+        <label className="form-label" htmlFor="careerName">Name</label>
+        <input id="careerName" name="name" className="form-input" type="text" required autoComplete="name" />
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="careerEmail">Email</label>
+        <input id="careerEmail" name="email" className="form-input" type="email" required autoComplete="email" />
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="careerMsg">What would you like to work on?</label>
+        <textarea id="careerMsg" name="message" className="form-textarea" rows={3} required />
+      </div>
+      <label className="consent-row">
+        <input type="checkbox" required />
+        <span>I agree to the <Link href="/privacy" className="inline-policy-link">Privacy Policy</Link>.</span>
+      </label>
+      <button type="submit" className="btn btn-primary w-full">Send</button>
+      <Status text={status} />
+    </form>
+  );
+}

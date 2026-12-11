@@ -1322,6 +1322,111 @@ body:has(.explore) .footer { margin-top: 0; }  /* no ivory strip between the las
 }
 @media (prefers-reduced-motion: reduce) { .suite-btn { transition: none; } }
 
+/* Single call-to-action card (careers): same look as the suite and module cards, in terracotta. A tab on the top edge,
+   a small label, the heading, the text, then an outlined pill button that carries the email address. */
+.explore .intent-grid.intent-grid-single { grid-template-columns: minmax(0, 480px); }
+.explore .intent-grid .intent-card.cta-card {
+  gap: 0;
+  padding: 28px 24px 24px;
+  border-radius: var(--radius-card);
+}
+.explore .intent-grid .intent-card.cta-card,
+.explore .intent-grid .intent-card.cta-card:hover { cursor: default; border-color: var(--border-subtle); box-shadow: 0 1px 3px rgba(17, 20, 19, 0.05), 0 0 0 1px rgba(17, 20, 19, 0.02); }
+.cta-card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 22px;
+  width: 44px;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background-color: var(--accent-terracotta);
+}
+.explore .cta-card .intent-tag { margin-bottom: 4px; color: var(--accent-ink); }
+.explore .cta-card .intent-title {
+  margin-bottom: 4px;
+  font-size: 1.75rem;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+.explore .cta-card .intent-desc {
+  margin-bottom: 28px;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--ink-primary) 78%, transparent);
+}
+.cta-card-btn {
+  width: 100%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  margin-top: auto;
+  padding: 0 20px;
+  border: 2px solid var(--accent-terracotta);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--accent-ink);
+  font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition: background-color 0.2s, color 0.2s;
+}
+.cta-card-btn:focus-visible { outline: 3px solid var(--accent-terracotta); outline-offset: 3px; }
+@media (hover: hover) {
+  .cta-card-btn:hover { background-color: var(--accent-terracotta); color: var(--ink-inverse); }
+}
+.cta-card-alt { margin: 14px 0 0; text-align: center; font-size: 0.875rem; color: var(--ink-muted); }
+.cta-card-alt a { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .cta-card-btn { transition: none; } }
+
+/* The careers modal: small, flat and quiet. No tab, no label, no divider; just a title, three fields and one button. */
+.cta-backdrop { background-color: color-mix(in srgb, var(--surface-charcoal) 45%, transparent); }
+.cta-modal {
+  max-width: 400px;
+  padding: 24px 22px 22px;
+  border: 0;
+  border-radius: var(--radius-card);
+  box-shadow: 0 12px 40px -12px rgba(17, 20, 19, 0.35);
+}
+.cta-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.cta-modal-title { margin: 0; font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; line-height: 1.2; color: var(--ink-primary); }
+.cta-modal-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: -6px -8px -6px 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.cta-modal-close:hover { color: var(--ink-primary); }
+.cta-modal-close:focus-visible { outline: 2px solid var(--accent-terracotta); outline-offset: 2px; }
+
+/* Quieter fields: sentence-case labels, no shouting */
+.cta-modal .form-group { margin-bottom: 12px; }
+.cta-modal .form-label { margin-bottom: 4px; font-size: 0.8125rem; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-muted); }
+.cta-modal .form-input,
+.cta-modal .form-textarea { min-height: 42px; padding: 9px 12px; font-size: 0.9375rem; }
+.cta-modal .form-textarea { resize: none; }
+.cta-modal .consent-row { margin: 14px 0 16px; font-size: 0.8125rem; }
+.cta-modal .btn-primary { min-height: 46px; border-radius: var(--radius-pill); font-size: 0.9375rem; font-weight: 600; }
+.cta-modal .status-banner { margin-top: 12px; padding: 10px 12px; font-size: 0.8125rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .cta-modal { animation: cta-modal-in 0.18s ease-out both; }
+  @keyframes cta-modal-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+
 /* Suites page: the three suites sit on one line from tablet landscape up */
 @media (min-width: 900px) {
   .explore .intent-grid.intent-grid-3 { grid-template-columns: repeat(3, 1fr); gap: 24px; }

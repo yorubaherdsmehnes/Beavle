@@ -1,6 +1,6 @@
 import { pageMeta } from "@/lib/seo";
 import { SubPage } from "@/components/SubPage";
-import { CONTACT_EMAIL } from "@/config/site";
+import { CareersCard } from "@/components/CareersCard";
 
 export const metadata = pageMeta({
   title: "Careers",
@@ -18,18 +18,8 @@ export default function CareersPage() {
       title="Careers at Beavle"
       sub={<>Beavle is built by Eazybeavle &amp; Questt Technologies Ltd. (EBQ Tech).</>}
     >
-      <div className="intent-grid">
-        <a
-          href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Careers at Beavle")}`}
-          className="intent-card"
-        >
-          <div>
-            <div className="intent-tag">OPEN APPLICATIONS</div>
-            <div className="intent-title">Introduce yourself</div>
-            <p className="intent-desc">No roles are listed yet. Tell us what you would like to work on and send your details.</p>
-          </div>
-          <span className="intent-cta">{CONTACT_EMAIL}</span>
-        </a>
+      <div className="intent-grid intent-grid-single">
+        <CareersCard />
       </div>
     </SubPage>
   );

@@ -31,16 +31,6 @@ const LOOK: Record<SuiteName, { theme: MiniHeroTheme; rgb: string; ink: string; 
   "PD Viability": { theme: "skyline", rgb: "22, 43, 73", ink: "#162B49", line: "Run every project from one stack." },
 };
 
-// One short line under each module name.
-const TILE: Record<string, string> = {
-  iDRAW: "Draw plans",
-  EstimOS: "Price materials",
-  LOC8d: "Pick the area",
-  WaVES: "Test the risk",
-  SiteOS: "Track the site",
-  OrbitOS: "Watch growth",
-};
-
 export default async function SuitePage({ params }: { params: Promise<{ slug: string }> }) {
   const suite = find((await params).slug);
   if (!suite) notFound();
@@ -56,10 +46,9 @@ export default async function SuitePage({ params }: { params: Promise<{ slug: st
     >
       <div className="sx" style={{ "--c": look.rgb, "--c-ink": look.ink } as CSSProperties}>
         <div className="sx-tiles">
-          {suite.modules.map((name, i) => (
-            <Link key={name} href={`/modules/${moduleSlug(name)}`} className="sx-tile" style={{ "--i": i } as CSSProperties}>
-              <b><ModuleWordmark name={name as ModuleName} /></b>
-              <small>{TILE[name]}</small>
+          {suite.modules.map((name) => (
+            <Link key={name} href={`/modules/${moduleSlug(name)}`} className="sx-tile" aria-label={`Open ${name}`}>
+              <ModuleWordmark name={name as ModuleName} />
             </Link>
           ))}
         </div>

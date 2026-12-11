@@ -17,9 +17,21 @@ export default function NewsPage() {
   return (
     <SubPage
       theme="skyline"
+      variant="feature"
       kicker={`LAUNCH BRIEF · ${ROLLOUT.toUpperCase()}`}
-      title="Six Modules. Three Suites. Three Engines."
-      sub={<>Built by Eazybeavle &amp; Questt Technologies Ltd. (EBQ Tech). Rates exclude {VAT_NOTE}.</>}
+      title={
+        <span className="mh-stack">
+          <span>Six Modules.</span>
+          <span>Three Suites.</span>
+          <span>Three Engines.</span>
+        </span>
+      }
+      sub={
+        <>
+          Built by Eazybeavle &amp; Questt Technologies Ltd. (EBQ Tech).
+          <span className="mh-note">Rates exclude {VAT_NOTE}.</span>
+        </>
+      }
     >
       <div className="intent-grid">
         {SUITES.map((s) => (
