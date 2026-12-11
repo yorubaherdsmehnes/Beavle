@@ -28,7 +28,8 @@ Free = demo only. EazyBuild Suite (N25,000/mo) = iDRAW, EstimOS, SiteOS. Diaspor
 | `supabase/` | Working on Postgres 16 with a Supabase stub: 114 legacy migrations (cleaned) plus 5 new ones, RLS, access function, seed, rollbacks, SQL tests. Not yet run on a real Supabase project. |
 | `packages/auth`, `packages/access` | Placeholders. `can()` returns false for everyone until Phase 4. |
 | `packages/ui`, `analytics`, `engines` | Placeholders. |
-| Every app | A home page that prints its own name, plus a placeholder manifest. No real module code has been moved in yet. |
+| `apps/site` | The real marketing site (moved in from beavle_site). Typecheck, lint and tests pass and it builds. It still reads its own copy of the suites and modules, guarded by a test; no Sign up / Log in buttons yet. See `docs/reports/PHASE_9_SITE_REPORT.md`. |
+| Every other app | A home page that prints its own name, plus a placeholder manifest. No real module code has been moved in yet. |
 
 ## Quick start
 
