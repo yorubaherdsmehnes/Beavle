@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import "./hero.css";
 import { Header } from "@/components/Header";
@@ -23,9 +22,6 @@ const inter = localFont({
   display: "swap",
 });
 
-const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-jakarta", display: "swap" });
-const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-jetbrains", display: "swap" });
-
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: `${SITE.name}: ${SITE.tagline}`, template: `%s | ${SITE.name}` },
@@ -42,7 +38,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#090b0e",
+  themeColor: "#111413",
 };
 
 const jsonLd = {
@@ -55,15 +51,14 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jakarta.variable} ${jetbrains.variable}`}>
-      <body className="isolate bg-bg text-ink">
-        <ChromeGate><div className="ambient" aria-hidden="true"><span /></div></ChromeGate>
-        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-white">
+    <html lang="en" className={inter.variable}>
+      <body className="page-shell isolate bg-bg text-ink">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-white">
           Skip to content
         </a>
-        <ChromeGate><Header /></ChromeGate>
+        <ChromeGate><div className="contents on-charcoal"><Header /></div></ChromeGate>
         <main id="main">{children}</main>
-        <ChromeGate><Footer /></ChromeGate>
+        <ChromeGate><div className="on-charcoal"><Footer /></div></ChromeGate>
         <ChromeGate><InstallAppButton /></ChromeGate>
         <AnalyticsScripts />
         <AnalyticsClient />

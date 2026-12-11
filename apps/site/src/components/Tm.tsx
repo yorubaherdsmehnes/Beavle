@@ -1,4 +1,6 @@
-// Adds the superscript TM after each module name in a piece of text.
+import { ModuleWordmark, type ModuleName } from "./ModuleWordmark";
+
+// Swaps each module name in a piece of text for its wordmark, with the superscript TM after it.
 const NAMES = /(iDRAW|EstimOS|LOC8d|WaVES|SiteOS|OrbitOS)/g;
 
 export function WithTm({ text }: { text: string }) {
@@ -6,14 +8,7 @@ export function WithTm({ text }: { text: string }) {
   return (
     <>
       {text.split(NAMES).map((part, i) =>
-        i % 2 === 1 ? (
-          <span key={i}>
-            {part}
-            <span className="tm">TM</span>
-          </span>
-        ) : (
-          part
-        ),
+        i % 2 === 1 ? <ModuleWordmark key={i} name={part as ModuleName} /> : part,
       )}
     </>
   );

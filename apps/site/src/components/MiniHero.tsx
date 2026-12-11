@@ -4,35 +4,22 @@ import { ArtDusk } from "./hero/ArtDusk";
 import { ArtBridge } from "./hero/ArtBridge";
 import { ArtSkyline } from "./hero/ArtSkyline";
 
-// A short version of the home page hero for inner pages: same colour themes, grid, glow and
-// artwork as the three home slides, with a kicker pill, a title and an optional line of copy.
-// "page" runs edge to edge under the top bar; "section" is a rounded band inside a page.
-
 export type MiniHeroTheme = "dusk" | "bridge" | "skyline";
 
 const THEMES = {
   dusk: {
     sky: "bh-sky-dusk",
-    glow: "bg-[#E86A2A]/35",
-    pill: "bg-[#E86A2A]/20 border-[#E86A2A]/45",
-    dot: "bg-[#FDBA74]",
-    text: "text-[#FDBA74]",
+    glow: "bg-[var(--accent-terracotta)]/30",
     Art: ArtDusk,
   },
   bridge: {
     sky: "bh-sky-bridge",
-    glow: "bg-[#2563EB]/35",
-    pill: "bg-[#2563EB]/25 border-[#60A5FA]/45",
-    dot: "bg-[#93C5FD]",
-    text: "text-[#93C5FD]",
+    glow: "bg-[var(--accent-navy)]/45",
     Art: ArtBridge,
   },
   skyline: {
     sky: "bh-sky-skyline",
-    glow: "bg-[#10B981]/28",
-    pill: "bg-[#10B981]/20 border-[#34D399]/45",
-    dot: "bg-[#6EE7B7]",
-    text: "text-[#6EE7B7]",
+    glow: "bg-[var(--accent-teal)]/35",
     Art: ArtSkyline,
   },
 } as const;
@@ -62,7 +49,7 @@ export function MiniHero({
   return (
     <section
       id={id}
-      className={`mh ${isPage ? "mh-page" : "mh-section"} relative overflow-hidden bg-[#0B0B0D] text-white`}
+      className={`on-charcoal mh ${isPage ? "mh-page" : "mh-section"} relative overflow-hidden`}
     >
       <div className={`absolute inset-0 ${t.sky}`} aria-hidden="true">
         <div className="absolute inset-0 bh-grid" />

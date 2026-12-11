@@ -4,6 +4,7 @@ import { Section, SectionHead } from "@/components/Section";
 import { TrackedLink } from "@/components/TrackedLink";
 import { PageHero, CtaBand } from "@/components/PageHero";
 import { Faq, type FaqItem } from "@/components/Faq";
+import { ModuleWordmark } from "@/components/ModuleWordmark";
 
 export const metadata = pageMeta({
   title: "WaVES: test a build before you commit",
@@ -54,18 +55,18 @@ export default function WavesPage() {
         title="Test a build before you commit to it."
         intro="Run a building idea through four checks. Find problems early, while they are cheap to fix."
       >
-        <TrackedLink href={TOOLS.waves} location="waves-hero" label="Open WaVES" className="btn btn-lilac no-underline">Open WaVES</TrackedLink>
+        <TrackedLink href={TOOLS.waves} location="waves-hero" label="Open WaVES" className="cta-primary no-underline">Open <ModuleWordmark name="WaVES" /></TrackedLink>
       </PageHero>
 
       <Section tint>
         <SectionHead title="Four checks, in order" />
         <ol className="grid gap-6 md:grid-cols-2">
           {STEPS.map((s, i) => (
-            <li key={s.title} className="card card-lilac flex flex-col p-8">
-              <p className="text-[0.95rem] font-semibold text-lilac-ink">Check {i + 1}</p>
-              <h3 className="display h-md mt-1">{s.title}: {s.question}</h3>
+            <li key={s.title} className="card flex flex-col p-8">
+              <p className="badge-navy inline-block w-fit rounded-full px-3 py-1 text-[var(--text-submark)] font-semibold uppercase tracking-wider">Check {i + 1}</p>
+              <h3 className="display h-md mt-3">{s.title}: {s.question}</h3>
               <p className="mt-3 flex-1 text-muted">{s.body}</p>
-              <TrackedLink href={s.href} location="waves-steps" label={`Open ${s.title}`} className="mt-5 inline-block font-semibold text-lilac-ink underline underline-offset-4">
+              <TrackedLink href={s.href} location="waves-steps" label={`Open ${s.title}`} className="mt-5 inline-block font-semibold text-accent-ink underline underline-offset-4">
                 Open {s.title}
               </TrackedLink>
             </li>
@@ -103,7 +104,7 @@ export default function WavesPage() {
       </Section>
 
       <CtaBand title="Find the problems early." tone="navy">
-        <TrackedLink href={TOOLS.waves} location="waves-cta" label="Open WaVES" className="btn btn-lilac no-underline">Open WaVES</TrackedLink>
+        <TrackedLink href={TOOLS.waves} location="waves-cta" label="Open WaVES" className="cta-primary no-underline">Open <ModuleWordmark name="WaVES" /></TrackedLink>
       </CtaBand>
     </>
   );

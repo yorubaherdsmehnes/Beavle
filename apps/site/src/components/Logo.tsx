@@ -8,7 +8,7 @@ export function Wordmark({ className = "h-[26px] w-auto" }: { className?: string
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <Link href="/" aria-label="Beavle home" className="inline-flex items-center text-white no-underline">
+    <Link href="/" aria-label="Beavle home" className="inline-flex min-h-[44px] items-center text-[var(--ink-inverse)] no-underline">
       <Wordmark className={className} />
     </Link>
   );
