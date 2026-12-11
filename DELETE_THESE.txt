@@ -1,0 +1,6 @@
+Delete these files after extracting (they were moved into packages/ui):
+apps/site/src/app/fonts/inter-latin-500-normal.woff2
+apps/site/src/app/fonts/inter-latin-600-normal.woff2
+apps/site/src/app/fonts/inter-latin-700-normal.woff2
+apps/site/src/app/fonts/inter-latin-800-normal.woff2
+apps/site/src/app/fonts/inter-latin-400-normal.woff2

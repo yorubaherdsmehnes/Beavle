@@ -1,8 +1,22 @@
 import type { MetadataRoute } from "next";
-import { APPS } from "@beavle/config";
+import { SITE } from "@/config/site";
 
-// PLACEHOLDER manifest: real icons, colours and scope are set in later phases (Phase 10 for the launcher PWA).
+// Web app manifest: the name, icons and colours used when Beavle is installed or added to a home screen.
 export default function manifest(): MetadataRoute.Manifest {
-  const app = APPS.find((a) => a.slug === "site")!;
-  return { name: app.name, short_name: app.name, start_url: "/", display: "standalone", background_color: "#ffffff", theme_color: "#000000", icons: [] };
+  return {
+    id: "/",
+    name: SITE.name,
+    short_name: SITE.name,
+    description: SITE.description,
+    start_url: "/",
+    scope: "/",
+    display: "standalone",
+    background_color: "#000000",
+    theme_color: "#090b0e",
+    icons: [
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+  };
 }

@@ -1,6 +1,6 @@
 # Milestones
 
-**Overall: 18 of 93 milestones DONE, 2 PARTIAL** (Phase 0: 7 DONE; Phase 1: 6 DONE; Phase 2: 5 DONE, 2 PARTIAL; later phases NOT STARTED).
+**Overall: 19 of 93 milestones DONE, 5 PARTIAL** (Phase 0: 7 DONE; Phase 1: 6 DONE; Phase 2: 5 DONE, 2 PARTIAL; Phase 9: 1 DONE, 3 PARTIAL; other phases NOT STARTED).
 
 | ID | Phase | Milestone | Status | Last updated |
 |---|---|---|---|---|
@@ -81,11 +81,11 @@
 | M8.3 | 8 | Ad slots | NOT STARTED | 2026-12-09 |
 | M8.4 | 8 | Upgrade prompts | NOT STARTED | 2026-12-09 |
 | M8.5 | 8 | Build + no-paid-feature test | NOT STARTED | 2026-12-09 |
-| M9.1 | 9 | Move beavle_site into apps/site | NOT STARTED | 2026-12-09 |
-| M9.2 | 9 | Suites/modules pages from packages/config | NOT STARTED | 2026-12-09 |
+| M9.1 | 9 | Move beavle_site into apps/site | DONE | 2026-12-11 — 68 used files moved in; leftovers from other projects left out; typecheck, lint and tests pass (see docs/reports/PHASE_9_SITE_REPORT.md) |
+| M9.2 | 9 | Suites/modules pages from packages/config | PARTIAL | 2026-12-11 — Pages still read apps/site/src/config/landing.ts; catalog-drift.test.ts fails if it differs from packages/config. Not yet switched to import packages/config |
 | M9.3 | 9 | Sign up/Log in/Install buttons | NOT STARTED | 2026-12-09 |
-| M9.4 | 9 | Standalone /install + button audit | NOT STARTED | 2026-12-09 |
-| M9.5 | 9 | Build passes | NOT STARTED | 2026-12-09 |
+| M9.4 | 9 | Standalone /install + button audit | PARTIAL | 2026-12-11 — /install is a standalone screen (site header/footer hidden); install buttons are disabled until the rollout date. Button audit not done |
+| M9.5 | 9 | Build passes | PARTIAL | 2026-12-11 — Site builds and 15 URLs and 2 redirects answer when served. The two Google fonts were stubbed because the build machine had no internet; not yet built on Vercel |
 | M10.1 | 10 | Manifest, SW, icons | NOT STARTED | 2026-12-09 |
 | M10.2 | 10 | Launcher shows paid modules | NOT STARTED | 2026-12-09 |
 | M10.3 | 10 | Locked/signed-out handling | NOT STARTED | 2026-12-09 |

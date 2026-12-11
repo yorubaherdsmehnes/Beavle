@@ -1,0 +1,20 @@
+# Beavle
+
+> Beavle is an operating company. It runs a group of property technology products for people and firms that build in Nigeria.
+
+Site: https://beavle.com
+
+## Products
+- eazybuild (opens 1 January 2027, 1pm WAT): iDRAW and SiteOS for designing, estimating and monitoring individual buildings at small scale. Opens at https://eazybuild.ng
+- idealot (in development): the developer package. PLoTS handles site selection, build pricing and ideal plot size, and parcelOS is its professional workspace.
+- firmground (in development): the enterprise package. WaVES handles feasibility and risk checks, and eCOST gives verifiable, traceable cost estimates.
+
+## Pages
+- [Contact](https://beavle.com/contact)
+- [Suites](https://beavle.com/suites)
+- [Modules](https://beavle.com/modules)
+- [Backend engines](https://beavle.com/engines)
+- [Advertising and partner rates](https://beavle.com/adverts)
+- [Help desk](https://beavle.com/help)
+- [Data security](https://beavle.com/data-security)
+- [Data governance](https://beavle.com/data-governance)

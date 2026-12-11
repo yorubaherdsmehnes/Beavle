@@ -1,10 +1,8 @@
-_source/
-node_modules/
-.next/
-.turbo/
-.env
-.env.local
+node_modules
+.next
+.turbo
+.env*
+!.env.example
 *.tsbuildinfo
 next-env.d.ts
-.env*.local
-scripts/db/.generate-catalog-seed.cjs
+.DS_Store

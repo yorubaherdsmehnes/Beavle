@@ -1,9 +1,28 @@
 import path from "node:path";
 import type { NextConfig } from "next";
 
+// PostHog reverse proxy (first-party route so ad blockers don't drop events).
+const region = process.env.NEXT_PUBLIC_POSTHOG_REGION === "eu" ? "eu" : "us";
+
 const nextConfig: NextConfig = {
   transpilePackages: ["@beavle/config", "@beavle/ui", "@beavle/types", "@beavle/auth", "@beavle/access", "@beavle/analytics"],
   turbopack: { root: path.join(__dirname, "../..") },
+  async rewrites() {
+    return [
+      { source: "/ingest/static/:path*", destination: `https://${region}-assets.i.posthog.com/static/:path*` },
+      { source: "/ingest/array/:path*", destination: `https://${region}-assets.i.posthog.com/array/:path*` },
+      { source: "/ingest/:path*", destination: `https://${region}.i.posthog.com/:path*` },
+    ];
+  },
+  async redirects() {
+    return [
+      // The old /homes page now lives at /plots.
+      { source: "/homes", destination: "/plots", permanent: true },
+      // The engines page is now a section of the modules page.
+      { source: "/engines", destination: "/modules#engines", permanent: true },
+    ];
+  },
+  skipTrailingSlashRedirect: true,
 };
 
 export default nextConfig;

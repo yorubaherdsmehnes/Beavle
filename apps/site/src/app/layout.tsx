@@ -1,14 +1,74 @@
-import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import { APPS } from "@beavle/config";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import "./globals.css";
+import "./hero.css";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { ChromeGate } from "@/components/ChromeGate";
+import { InstallAppButton } from "@/components/InstallAppButton";
+import { AnalyticsScripts } from "@/core/analytics/AnalyticsScripts";
+import { AnalyticsClient } from "@/core/analytics/AnalyticsClient";
+import { SITE, SITE_URL } from "@/config/site";
 
-const app = APPS.find((a) => a.slug === "site")!;
-export const metadata: Metadata = { title: app.name };
+const inter = localFont({
+  src: [
+    { path: "./fonts/inter-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/inter-latin-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/inter-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/inter-latin-700-normal.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/inter-latin-800-normal.woff2", weight: "800", style: "normal" },
+  ],
+  variable: "--font-inter",
+  display: "swap",
+});
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], weight: ["600", "700", "800"], variable: "--font-jakarta", display: "swap" });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], weight: ["500", "600"], variable: "--font-jetbrains", display: "swap" });
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: { default: `${SITE.name}: ${SITE.tagline}`, template: `%s | ${SITE.name}` },
+  description: SITE.description,
+  applicationName: SITE.name,
+  appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "black-translucent" },
+  icons: { icon: [{ url: "/favicon.ico" }, { url: "/icon.png", type: "image/png" }], apple: "/apple-icon.png" },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#090b0e",
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: SITE.name, url: SITE_URL, areaServed: "NG" },
+    { "@type": "WebSite", "@id": `${SITE_URL}/#site`, url: SITE_URL, name: SITE.name, publisher: { "@id": `${SITE_URL}/#org` } },
+  ],
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" className={`${inter.variable} ${jakarta.variable} ${jetbrains.variable}`}>
+      <body className="isolate bg-bg text-ink">
+        <ChromeGate><div className="ambient" aria-hidden="true"><span /></div></ChromeGate>
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-accent focus:px-4 focus:py-2 focus:text-white">
+          Skip to content
+        </a>
+        <ChromeGate><Header /></ChromeGate>
+        <main id="main">{children}</main>
+        <ChromeGate><Footer /></ChromeGate>
+        <ChromeGate><InstallAppButton /></ChromeGate>
+        <AnalyticsScripts />
+        <AnalyticsClient />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      </body>
     </html>
   );
 }

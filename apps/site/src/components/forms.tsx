@@ -1,0 +1,158 @@
+"use client";
+
+import Link from "next/link";
+import { useState, type FormEvent } from "react";
+import { trackEvent } from "@/lib/analytics";
+import { CONTACT_EMAIL } from "@/config/site";
+import { WithTm } from "./Tm";
+import {
+  ADVERT_INTERESTS, ADVERT_TIERS, HELP_LABELS, HELP_TOPICS, SUITES, VAT_NOTE,
+  type HelpTopic, type SuiteName,
+} from "@/config/landing";
+
+// There is no form backend on this static site, so a submitted form opens the visitor's email
+// app with the request filled in, addressed to the team. Nothing is stored or sent from here.
+function sendByEmail(subject: string, lines: string[]) {
+  window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join("\r\n"))}`;
+}
+const SENT = `Your email app should open with this request ready to send. If nothing opens, write to ${CONTACT_EMAIL} instead.`;
+
+function Status({ text }: { text: string | null }) {
+  return text ? <div className="status-banner visible" role="status">{text}</div> : null;
+}
+
+function Consent() {
+  return (
+    <label className="consent-row">
+      <input type="checkbox" required />
+      <span>
+        I agree to the <Link href="/terms" className="inline-policy-link">Terms of Use</Link> and{" "}
+        <Link href="/privacy" className="inline-policy-link">Privacy Policy</Link> (NDPA 2023).
+      </span>
+    </label>
+  );
+}
+
+export function SubscribeForm({ initial }: { initial?: SuiteName }) {
+  const [status, setStatus] = useState<string | null>(null);
+  const suite = SUITES.find((s) => s.name === initial) ?? SUITES[0];
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    trackEvent("lead_submit", { form: "subscribe", suite: suite.name });
+    sendByEmail(`Subscription request: ${suite.name}`, [
+      `Suite: ${suite.name} (${suite.price}, excl. ${VAT_NOTE})`,
+      `Name: ${String(f.get("name") ?? "")}`,
+      `Email: ${String(f.get("email") ?? "")}`,
+    ]);
+    setStatus(SENT);
+  };
+
+  return (
+    <form onSubmit={submit}>
+      <input name="name" className="form-input" type="text" required autoComplete="name" placeholder="Your name" aria-label="Your name" />
+      <input name="email" className="form-input" type="email" required autoComplete="email" placeholder="Your email" aria-label="Your email" />
+      <label className="consent-row">
+        <input type="checkbox" required />
+        <span>
+          I agree to the <Link href="/terms" className="inline-policy-link">Terms</Link> and{" "}
+          <Link href="/privacy" className="inline-policy-link">Privacy Policy</Link>.
+        </span>
+      </label>
+      <button type="submit" className="btn btn-primary w-full">Get {suite.name.replace(" Suite", "")}</button>
+      <Status text={status} />
+    </form>
+  );
+}
+
+export function AdvertsForm() {
+  const [status, setStatus] = useState<string | null>(null);
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const interests = f.getAll("advTier").map(String);
+    trackEvent("lead_submit", { form: "adverts", interests: interests.length });
+    sendByEmail("Sponsorship rate card request", [
+      `Interests: ${interests.join("; ") || "none selected"}`,
+      `Organization and contact: ${String(f.get("org") ?? "")}`,
+    ]);
+    setStatus(SENT);
+  };
+
+  return (
+    <>
+      <div className="cards-grid-3" style={{ marginBottom: 18 }}>
+        {ADVERT_TIERS.map((t) => (
+          <div key={t.code} className="intel-item">
+            <div className="card-code">{t.code}</div>
+            <h4 style={{ marginTop: 4 }}>{t.price}</h4>
+            <p><WithTm text={t.desc} /></p>
+          </div>
+        ))}
+      </div>
+      <form onSubmit={submit} className="form-panel">
+        <fieldset className="form-group" style={{ border: 0, padding: 0, margin: "0 0 14px" }}>
+          <legend className="form-label">Select Sponsorship Interests *</legend>
+          <div className="checkbox-list">
+            {ADVERT_INTERESTS.map((o) => (
+              <label key={o.value} className="checkbox-item">
+                <input type="checkbox" name="advTier" value={o.value} defaultChecked={o.checked} />
+                <span>{o.label}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <div className="form-group">
+          <label className="form-label" htmlFor="advOrg">Organization &amp; Contact Email *</label>
+          <input id="advOrg" name="org" className="form-input" type="text" required placeholder="Company Name — name@company.com" />
+        </div>
+        <Consent />
+        <button type="submit" className="btn btn-primary w-full">Request Sponsorship Rate Card &amp; Availability</button>
+        <Status text={status} />
+      </form>
+    </>
+  );
+}
+
+export function HelpForm({ initial }: { initial?: HelpTopic }) {
+  const [status, setStatus] = useState<string | null>(null);
+  const [topic, setTopic] = useState<HelpTopic>(initial ?? "SUPPORT");
+
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    trackEvent("lead_submit", { form: "help", topic });
+    sendByEmail(`${topic}: Beavle`, [`Category: ${topic}`, `From: ${String(f.get("email") ?? "")}`, "", String(f.get("message") ?? "")]);
+    setStatus(SENT);
+  };
+
+  return (
+    <form onSubmit={submit}>
+      <div className="form-group">
+        <label className="form-label" htmlFor="helpTopic">Category *</label>
+        <select id="helpTopic" className="form-select" value={topic} onChange={(e) => setTopic(e.target.value as HelpTopic)}>
+          {HELP_TOPICS.map((t) => <option key={t} value={t}>{HELP_LABELS[t]}</option>)}
+        </select>
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="helpEmail">Your Email *</label>
+        <input id="helpEmail" name="email" className="form-input" type="email" required autoComplete="email" placeholder="you@domain.com" />
+      </div>
+      <div className="form-group">
+        <label className="form-label" htmlFor="helpMsg">Details *</label>
+        <textarea id="helpMsg" name="message" className="form-textarea" rows={4} required placeholder="Describe how our team can help..." />
+      </div>
+      <label className="consent-row">
+        <input type="checkbox" required />
+        <span>
+          I consent to Beavle processing this inquiry under the{" "}
+          <Link href="/privacy" className="inline-policy-link">Privacy Policy</Link> (NDPA 2023).
+        </span>
+      </label>
+      <button type="submit" className="btn btn-primary w-full">Send {topic} Message</button>
+      <Status text={status} />
+    </form>
+  );
+}
