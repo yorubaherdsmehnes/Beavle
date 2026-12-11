@@ -216,11 +216,15 @@
 .intent-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 14px;
+  gap: 16px;
 }
 
 @media (min-width: 768px) {
-  .intent-grid { grid-template-columns: repeat(3, 1fr); }
+  .intent-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+}
+
+@media (min-width: 1024px) {
+  .intent-grid { grid-template-columns: repeat(4, 1fr); }
 }
 
 /* Flat hairline cards on ivory (no glass blur) */
@@ -229,56 +233,76 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 18px;
   text-align: left;
-  padding: 20px;
+  padding: 22px 22px 18px;
   border-radius: var(--radius-card);
   background-color: var(--surface);
   border: 1px solid var(--border-subtle);
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 1px 2px rgba(17, 20, 19, 0.04);
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .intent-card:hover {
   border-color: var(--accent-navy);
   transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(17, 20, 19, 0.08);
+}
+
+.intent-card:active { transform: translateY(0); }
+
+.intent-card:focus-visible {
+  outline: 2px solid var(--accent-navy);
+  outline-offset: 3px;
 }
 
 .intent-tag {
   display: inline-block;
-  padding: 3px 8px;
+  padding: 4px 10px;
   border-radius: var(--radius-pill);
   background-color: var(--accent-navy);
   color: var(--ink-inverse);
   font-size: var(--text-submark);
   font-weight: 600;
+  line-height: 1.2;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  margin-bottom: 8px;
+  margin-bottom: 14px;
 }
 
 .intent-title {
   font-family: var(--font-heading);
-  font-size: 1.12rem;
+  font-size: 1.3rem;
   font-weight: 700;
+  line-height: 1.2;
   letter-spacing: -0.01em;
   color: var(--ink-primary);
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
 .intent-desc {
-  font-size: 0.875rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
   color: var(--text-secondary);
-  margin-bottom: 14px;
+  margin: 0;
 }
 
+/* CTA row: hairline divider, full-width tap target, arrow pinned right */
 .intent-cta {
-  display: inline-block;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--accent-ink);
-  transition: transform 0.2s ease;
 }
 
-.intent-card:hover .intent-cta {
+.intent-cta-arrow { display: inline-block; transition: transform 0.2s ease; }
+
+.intent-card:hover .intent-cta-arrow {
   transform: translateX(4px);
 }
 
@@ -982,6 +1006,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .intent-card, .surface-card, .action-chip, .intent-cta, .footer-link-btn { transition: none; }
+  .intent-card, .surface-card, .action-chip, .intent-cta-arrow, .footer-link-btn { transition: none; }
   .intent-card:hover, .surface-card:hover, .footer-link-btn:hover { transform: none; }
 }

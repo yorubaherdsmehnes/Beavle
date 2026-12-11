@@ -39,7 +39,7 @@ export default function HomePage() {
                     <div className="intent-title">{e.title}</div>
                     <p className="intent-desc">{e.desc}</p>
                   </div>
-                  <span className="intent-cta">{e.cta} &#8594;</span>
+                  <span className="intent-cta">{e.cta}<span className="intent-cta-arrow" aria-hidden="true">&#8594;</span></span>
                 </Link>
               ))}
             </div>

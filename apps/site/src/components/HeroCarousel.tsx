@@ -176,12 +176,12 @@ export function HeroCarousel() {
 
         <div className="bh-controls z-20 px-5 sm:px-8">
           <div className="max-w-7xl mx-auto flex items-center justify-between sm:justify-start gap-5">
-            <div className="flex items-center gap-4 bg-[var(--surface-charcoal)]/90 border border-[var(--border-subtle-dark)] px-4 py-2 rounded-full">
+            <div className="bh-pill flex items-center gap-4 bg-[var(--surface-charcoal)]/90 border border-[var(--border-subtle-dark)] px-4 py-2 rounded-full">
               <button
                 type="button"
                 aria-label={playing ? "Pause slideshow" : "Play slideshow"}
                 onClick={() => setPlaying((v) => !v)}
-                className="w-9 h-9 rounded-full bg-[var(--ink-inverse)]/15 hover:bg-[var(--ink-inverse)]/25 flex items-center justify-center text-[var(--ink-inverse)] transition-colors cursor-pointer"
+                className="bh-pause w-9 h-9 rounded-full bg-[var(--ink-inverse)]/15 hover:bg-[var(--ink-inverse)]/25 flex items-center justify-center text-[var(--ink-inverse)] transition-colors cursor-pointer"
               >
                 {playing ? (
                   <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" /></svg>
