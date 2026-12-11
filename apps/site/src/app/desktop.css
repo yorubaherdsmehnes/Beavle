@@ -81,3 +81,23 @@ p { text-wrap: pretty; }
   .help-layout { grid-template-columns: minmax(0, 1fr) 380px; gap: 32px; }
   .help-aside { position: sticky; top: 100px; }
 }
+
+/* ---------- Module pages: the demo recording sits inside the info card ---------- */
+.intel-box.mp-card.has-video { max-width: 860px; }
+.mp-card.has-video { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.mp-card.has-video::before { grid-column: 1 / -1; }
+.mp-video { order: -1; width: 100%; max-width: 320px; margin-inline: auto; }
+.mp-video img { display: block; width: 100%; height: auto; aspect-ratio: 540 / 1250; border-radius: 18px; border: 1px solid var(--border-subtle); background: #fff; box-shadow: 0 12px 32px -16px rgba(17, 20, 19, 0.3); }
+@media (min-width: 900px) {
+  .mp-card.has-video { grid-template-columns: minmax(0, 1fr) 280px; gap: 48px; align-items: start; padding: 44px 44px; }
+  .mp-card.has-video .mp-video { order: 0; margin: 0; }
+}
+.mp-card.has-video ~ .mp-note { max-width: 860px; }
+
+/* Module page heading: small label above, name without the word "Module", no awkward balanced wrap */
+.mp-eyebrow { margin-bottom: 8px; }
+.mp-card .mp-title { text-wrap: pretty; }
+.mp-card.has-video .mp-body { padding-top: 4px; }
+@media (max-width: 899px) {
+  .mp-card.has-video .mp-body { border-top: 1px solid var(--border-subtle); padding-top: 24px; }
+}

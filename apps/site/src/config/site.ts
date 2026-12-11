@@ -56,3 +56,11 @@ export const LIVE_DEMOS: Record<string, string> = {
   siteos: demoUrl(process.env.NEXT_PUBLIC_SITEOS_DEMO_URL, "/siteos"),
   orbitos: demoUrl(process.env.NEXT_PUBLIC_ORBITOS_DEMO_URL, "/orbitos"),
 };
+
+// Screen recordings shown on the module pages (/modules/[slug]). Files live in /public/demos.
+// To add one: drop the file in public/demos and add a line here, keyed by the module's slug.
+// Animated WebP, 540x1250 (phone-shaped). Change width/height if a new recording has a different shape.
+export const DEMO_VIDEOS: Record<string, { src: string; alt: string; width: number; height: number }> = {
+  idraw: { src: "/demos/idraw-demo.webp", alt: "iDRAW demo: pick a house type, then step through the layout in six steps.", width: 540, height: 1250 },
+  estimos: { src: "/demos/estimos-demo.webp", alt: "EstimOS demo: choose a building template, review quantities, then see the estimate.", width: 540, height: 1250 },
+};

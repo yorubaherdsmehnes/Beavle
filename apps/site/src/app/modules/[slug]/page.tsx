@@ -5,7 +5,7 @@ import { SubPage } from "@/components/SubPage";
 import { WithTm } from "@/components/Tm";
 import { ModuleWordmark, type ModuleName } from "@/components/ModuleWordmark";
 import { MODULES, moduleSlug, suiteSlug } from "@/config/landing";
-import { LIVE_DEMOS } from "@/config/site";
+import { DEMO_VIDEOS, LIVE_DEMOS } from "@/config/site";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -24,6 +24,7 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
   const mod = find((await params).slug);
   if (!mod) notFound();
   const demo = LIVE_DEMOS[moduleSlug(mod.name)];
+  const video = DEMO_VIDEOS[moduleSlug(mod.name)];
 
   return (
     <SubPage
@@ -32,23 +33,33 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
       sub={mod.desc}
       back={{ href: "/modules", label: "All modules" }}
     >
-      <div className="intel-box mp-card">
-        <h2 className="mp-title">{mod.demo.badge}</h2>
-        <p className="mp-detail"><WithTm text={mod.demo.detail} /></p>
+      <div className={video ? "intel-box mp-card has-video" : "intel-box mp-card"}>
+        <div className="mp-body">
+          <div className="mp-label mp-eyebrow">About this module</div>
+          <h2 className="mp-title">{mod.demo.badge.replace(/\s+Module$/, "")}</h2>
+          <p className="mp-detail"><WithTm text={mod.demo.detail} /></p>
 
-        <div className="mp-plans">
-          <div className="mp-label">Available in</div>
-          <ul className="mp-chips">
-            {mod.plans.split(/,\s*|\s*&\s*/).map((plan) => (
-              <li key={plan}><Link href={`/suites/${suiteSlug(plan)}`} className="mp-chip">{plan}</Link></li>
-            ))}
-          </ul>
+          <div className="mp-plans">
+            <div className="mp-label">Available in</div>
+            <ul className="mp-chips">
+              {mod.plans.split(/,\s*|\s*&\s*/).map((plan) => (
+                <li key={plan}><Link href={`/suites/${suiteSlug(plan)}`} className="mp-chip">{plan}</Link></li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="mp-actions">
+            {demo ? <a href={demo} className="mp-btn mp-btn-primary">Try the live demo</a> : null}
+            <Link href="/suites" className={demo ? "mp-btn mp-btn-secondary" : "mp-btn mp-btn-primary"}>View Suite Access</Link>
+          </div>
         </div>
 
-        <div className="mp-actions">
-          {demo ? <a href={demo} className="mp-btn mp-btn-primary">Try the live demo</a> : null}
-          <Link href="/suites" className={demo ? "mp-btn mp-btn-secondary" : "mp-btn mp-btn-primary"}>View Suite Access</Link>
-        </div>
+        {video ? (
+          <div className="mp-video">
+            {/* eslint-disable-next-line @next/next/no-img-element -- animated WebP: next/image would flatten it to a still frame */}
+            <img src={video.src} alt={video.alt} width={video.width} height={video.height} loading="lazy" decoding="async" />
+          </div>
+        ) : null}
       </div>
 
       <aside className="disclaimer-banner mp-note">
