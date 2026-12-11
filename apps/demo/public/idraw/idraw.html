@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>iDRAW</title>
+    <link rel="stylesheet" href="/idraw/editor-base.css" />
+    <link rel="stylesheet" href="/idraw/wave-skin.css" />
+    <link rel="stylesheet" href="/idraw/workspace.css" />
+    <script>if(/[?&]embed=mobile/.test(location.search))document.write('<link rel="stylesheet" href="/idraw/mobile-embed.css">')</script>
+  </head>
+  <body>
+    <div class="ws">
+      <!-- LEFT RAIL: what are we designing? Brief, size and site. -->
+      <aside class="ws-left" aria-label="Project setup">
+        <h1 id="ttl">2-Bed Bungalow (BQ)</h1>
+        <section class="zone" id="z-brief">
+          <h2 class="zh">Brief</h2>
+          <div class="chips" id="bd"><span class="m">Bedrooms</span><button data-b="1" style="display: none">1 bed</button><button data-b="2" class="on">2 bed</button><button data-b="3">3 bed</button></div>
+          <div class="chips" id="sh"><span class="m">Footprint</span><button data-p="R">Rectangle</button><button data-p="T">T</button><button data-p="L">L</button><button data-p="U">U</button></div>
+        </section>
+        <section class="zone" id="z-size">
+          <h2 class="zh">Size and units</h2>
+          <div class="chips" id="z-au"><button id="au">Suggest size: on</button><span class="m" id="sg"></span></div>
+          <div class="chips" id="un"><span class="m">Units</span><button data-u="m" title="Show lengths in metres">m</button><button data-u="ft" title="Show lengths in feet">ft</button></div>
+        </section>
+        <section class="zone" id="z-site">
+          <h2 class="zh">Site and feasibility</h2>
+          <div class="warn" id="warn" style="display: none"></div>
+          <button type="button" class="zt" id="fz-more" aria-expanded="false">Show details</button>
+        </section>
+      </aside>
+
+      <!-- CENTRE: command bar, tool rail, drawing, status, checks. -->
+      <main class="ws-main">
+        <div class="ws-bar">
+          <div class="chips zone-i" id="vw"><span class="m">View</span><button data-w="2d" class="on">2D plan</button><button data-w="3d">3D</button><button data-g="grid">Grid: off</button><button data-g="dim">Dims: off</button></div>
+        </div>
+        <div class="ws-stage">
+          <div class="ws-rail" aria-label="Plan tools">
+            <div class="chips" id="msr"><span class="m">Selection</span><button data-ms="t" id="mst">Multi: off</button><button data-ms="all">All rooms</button><button data-ms="x">Clear</button><span class="m" id="msn"></span></div>
+            <label class="m" id="lkw"><input type="checkbox" id="lk" checked /> Link adjoining walls (neighbours resize with the wall you drag)</label>
+          </div>
+          <div class="paper">
+            <div id="north-fixed" role="img" aria-label="North arrow"><svg viewBox="-1 -1 2 2" width="100%" height="100%"><circle r=".92" fill="#fff" fill-opacity=".92" stroke="#b8532f" stroke-width=".07"/><g class="nf-needle"><polygon points="0,-.62 .2,0 -.2,0" fill="#b8532f"/><polygon points="0,.62 .2,0 -.2,0" fill="#9ca3af"/><text y="-.7" font-size=".42" font-weight="800" fill="#b8532f" text-anchor="middle" font-family="sans-serif">N</text></g></svg></div><svg id="p" viewBox="-0.8 -0.8 17.4 9"></svg><canvas id="cv" style="display: none; width: 100%; touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab"></canvas>
+          </div>
+        </div>
+        <div class="ws-status" id="ws-status">
+          <button type="button" class="st-chk" id="chk-tog" aria-expanded="false" aria-controls="chk-pop"><span class="zh">Checks</span><span id="chk-sum"></span><span class="st-caret" aria-hidden="true">&#9650;</span></button>
+          <p class="m" id="hint"></p>
+          <button type="button" class="st-help" id="hint-tog" aria-label="Show the full help text" title="Show the full help text">?</button>
+          <div class="ws-pop" id="chk-pop"><div id="chk"></div></div>
+        </div>
+      </main>
+
+      <!-- RIGHT RAIL: inspector for the selected design stage, then output. -->
+      <aside class="ws-right" aria-label="Inspector">
+        <section class="zone zone-insp">
+          <div class="tabs"><button data-t="massing" class="on">Massing</button><button data-t="fen">Fenestration</button><button data-t="clad">Cladding</button></div>
+          <div class="ws-scroll">
+            <div class="card" id="ctl"></div>
+            <div class="chips" id="v3bar" style="display: none">
+              <div class="v3g"><h3 class="zc">Camera</h3><div class="v3r"><button data-v="iso" id="v3def" title="Back to the standard three-quarter view">&#8634; Default</button><button data-v="front">Front</button><button data-v="top">Top</button><button data-v="zo" title="Zoom out">−</button><button data-v="zi" title="Zoom in">+</button></div></div>
+              <div class="v3g"><h3 class="zc">Show</h3><div class="v3r"><button data-v="ext" id="vx" class="on" title="Outside of the house: cladding, roof, eaves, landscape">External</button><button data-v="int" id="vi" title="Cutaway of the rooms: internal walls, room names and sizes, no roof">Internal</button><button data-v="cut" id="ct" style="display: none">Cut: 1.2 m</button><button data-v="roof" id="rf">Roof: on</button><button data-v="eaves" id="ea">Eaves: on</button></div></div>
+              <div class="v3g"><h3 class="zc">Room</h3><span id="v3rm" style="display: none"><select id="v3sel" title="Show the interior of one room"></select><span class="v3r"><button data-v="rprev" title="Previous room">&#9664;</button><button data-v="rnext" title="Next room">&#9654;</button><button data-v="reye" id="v3eye" title="Orbit around the room, or stand inside it at eye level">View: Orbit</button><button data-v="rl" id="v3rl" style="display: none" title="Turn left 90 degrees">&#10226; 90&deg;</button><button data-v="rr" id="v3rr" style="display: none" title="Turn right 90 degrees">&#10227; 90&deg;</button></span><span class="m" id="v3rn"></span></span></div>
+              <div class="v3g"><h3 class="zc">Dimensions</h3>
+                <div class="v3s"><span class="m">Wall <b id="hv">3.2</b> <span class="uu">m</span></span><span><button data-v="h-">−</button><button data-v="h+">+</button></span></div>
+                <div class="v3s"><span class="m">Pitch <b id="pv">30</b>&deg;</span><span><button data-v="p-">−</button><button data-v="p+">+</button></span></div>
+                <div class="v3s"><span class="m">DPC slab <b id="sv">0.30</b> <span class="uu">m</span></span><span><button data-v="s-">−</button><button data-v="s+">+</button></span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+        <section class="zone ws-foot">
+          <h2 class="zh">History</h2>
+          <div class="hist" id="z-hist"><button id="bk" disabled>← Go back</button></div>
+          <button id="rs" class="danger">Reset plan</button>
+          <div class="m" id="exm"></div>
+          <details id="lj"><summary class="m">Layout JSON</summary><textarea id="js" readonly></textarea></details>
+          <!-- Kept in the DOM because the engine binds them by id at load. Export lives in the header Export menu. -->
+          <div id="ws-legacy-btns" hidden><button id="ifc">Export IFC + quantities</button><button id="cp">Copy layout JSON</button></div>
+        </section>
+      </aside>
+    </div>
+
+
+    <script src="/idraw/engine/01-model.js"></script>
+    <script src="/idraw/engine/02-massing.js"></script>
+    <script src="/idraw/engine/03-units.js"></script>
+    <script src="/idraw/engine/04-site-and-roof.js"></script>
+    <script src="/idraw/engine/05-porch-and-eaves.js"></script>
+    <script src="/idraw/engine/06-layout-generator.js"></script>
+    <script src="/idraw/engine/07-side-panels.js"></script>
+    <script src="/idraw/engine/08-export-ifc.js"></script>
+    <script src="/idraw/engine/09-render-3d.js"></script>
+    <script src="/idraw/engine/10-plan-draw.js"></script>
+    <script src="/idraw/engine/11-controls-and-checks.js"></script>
+    <script src="/idraw/engine/12-pointer-editing.js"></script>
+    <script src="/idraw/engine/13-ui-wiring.js"></script>
+    <script src="/idraw/engine/14-edit-layer.js"></script>
+    <script src="/idraw/engine/15-auto-replan.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="/idraw/engine/16-three-view.js"></script>
+    <script src="/idraw/engine/16b-estate.js"></script>
+    <script src="/idraw/engine/17-feasibility-gate.js"></script>
+    <script src="/idraw/strict/strict-config.js"></script>
+    <script src="/idraw/strict/strict-rules.js"></script>
+    <script src="/idraw/strict/strict-ventilation.js"></script>
+    <script src="/idraw/strict/strict-porch.js"></script>
+    <script src="/idraw/strict/strict-core.js"></script>
+    <script src="/idraw/strict/strict-generators.js"></script>
+    <script src="/idraw/strict/strict-gate.js"></script>
+    <script src="/idraw/strict/free-edit.js"></script>
+    <script src="/idraw/engine/19-ux-layer.js"></script>
+    <script src="/idraw/engine/20-pan-zoom.js"></script>
+    <script src="/idraw/engine/21-pinch-3d.js"></script>
+    <script src="/idraw/engine/22-shortcuts-help.js"></script>
+    <script src="/idraw/engine/23-material-pins.js"></script>
+    <script src="/idraw/engine/18-host-bridge.js"></script>
+    <script src="/idraw/engine/24-trial-events.js"></script>
+  </body>
+</html>

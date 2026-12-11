@@ -1,8 +1,6 @@
 import type { MetadataRoute } from "next";
-import { APPS } from "@beavle/config";
 
-// PLACEHOLDER manifest: real icons, colours and scope are set in later phases (Phase 10 for the launcher PWA).
+// Placeholder manifest: real icons and scope are set in Phase 10 (launcher PWA).
 export default function manifest(): MetadataRoute.Manifest {
-  const app = APPS.find((a) => a.slug === "demo")!;
-  return { name: app.name, short_name: app.name, start_url: "/", display: "standalone", background_color: "#fbf7ee", theme_color: "#13213b", icons: [] };
+  return { name: "Beavle Demo", short_name: "Beavle Demo", start_url: "/", display: "standalone", background_color: "#faf6ec", theme_color: "#303438", icons: [] };
 }

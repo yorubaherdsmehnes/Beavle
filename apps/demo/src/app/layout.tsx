@@ -1,14 +1,24 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { APPS } from "@beavle/config";
-import "../../../../packages/ui/src/theme.css";
+import { inter, plexMono } from "./fonts";
+import "./theme.css";
 
-const app = APPS.find((a) => a.slug === "demo")!;
-export const metadata: Metadata = { title: app.name };
+export const metadata: Metadata = {
+  title: { default: "Beavle demos", template: "%s | Beavle demo" },
+  description: "Try scaled-down versions of Beavle's modules: LOC8d, EstimOS and iDRAW.",
+  applicationName: "Beavle Demo",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#faf6ec",
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${plexMono.variable}`}>
       <body>{children}</body>
     </html>
   );

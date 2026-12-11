@@ -1,0 +1,189 @@
+:root {
+        --bg: #f6f5f2;
+        --fg: #1a1a1a;
+        --mut: #666;
+        --card: #fff;
+        --ok: #15803d;
+        --bad: #b91c1c;
+        box-sizing: border-box;
+        padding-top: env(safe-area-inset-top, 0px);
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #141414;
+          --fg: #eee;
+          --mut: #aaa;
+          --card: #1f1f1f;
+          --ok: #4ade80;
+          --bad: #f87171;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #141414;
+        --fg: #eee;
+        --mut: #aaa;
+        --card: #1f1f1f;
+        --ok: #4ade80;
+        --bad: #f87171;
+      }
+      html {
+        scroll-padding-top: env(safe-area-inset-top, 0px);
+      }
+      body {
+        margin: 0;
+        padding: 12px;
+        background: var(--bg);
+        color: var(--fg);
+        font:
+          14px/1.45 system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      h1 {
+        font-size: 17px;
+        margin: 0 0 2px;
+      }
+      .m {
+        color: var(--mut);
+        font-size: 12px;
+        margin: 0 0 8px;
+      }
+      .paper {
+        background: #fff;
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .card {
+        background: var(--card);
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-top: 10px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        padding: 3px 0;
+      }
+      .row b {
+        width: 16px;
+        flex: none;
+      }
+      .ok {
+        color: var(--ok);
+      }
+      .no {
+        color: var(--bad);
+      }
+      button {
+        font: inherit;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--mut);
+        background: var(--card);
+        color: var(--fg);
+      }
+      textarea {
+        width: 100%;
+        height: 120px;
+        font: 11px monospace;
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--mut);
+        border-radius: 6px;
+        box-sizing: border-box;
+      }
+      .tabs {
+        display: flex;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+      .tabs button {
+        flex: 1;
+        font-weight: 600;
+        padding: 9px 4px;
+      }
+      .tabs button.on {
+        background: #b8532f;
+        color: #fff;
+        border-color: #b8532f;
+      }
+      .sw {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+        vertical-align: -2px;
+        margin-right: 6px;
+        border: 1px solid #888;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .chips button {
+        padding: 7px 10px;
+        font-size: 13px;
+      }
+      .chips button.on {
+        outline: 2px solid #b8532f;
+      }
+      select {
+        font: inherit;
+        padding: 7px;
+        border-radius: 8px;
+        background: var(--card);
+        color: var(--fg);
+        border: 1px solid var(--mut);
+      }
+      .warn {
+        background: #fef3c7;
+        color: #92400e;
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin-bottom: 8px;
+        font-size: 13px;
+      }
+      details {
+        border-top: 1px solid var(--mut);
+        padding: 8px 0;
+      }
+      details:first-child {
+        border-top: 0;
+      }
+      summary {
+        cursor: pointer;
+      }
+      input[type="number"] {
+        font: inherit;
+        padding: 5px;
+        border-radius: 6px;
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--mut);
+      }
+      @media (pointer: coarse) {
+        button,
+        select,
+        summary {
+          min-height: 44px;
+          min-width: 44px;
+        }
+        .chips button {
+          padding: 10px 12px;
+        }
+      }
+
+/* North arrow: fixed bottom right of the drawing area (desktop). The mobile embed keeps it top right, see mobile-embed.css (the copy inside the plan SVG is hidden on screen, kept for exports). */
+.paper{position:relative}
+#north-fixed{position:absolute;bottom:12px;right:12px;width:46px;height:46px;z-index:5;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.18))}
+#p .north-arrow{display:none}

@@ -1,0 +1,179 @@
+/* ZONES. Every control lives in exactly one titled zone (a rounded card on the grey canvas).
+   Left: Brief / Size and units / Site.  Centre: History + View bar, Plan tools rail, drawing, Checks.
+   Right: Inspector (Massing / Fenestration / Cladding), Output.
+   Colour rule: accent fill = currently selected / on. A dot on a chip = it is an on/off toggle. */
+html,body{height:100%;overflow:hidden}
+:root{padding:0!important}
+.ws{height:100vh;display:grid;grid-template-columns:288px minmax(0,1fr) 336px;background:transparent}
+@media (max-width:1180px){.ws{grid-template-columns:256px minmax(0,1fr) 300px}}
+
+/* zone card + titles */
+.zone,#msr,#fe>.chips,.zone-i{background:var(--card);border:1px solid var(--bdr);border-radius:var(--r-lg);box-shadow:var(--sh)}
+.zone{padding:12px;min-width:0}
+.zh{font:500 11px var(--wm),ui-monospace,monospace;text-transform:uppercase;letter-spacing:.15em;color:var(--dim);margin:0 0 10px}
+.zc{font:500 10.5px var(--wm),ui-monospace,monospace;text-transform:uppercase;letter-spacing:.15em;color:var(--dim);margin:0}
+
+/* ---------- left rail ---------- */
+.ws-left{display:flex;flex-direction:column;gap:12px;padding:12px 8px 12px 12px;min-height:0;overflow-y:auto}
+.ws-left>h1{margin:2px 4px 0;font-size:20px;line-height:1.25;flex:none}
+.ws-left .chips{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 12px!important;align-items:stretch}
+.ws-left .chips:last-child{margin-bottom:0!important}
+.ws-left .chips>.m:first-child{flex:0 0 100%;width:auto!important;margin:0 0 2px!important;font:500 12px var(--wf);text-transform:none;letter-spacing:0;color:var(--fg)}
+/* exclusive choices = one segmented control, label sits above it */
+#z-brief{display:flex;flex-direction:column}
+#z-brief>.zh{margin-bottom:4px}
+#z-brief .chips,#un{flex-wrap:nowrap;gap:2px;padding:4px;background:var(--bg);border:1px solid var(--bdr);box-shadow:var(--shi);border-radius:var(--r-md);position:relative}
+#z-brief .chips{margin:26px 0 0!important}
+#un{margin:26px 0 0!important}
+#z-brief .chips>.m:first-child,#un>.m:first-child{position:absolute;top:-22px;left:2px;margin:0!important}
+#z-brief #bd{order:1}#z-brief #sh{order:3}#z-brief .chips:not(#bd):not(#sh){order:2}
+#z-brief .chips button,#un button{flex:1 1 auto;background:transparent;border:0;box-shadow:none;padding:6px 4px;min-width:0;font-size:13px;font-weight:700;color:var(--dim);border-radius:var(--r-sm)}
+#z-brief .chips button:hover:not(.on),#un button:hover:not(.on){color:var(--fg)}
+#z-brief #sh button:first-of-type{flex:2.4 1 auto}
+#z-brief .chips button.on,#un button.on{background:var(--acc)!important;color:var(--card)!important;box-shadow:var(--shb)!important}
+#z-au{flex-direction:column;align-items:stretch}
+#z-au #au{width:100%;justify-content:center;text-align:left}
+#z-au #sg{color:var(--mut);font-size:12px;margin-top:2px}
+#z-size{padding-bottom:14px}
+.ws-left .warn,.ws-left #fz{margin:0 0 10px!important;padding:10px 12px;font-size:12px!important;overflow-wrap:anywhere}
+.ws-left #fz{background:transparent;border:0;padding:0;line-height:1.45}
+.ws-left #fz input[type=number]{width:46px;padding:4px 6px;margin:2px 4px 2px 2px}
+.ws-left #z-site>*:last-child{margin-bottom:0!important}
+
+/* ---------- centre ---------- */
+.ws-main{display:flex;flex-direction:column;gap:10px;padding:12px 4px;min-width:0;min-height:0}
+.ws-bar{display:flex;align-items:center;gap:10px;flex:none;min-width:0;flex-wrap:wrap}
+.zone-i{display:flex;align-items:center;gap:5px;padding:4px 6px 4px 10px;margin:0!important;flex:none}
+.zone-i>.zc,.zone-i>.m:first-child{margin-right:4px;font:500 10.5px var(--wm),ui-monospace,monospace;text-transform:uppercase;letter-spacing:.15em;color:var(--dim)}
+#vw{flex-wrap:nowrap}
+#vw button[data-w]{margin-right:0}
+
+.ws-stage{flex:1 1 0;min-height:0;display:grid;grid-template-columns:176px minmax(0,1fr);gap:10px}
+.ws-rail{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;padding-right:2px}
+.ws-rail>*,#fe>.chips{margin:0!important}
+.ws-rail:not(:has(button:not([style*="none"]))){display:none}
+/* the engine inserts #fe (Free / Tool / Target) here; each of its rows becomes its own titled zone */
+#fe{display:contents}
+#fe-hint{order:99;font-size:11.5px;color:var(--mut);padding:2px 4px;line-height:1.4}
+#msr,#fe>.chips{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:9px 10px}
+#msr>.m:first-child,#fe>.chips>.m:first-child{display:block;width:auto!important;margin:0 0 3px!important;font:500 10.5px var(--wm),ui-monospace,monospace;text-transform:uppercase;letter-spacing:.15em;color:var(--dim)}
+#fe>.chips:nth-of-type(1)>.m:first-child{font-size:0}
+#fe>.chips:nth-of-type(1)>.m:first-child::before{content:"Editing";font-size:10.5px}
+#fe>.chips:nth-of-type(3)>.m:first-child{font-size:0}
+#fe>.chips:nth-of-type(3)>.m:first-child::before{content:"Apply to";font-size:10.5px}
+#msr button,#fe .chips button{box-sizing:border-box;width:100%;text-align:left;justify-content:flex-start;padding:6px 10px;font-size:12.5px}
+#fe [data-fe^="r:"]{display:inline-block;width:calc(50% - 2px);padding:6px 4px;text-align:center}
+#fe [data-fe="r:ccw"]::after{content:" left"}
+#fe [data-fe="r:cw"]::after{content:" right"}
+#fe [data-fe="r:ccw"]{margin-right:4px}
+#msn{font-size:11.5px}
+#lkw{display:block;font-size:11.5px;line-height:1.4}
+
+.paper{min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;container-type:size;overflow:hidden;margin:0;position:relative}
+#p{flex:1 1 auto;width:100%;height:100%}
+#cv{flex:none;width:min(100cqw,125cqh)!important;max-width:100%}
+#fe-area{background:var(--card)!important;color:var(--fg)!important;border-color:var(--bdr)!important;font-size:12px!important}
+#fe-area input{background:var(--bg);color:var(--fg);border:1px solid var(--bdr)}
+
+/* Status strip: one slim line. Checks summary (click for the full list) + help hint (click for the full text). */
+.ws-status{position:relative;flex:none;display:flex;align-items:center;gap:10px;min-height:40px;padding:3px 8px 3px 4px;min-width:0;background:var(--card);border:1px solid var(--bdr);border-radius:var(--r-lg);box-shadow:var(--sh)}
+.st-chk{display:flex;align-items:center;gap:10px;flex:none;max-width:58%;padding:5px 10px;background:transparent;border:0;box-shadow:none;border-radius:var(--r-md);cursor:pointer;color:var(--fg)}
+.st-chk .zh{margin:0}
+#chk-sum{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chk-sum::before{content:"\2713\00a0";color:var(--ok)}
+.ws-status.bad #chk-sum{color:var(--bad)}
+.ws-status.bad #chk-sum::before{content:"\2717\00a0";color:var(--bad)}
+.st-caret{font-size:9px;color:var(--mut);transition:transform .15s}
+.ws-status.chk-open .st-caret{transform:rotate(180deg)}
+#hint{margin:0;flex:1 1 0;min-width:0;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px;line-height:1.4;color:var(--mut);cursor:pointer}
+.st-help{flex:none;width:22px;height:22px;padding:0;border-radius:50%;font-size:12px;line-height:1;display:grid;place-items:center}
+#hint:empty~.st-help{visibility:hidden}
+.ws-pop,.ws-status.hint-open #hint{box-shadow:var(--sh)}
+.ws-pop{display:none;position:absolute;left:0;bottom:calc(100% + 6px);width:min(780px,100%);max-height:min(60vh,420px);overflow-y:auto;padding:10px 14px;background:var(--card);border:1px solid var(--bdr);border-radius:var(--r-lg);z-index:20}
+.ws-status.chk-open .ws-pop{display:block}
+.ws-status.hint-open #hint{position:absolute;right:0;bottom:calc(100% + 6px);width:min(520px,100%);flex:none;white-space:normal;overflow:visible;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);color:var(--fg);font-size:12.5px;line-height:1.5;z-index:20}
+#chk{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:2px 14px}
+#chk>.m{display:none}  /* the summary lives in the strip; the popover lists only the checks */
+#chk>.row.no{order:-1}
+#chk .row{margin:0}
+
+/* Feasibility zone: compact by default. Setbacks = one row of three fields, bed counts = pills, notes behind Details. */
+#fz{font-size:12px;line-height:1.45}
+.ws-left #fz .sbk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 6px;margin:8px 0}
+.sbk-t{grid-column:1/-1;color:var(--mut)}
+.sbk label{display:flex;flex-direction:column;gap:2px;font-size:11px;color:var(--mut)}
+.ws-left #fz .sbk input[type=number]{width:100%!important;box-sizing:border-box;margin:0;padding:5px 6px}
+.bf{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:6px}
+.bf>span{padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid currentColor;background:color-mix(in srgb,currentColor 8%,transparent);cursor:help}
+#z-site:not(.open) #fz>.ok,#z-site:not(.open) #fz>.m:not(.no){display:none}
+#z-site:not(.open) #fz>.m.no:not(.sel-note){display:none}
+#z-site .zt{display:block;margin-top:6px;width:100%;padding:4px 0;background:transparent;border:0;box-shadow:none;color:var(--mut);font-size:12px;text-align:left;cursor:pointer}
+
+/* Cladding finish row: label on its own line, rate + total below it */
+#ctl .row[style*="flex-wrap"]>span:first-child{flex:1 1 100%!important}
+#ctl .row[style*="flex-wrap"]>span:last-child{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:4px}
+
+/* ---------- right rail ---------- */
+.ws-right{display:flex;flex-direction:column;gap:12px;padding:12px 12px 12px 8px;min-height:0}
+.zone-insp{flex:1 1 0;min-height:0;display:flex;flex-direction:column;padding:10px 0 0;overflow:hidden}
+.zone-insp>.tabs{margin:0 10px 8px!important;flex:none}
+.ws-scroll{flex:1 1 0;min-height:0;overflow-y:auto;padding:0 14px 10px}
+#ctl{background:transparent;border:0;padding:0;margin:0}
+#v3bar{display:none;flex-direction:column;gap:12px;margin:0!important;align-items:stretch}
+#v3bar[style*="flex"]{display:flex!important}
+.v3g{display:flex;flex-direction:column;gap:6px;padding-top:10px;border-top:1px solid var(--line)}
+.v3g:first-child{border-top:0;padding-top:0}
+.v3r{display:flex;flex-wrap:wrap;gap:4px}
+.v3r button,.v3s button{padding:5px 9px}
+.v3s{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.v3s>span:last-child{display:flex;gap:4px}
+#v3rm{flex-direction:column;gap:6px;align-items:stretch}
+#v3rm[style*="flex"]{display:flex!important}
+#v3sel{width:100%;max-width:100%}
+
+.ws-foot{flex:none;max-height:44%;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.ws-foot>*{grid-column:1/-1;margin:0}
+.ws-foot>.zh{margin-bottom:2px}
+/* History: Redo + Go back side by side (the engine wraps them in a div next to #bk), then Reset */
+.ws-foot>#z-hist>div{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+.ws-foot>#z-hist button{width:100%;padding:9px 12px}
+#ws-legacy-btns{display:none!important}
+.ws-foot textarea{height:96px;margin-top:6px}
+#rs.danger{color:var(--bad)}
+#exm:not(:empty){margin-top:2px}
+.ws-foot details{border-top:1px solid var(--line);padding:8px 0 0}
+/* Rail titles (Editing / Tool / Apply to / Selection) were centred by the button rows they sit in; titles read left, like Brief and Site. */
+#msr>.m:first-child,#fe>.chips>.m:first-child,#fe>.chips>.m:first-child::before{text-align:left;align-self:flex-start}
+.ws-rail .m,.ws-rail #fe-hint{text-align:left}
+
+/* ---------- Desktop polish: lighter, roomier, less boxed-in ---------- */
+/* Thin, quiet scrollbars (the chunky arrow-button bars were the loudest source of clutter). */
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--fg) 22%,transparent) transparent}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-button{display:none}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--fg) 20%,transparent);border-radius:8px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--fg) 38%,transparent);background-clip:content-box;border:2px solid transparent}
+/* Narrower side columns on laptops/desktops give the drawing the width. */
+.ws{grid-template-columns:260px minmax(0,1fr) 300px}
+@media (min-width:1500px){.ws{grid-template-columns:272px minmax(0,1fr) 320px}}
+@media (max-width:1180px){.ws{grid-template-columns:232px minmax(0,1fr) 272px}}
+/* Tighter rhythm */
+.ws-left,.ws-right{gap:10px}
+.ws-left{padding:10px 4px 10px 10px}
+.ws-right{padding:10px 10px 10px 4px}
+.ws-main{gap:8px;padding:10px 4px}
+.zone{padding:10px}
+.ws-left>h1{font-size:18px}
+/* Plan tools rail: slimmer, and no longer a third full column of cards */
+.ws-stage{grid-template-columns:128px minmax(0,1fr);gap:8px}
+.ws-rail{gap:6px}
+#msr,#fe>.chips{padding:7px 8px;gap:3px}
+#msr button,#fe .chips button{padding:5px 8px;font-size:12px}
+/* The drawing sheet is the hero: softer border, bigger radius, subtle depth. */
+.paper{box-shadow:0 1px 2px rgba(20,20,15,.06),0 8px 24px -12px rgba(20,20,15,.18)}
+/* Status strip: shorter */
+.ws-status{min-height:34px}
+/* Right rail: footer (History / Layout JSON) stays compact so the inspector keeps its height */
+.ws-foot{max-height:34%}
+.ws-foot>#z-hist button{padding:7px 10px}

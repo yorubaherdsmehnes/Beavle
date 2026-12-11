@@ -1,0 +1,56 @@
+/* Beavle demo theme: ivory canvas, charcoal ink, terracotta action, teal support.
+   One set of tokens for every demo (LOC8d, EstimOS, iDRAW) and the router page.
+   The iDRAW host bridge reads the --color-wave-* names from <html>, so they live on :root. */
+:root {
+  color-scheme: light;
+
+  --ivory: #faf6ec;
+  --surface: #fffdf8;
+  --line: #e6ded0;
+  --charcoal: #303438;
+  --muted: #62676c;
+  --terracotta: #b0533a;
+  --terracotta-dark: #93422d;
+  --teal: #1e6a66;
+  --teal-tint: #e6efea;
+
+  /* iDRAW Lite names (editor chrome and mobile flow) */
+  --color-ink: var(--charcoal);
+  --color-aluminum: #9c8f7c;
+  --color-aluminum-tint: var(--ivory);
+  --color-aluminum-tint2: var(--line);
+  --color-paper: var(--surface);
+  --color-terracotta: var(--terracotta);
+  --color-deep-blue: var(--teal);
+
+  --color-wave-bg: var(--ivory);
+  --color-wave-surface: var(--surface);
+  --color-wave-raised: var(--surface);
+  --color-wave-border: var(--color-aluminum);
+  --color-wave-border-light: var(--line);
+  --color-wave-border-card: color-mix(in srgb, var(--color-wave-border) 35%, transparent);
+  --color-wave-primary: var(--charcoal);
+  --color-wave-secondary: var(--teal);
+  --color-wave-dim: var(--color-aluminum);
+  --color-wave-accent: var(--terracotta);
+  --color-wave-green: #3f7a62;
+  --color-wave-red: #a23b2a;
+  --color-wave-amber: #a98544;
+  --color-wave-blue: var(--teal);
+  --color-wave-purple: #7d6478;
+
+  --shadow-card: 0 1px 3px rgba(20, 20, 15, 0.05), 0 8px 24px rgba(20, 20, 15, 0.06);
+  --shadow-lift: 0 6px 18px -6px rgba(20, 20, 15, 0.16), 0 1px 3px rgba(20, 20, 15, 0.08);
+  --shadow-input-inset: inset 0 1.5px 3px rgba(30, 50, 48, 0.09), inset 0 -1px 0 rgba(255, 255, 255, 0.5);
+  --shadow-button: 0 1px 1px rgba(255, 255, 255, 0.25) inset, 0 1px 2px rgba(20, 20, 15, 0.08), 0 4px 10px rgba(20, 20, 15, 0.1);
+  --shadow-button-active: 0 1px 2px rgba(20, 20, 15, 0.12) inset;
+  --ease-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --radius-card: 22px;
+  --radius-control: 14px;
+
+  /* Headings: Georgia (system serif, nothing to download). Body: self-hosted Inter. */
+  --font-fraunces: Georgia, "Times New Roman", serif;
+}
+
+html, body { margin: 0; padding: 0; background: var(--ivory); color: var(--charcoal); -webkit-font-smoothing: antialiased; }
+body { font-family: var(--font-inter), system-ui, sans-serif; }

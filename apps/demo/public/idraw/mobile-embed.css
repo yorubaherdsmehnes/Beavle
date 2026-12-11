@@ -1,0 +1,15 @@
+/* Loaded only when idraw.html is opened with ?embed=mobile. Hides the desktop workspace; leaves just the drawing. */
+#fe-area,.ws-left,.ws-right,.ws-bar,.ws-rail,.ws-status{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:transparent!important}
+.ws,.ws-main,.ws-stage{display:block!important;height:100%!important;padding:0!important;margin:0!important;gap:0!important}
+.paper{height:100%!important;width:100%!important;display:flex;align-items:center;justify-content:center;background:transparent!important;border:0!important;box-shadow:none!important}
+#p{width:100%;height:100%}
+/* edit modes (class set on <html> by the host): each mode makes only its own targets grabbable */
+html.m-rooms line[data-m]{pointer-events:none!important}
+html.m-walls rect[data-id]{pointer-events:none!important}
+/* finger-sized hit areas that keep their pixel size at any zoom */
+line[data-m][stroke="transparent"]{stroke-width:26px!important;vector-effect:non-scaling-stroke}
+circle[data-m="open"][stroke="none"]{stroke:transparent;stroke-width:34px;vector-effect:non-scaling-stroke;pointer-events:all}
+html.m-doors line[data-m]{pointer-events:none!important}
+/* the phone flow keeps the arrow top right (there is no area box or dock to avoid there) */
+#north-fixed{display:none}   /* no on-screen compass on mobile; the north arrow inside the plan SVG is still used by the exports */

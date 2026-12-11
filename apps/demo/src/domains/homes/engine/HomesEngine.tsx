@@ -166,7 +166,7 @@ export default function HomesEngine() {
   return (
     <div className="shell" data-theme={dark ? "dark" : "light"}>
       <nav>
-        <BrandLogo />
+        <div className="navl"><BrandLogo /><a className="back" href="/">&larr; All demos</a></div>
         <button type="button" onClick={() => setDark(!dark)} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}>
           {dark ? <Sun size={16} /> : <Moon size={16} />}
         </button>
