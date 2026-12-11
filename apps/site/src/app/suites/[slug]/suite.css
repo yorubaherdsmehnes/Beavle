@@ -1,55 +1,56 @@
 /* Suite pages on ivory: tinted ivory tiles/cards using --c, crisp edges, no glass blur */
 .sx {
+  container-type: inline-size;
   max-width: 560px;
   margin-inline: auto;
   display: grid;
   gap: 22px;
 }
 
+/* Always one line of three. The wordmark size follows the width of the page block (cqi), so the longest name still fits
+   inside its box on a small phone. */
 .sx-tiles {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
+/* Module tiles: plain outlined boxes in the suite colour. The name is the module wordmark, the line under it says what it is for. */
 .sx-tile {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  justify-content: center;
   gap: 8px;
+  min-height: 84px;
   padding: 14px 10px;
+  border: 1.5px solid rgb(var(--c));
   border-radius: 12px;
+  background-color: transparent;
   color: var(--ink-primary);
-  background-color: color-mix(in srgb, rgb(var(--c)) 9%, var(--bg-ivory));
-  border: 1px solid var(--border-subtle);
-  border-top: 2px solid rgb(var(--c));
-  transition: translate 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.2s ease;
 }
 
-.sx-tile:hover {
-  translate: 0 -3px;
-  border-color: rgb(var(--c));
-}
-
-.sx-tile svg {
-  width: 34px;
-  height: 34px;
-  padding: 7px;
-  border-radius: 8px;
-  color: var(--ink-inverse);
-  background-color: rgb(var(--c));
-}
+.sx-tile:hover { background-color: color-mix(in srgb, rgb(var(--c)) 7%, transparent); }
+.sx-tile:focus-visible { outline: 3px solid rgb(var(--c)); outline-offset: 3px; }
 
 .sx-tile b {
-  font-family: var(--font-heading);
-  font-size: 0.9rem;
-  color: var(--accent-navy);
+  display: block;
+  font-size: min(1.25rem, 3.8cqi);
+  line-height: 1.1;
+  color: var(--c-ink);
 }
 
 .sx-tile small {
   color: var(--ink-muted);
   font-size: 0.75rem;
   line-height: 1.3;
+  text-align: left;
+}
+
+@media (min-width: 600px) {
+  .sx-tile { padding: 16px 14px; }
+  .sx-tile small { font-size: 0.8125rem; }
 }
 
 .sx-card {
@@ -57,35 +58,6 @@
   border-radius: var(--radius-card);
   background-color: color-mix(in srgb, rgb(var(--c)) 6%, var(--surface));
   border: 1px solid var(--border-subtle);
-}
-
-.sx-tabs {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 4px;
-  padding: 4px;
-  margin-bottom: 20px;
-  border-radius: var(--radius-pill);
-  background-color: var(--bg-soft);
-  border: 1px solid var(--border-subtle);
-}
-
-.sx-tabs a {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 9px 6px;
-  border-radius: var(--radius-pill);
-  text-align: center;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--ink-muted);
-}
-
-.sx-tabs a[aria-current="page"] {
-  background-color: rgb(var(--c));
-  color: var(--ink-inverse);
 }
 
 .sx-price {
@@ -98,7 +70,7 @@
   font-family: var(--font-heading);
   font-size: 2.1rem;
   font-weight: 700;
-  color: var(--accent-navy);
+  color: var(--c-ink);
   margin-right: 6px;
 }
 
@@ -108,12 +80,12 @@
   margin-bottom: 10px;
 }
 
-.sx .form-input:focus { border-color: rgb(var(--c)); }
+.sx .form-input:focus { border-color: rgb(var(--c)); outline-color: rgb(var(--c)); }
 .sx .consent-row { margin-block: 6px 16px; }
 .sx .consent-row input { accent-color: rgb(var(--c)); }
 
 .landing .sx .btn-primary {
-  background-color: var(--accent-terracotta);
+  background-color: rgb(var(--c));
   color: var(--ink-inverse);
   border-color: transparent;
   border-radius: var(--radius-pill);
@@ -121,7 +93,7 @@
 }
 
 .landing .sx .btn-primary:hover {
-  background-color: var(--accent-hover);
+  background-color: color-mix(in srgb, rgb(var(--c)) 86%, #111413);
 }
 
 .sx-note {
@@ -133,5 +105,4 @@
 
 @media (prefers-reduced-motion: reduce) {
   .sx-tile { transition: none; }
-  .sx-tile:hover { translate: none; }
 }

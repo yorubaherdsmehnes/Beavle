@@ -874,10 +874,10 @@ html[data-nav="top"] .site-header button { color: var(--ink-primary); }
   min-height: 40px;
   margin-bottom: 22px;
   padding: 0 16px 0 12px;
-  border: 1.5px solid var(--accent-terracotta);
+  border: 1.5px solid var(--page-accent, var(--accent-terracotta));
   border-radius: var(--radius-pill);
   background: none;
-  color: var(--accent-ink);
+  color: var(--page-accent-ink, var(--accent-ink));
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -885,10 +885,10 @@ html[data-nav="top"] .site-header button { color: var(--ink-primary); }
   text-decoration: none;
   transition: border-color 0.2s, color 0.2s;
 }
-.mh-back:hover { color: var(--accent-ink); border-color: var(--accent-ink); }
+.mh-back:hover { color: var(--page-accent-ink, var(--accent-ink)); border-color: var(--page-accent-ink, var(--accent-ink)); }
 .mh-back-icon { flex: none; transition: transform 0.2s ease; }
 .mh-back:hover .mh-back-icon { transform: translateX(-3px); }
-.mh-back:focus-visible { outline: 3px solid var(--accent-terracotta); outline-offset: 3px; }
+.mh-back:focus-visible { outline: 3px solid var(--page-accent, var(--accent-terracotta)); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   .mh-back, .mh-back-icon { transition: none; }
   .mh-back:hover .mh-back-icon { transform: none; }

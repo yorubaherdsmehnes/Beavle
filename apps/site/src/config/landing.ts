@@ -39,9 +39,9 @@ export const SUITES: { name: SuiteName; code: string; price: string; modules: st
   },
   {
     name: "JV Desk", code: "SUITE 02", price: "₦35,000 / month",
-    modules: ["EstimOS", "LOC8d", "OrbitOS"],
-    blurb: "Remote cost checks, district comparison and growth tracking.",
-    summary: "Remote cost benchmarking, corridor screening, and area growth tracking.",
+    modules: ["EstimOS", "LOC8d", "WaVES"],
+    blurb: "Remote cost checks, district comparison and risk testing.",
+    summary: "Remote cost benchmarking, corridor screening, and feasibility and risk testing.",
   },
   {
     name: "PD Viability", code: "SUITE 03", price: "₦150,000 / month",
@@ -64,13 +64,13 @@ export const MODULES: {
   { name: "LOC8d", code: "03 // CORRIDOR & DISTRICT", plans: "JV Desk & PD Viability",
     desc: "Compare districts and screen for risk.",
     demo: { title: "LOC8d™ Workflow Preview", badge: "Corridor & District Module", detail: "Preview district comparison scoring and documentation/title-risk screening indicators without exposing raw internal engines." } },
-  { name: "WaVES", code: "04 // VIABILITY & RISK", plans: "PD Viability",
+  { name: "WaVES", code: "04 // VIABILITY & RISK", plans: "JV Desk & PD Viability",
     desc: "Test feasibility and risk before you build.",
     demo: { title: "WaVES™ Workflow Preview", badge: "Viability & Risk Module", detail: "Preview development feasibility stress-testing, cost contingencies, and scenario trade-offs." } },
   { name: "SiteOS", code: "05 // SITE EXECUTION", plans: "EazyBuild & PD Viability",
     desc: "Track milestones, site logs and budget against progress.",
     demo: { title: "SiteOS™ Workflow Preview", badge: "Site Execution Module", detail: "Preview milestone checklists, daily site logs, and budget-versus-progress tracking." } },
-  { name: "OrbitOS", code: "06 // SPATIAL & GROWTH", plans: "JV Desk & PD Viability",
+  { name: "OrbitOS", code: "06 // SPATIAL & GROWTH", plans: "PD Viability",
     desc: "Track growth in an area over time.",
     demo: { title: "OrbitOS™ Workflow Preview", badge: "Spatial & Growth Module", detail: "Preview corridor expansion signals and multi-period spatial development indicators." } },
 ];
