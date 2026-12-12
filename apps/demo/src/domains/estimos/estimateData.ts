@@ -1,4 +1,8 @@
-// EstimOS Lite figures. Edit here to update the demo; there is no database behind the demo.
+// EstimOS Lite. The figures are computed live from the same rates and quantity model as EstimOS
+// (engine/boqEngine.ts + src/config/constants/begin.json), so there is no database behind the demo.
+// Edit RATES_DATE when begin.json's rates are refreshed.
+export const RATES_DATE = "October 2026";
+
 export interface EstimateData {
   brand: string;
   house: string;
@@ -11,16 +15,3 @@ export interface EstimateData {
   labour: number;
   ratesDate: string;
 }
-
-export const ESTIMATE_DATA: EstimateData = {
-  brand: "EstimOS",
-  house: "2-bedroom bungalow",
-  size: "about 120 sqm",
-  location: "Abuja",
-  finish: "Affordable",
-  currency: "NGN",
-  total: 28913072,
-  materials: 25403559,
-  labour: 3509513,
-  ratesDate: "October 2026",
-};

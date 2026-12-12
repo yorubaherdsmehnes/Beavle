@@ -4,7 +4,7 @@ import "./estimos.css";
 
 export const metadata: Metadata = {
   title: "EstimOS Lite",
-  description: "2-bedroom bungalow · Abuja · Affordable finish. A scaled-down EstimOS estimate.",
+  description: "Pick a building template, set its size, state and finish, and get a materials and labour estimate. A scaled-down EstimOS.",
   robots: { index: false, follow: false },
 };
 

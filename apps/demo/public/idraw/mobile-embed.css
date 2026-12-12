@@ -13,3 +13,5 @@ circle[data-m="open"][stroke="none"]{stroke:transparent;stroke-width:34px;vector
 html.m-doors line[data-m]{pointer-events:none!important}
 /* the phone flow keeps the arrow top right (there is no area box or dock to avoid there) */
 #north-fixed{display:none}   /* no on-screen compass on mobile; the north arrow inside the plan SVG is still used by the exports */
+/* 3D view: fill the whole card on wide screens (workspace.css otherwise locks the canvas to 5:4) */
+html .paper #cv{width:100%!important;height:100%!important}

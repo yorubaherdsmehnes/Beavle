@@ -35,7 +35,7 @@ export default function MobileSheetPreview({ sheets }: { sheets: PreviewSheet[] 
         ))}
         {nums.map((no) => (
           <figure key={no} className="ms-slide">
-            <LockedSheet n={no} />
+            <LockedSheet n={no} total={n} />
             <figcaption className="ms-cap">Sheet {no} · Full set</figcaption>
           </figure>
         ))}

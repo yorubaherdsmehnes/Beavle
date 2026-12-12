@@ -240,10 +240,14 @@
 .mf-opts .mf-opt.locked:hover,.mf-opts .mf-opt.locked:active,.mf-shape-pick button.locked:active{transform:none;border-color:var(--mf-line)}
 
 /* Locked teaser sheets: preview only, never in the PDF */
-.ms-lock{position:relative;user-select:none;pointer-events:none}
+.ms-lock{position:relative;aspect-ratio:1680/1188;container-type:inline-size;background:#16303f;border-radius:10px;user-select:none;pointer-events:none}
 .ms-lock svg{display:block;width:100%;height:100%}
-.ms-lock-ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;background:radial-gradient(closest-side,#fffdf6d9,#fffdf633 92%)}
-.ms-lock-ov span{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--mf-acc);color:#fff}
-.ms-lock-ov b{font:600 17px var(--font-fraunces),serif;color:var(--mf-ink)}
-.ms-lock-ov small{font:500 13px var(--font-inter),system-ui,sans-serif;color:var(--mf-mut)}
+.ms-lock::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffff24 50%,transparent 60%);transform:translateX(-100%);animation:ms-sheen 4.5s ease-in-out infinite}
+@keyframes ms-sheen{55%,100%{transform:translateX(100%)}}
+.ms-lock-ov{position:absolute;inset:0 0 14%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:radial-gradient(closest-side,#0d202bcc,#0d202b00)}
+.ms-lock-ov span{display:grid;place-items:center;width:clamp(30px,15cqw,62px);aspect-ratio:1;margin-bottom:3cqw;border-radius:50%;background:#f6efe0;color:#a8472f;box-shadow:0 0 0 clamp(4px,2cqw,9px) #f6efe026,0 8px 22px #0006}
+.ms-lock-ov span svg{width:46%;height:46%}
+.ms-lock-ov b{font:600 clamp(16px,8cqw,30px)/1.15 var(--font-fraunces),serif;color:#fffaf0}
+.ms-lock-ov small{margin-top:1cqw;font:500 clamp(11px,4.4cqw,15px) var(--font-inter),system-ui,sans-serif;color:#f6efe0cc}
+.ms-lock em{position:absolute;right:5cqw;bottom:5.2cqw;font:600 clamp(10px,4cqw,15px) var(--font-inter),system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums;color:#f6efe0}
 .ms-dots{flex-wrap:wrap;justify-content:center}
