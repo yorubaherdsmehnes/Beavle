@@ -1,9 +1,8 @@
-// Template picker rules for EstimOS Lite. Mirrors app.beavle's access rules (src/domains/begin/access/boqAccess.ts):
-// the first three templates are open to everyone, every other one is an Enthusiast-plan template. In the demo a locked
-// template opens the "get the full EstimOS" dialog instead of a plan screen.
+// Template picker rules for EstimOS Lite. The demo prices one template (the 2-bed bungalow); every other template is shown
+// greyed out and can't be picked.
 import { TEMPLATES, VISIBLE_TEMPLATE_IDS, type BuildingTemplate } from "./engine/boqEngine";
 
-export const OPEN_TEMPLATE_IDS: readonly string[] = ["T04", "T03", "T01"];
+export const OPEN_TEMPLATE_IDS: readonly string[] = ["T03"];
 export const DEFAULT_TEMPLATE_ID = "T03";
 
 export const isTemplateOpen = (id: string) => OPEN_TEMPLATE_IDS.includes(id);
@@ -39,3 +38,19 @@ export function templateFacts(t: BuildingTemplate): [string, string][] {
   }
   return [];
 }
+
+/** Short card copy for the picker. The engine names stay as they are (they feed the estimate and the PDF). */
+const CARD_COPY: Record<string, { title: string; detail: string }> = {
+  T01: { title: "3-Bed Bungalow", detail: "Block walls, hip roof" },
+  T02: { title: "4-Bed Duplex", detail: "RC frame, 2 floors, hip roof" },
+  T03: { title: "2-Bed Bungalow", detail: "Block walls, strip foundation" },
+  T04: { title: "1-Bed Mini Flat", detail: "Block walls, strip foundation" },
+  T05: { title: "Apartment Block", detail: "4 units, 2 floors, RC frame" },
+  T06: { title: "Terrace Unit", detail: "Shared party walls, RC frame" },
+  T07: { title: "5-Bed Duplex", detail: "RC frame, hip roof, higher finish" },
+  T08: { title: "Commercial Unit", detail: "Block walls, RC columns" },
+  T09: { title: "Warehouse Shed", detail: "Steel frame, block dwarf wall" },
+  T10: { title: "Fence + Gate", detail: "Block wall, RC pillars" },
+};
+
+export const templateCardCopy = (t: BuildingTemplate) => CARD_COPY[t.id] ?? { title: t.name, detail: t.structure };

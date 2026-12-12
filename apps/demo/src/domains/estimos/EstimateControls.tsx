@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { Info, Lock, Minus, Plus } from "lucide-react";
+import { Check, ChevronDown, Info, Minus, Plus } from "lucide-react";
 
 // The small controls EstimOS Lite borrows from EstimOS: info tip, Building Size stepper,
 // State / Finish tier toggle and the Procurement Buffer slider.
@@ -159,10 +159,91 @@ export function BufferSlider({
   );
 }
 
-export function EnthusiastBadge() {
+export interface SelectOption { value: string; label?: string; /** Quiet text on the right of the row, e.g. a subtotal. */ meta?: string }
+
+/**
+ * Styled dropdown (the browser's own <select> list can't be styled). Button + listbox popover, closes on outside
+ * click, Escape or pick; Arrow keys / Home / End move, Enter or Space picks.
+ */
+export function Select({
+  label, info, options, value, onChange,
+}: { label: string; info?: string; options: readonly (string | SelectOption)[]; value: string; onChange: (v: string) => void }) {
+  const opts: SelectOption[] = options.map((o) => (typeof o === "string" ? { value: o } : o));
+  const selIdx = Math.max(0, opts.findIndex((o) => o.value === value));
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(selIdx);
+  const root = useRef<HTMLDivElement>(null);
+  const btn = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const id = useId();
+
+  const show = () => { setActive(selIdx); setOpen(true); };
+  const close = (refocus = true) => { setOpen(false); if (refocus) btn.current?.focus(); };
+  const pick = (i: number) => { onChange(opts[i].value); close(); };
+
+  useEffect(() => {
+    if (!open) return;
+    const onDoc = (e: Event) => { if (root.current && !root.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener("pointerdown", onDoc);
+    return () => document.removeEventListener("pointerdown", onDoc);
+  }, [open]);
+
+  // Keep the highlighted row in view (long lists) and give the list keyboard focus on open.
+  useEffect(() => {
+    if (!open) return;
+    list.current?.focus({ preventScroll: true });
+    list.current?.children[active]?.scrollIntoView({ block: "nearest" });
+  }, [open, active]);
+
+  const onKey = (e: React.KeyboardEvent) => {
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (e.key === "Tab") setOpen(false);
+    else if (e.key === "ArrowDown") { e.preventDefault(); setActive((i) => Math.min(opts.length - 1, i + 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActive((i) => Math.max(0, i - 1)); }
+    else if (e.key === "Home") { e.preventDefault(); setActive(0); }
+    else if (e.key === "End") { e.preventDefault(); setActive(opts.length - 1); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(active); }
+  };
+
+  const current = opts[selIdx];
   return (
-    <span className="est-badge">
-      <Lock size={12} aria-hidden="true" /> Enthusiast
-    </span>
+    <div>
+      <FieldLabel info={info}>{label}</FieldLabel>
+      <div className="est-dd" ref={root}>
+        <button
+          ref={btn}
+          type="button"
+          className="est-dd-btn"
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-controls={open ? id : undefined}
+          aria-label={`${label}: ${current?.label ?? current?.value}`}
+          onClick={() => (open ? close(false) : show())}
+          onKeyDown={(e) => { if (!open && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); show(); } }}
+        >
+          <span className="v">{current?.label ?? current?.value}</span>
+          <ChevronDown size={18} aria-hidden="true" className="chev" />
+        </button>
+        {open && (
+          <ul ref={list} id={id} role="listbox" tabIndex={-1} aria-label={label} className="est-dd-list" aria-activedescendant={`${id}-${active}`} onKeyDown={onKey}>
+            {opts.map((o, i) => (
+              <li
+                key={o.value}
+                id={`${id}-${i}`}
+                role="option"
+                aria-selected={o.value === value}
+                className={`est-dd-opt${i === active ? " active" : ""}`}
+                onPointerEnter={() => setActive(i)}
+                onClick={() => pick(i)}
+              >
+                <span className="l">{o.label ?? o.value}</span>
+                {o.meta && <span className="m">{o.meta}</span>}
+                {o.value === value && <Check size={18} aria-hidden="true" className="ck" />}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
   );
 }
