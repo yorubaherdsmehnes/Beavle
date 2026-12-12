@@ -170,7 +170,6 @@ export default function HomesEngine() {
             <h1>Budget check</h1>
             <p>See how far your budget builds.</p>
           </div>
-          <div className="photo" aria-hidden="true" />
         </div>
       </header>
 
