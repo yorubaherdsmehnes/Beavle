@@ -46,6 +46,8 @@ export const TOOLS = {
 // Every module has an entry, so each demo page (waves, siteos, orbitos included) must exist on the demo app.
 // Locally, set NEXT_PUBLIC_DEMO_URL=http://demo.localhost:3003 to point at the dev server.
 const DEMO_BASE = (process.env.NEXT_PUBLIC_DEMO_URL ?? "https://demo.beavle.com").replace(/\/$/, "");
+// The demo app home, used by the "Try the demo" button in the header.
+export const DEMO_URL = DEMO_BASE;
 const demoUrl = (override: string | undefined, path: string) => (override ?? `${DEMO_BASE}${path}`).replace(/\/$/, "");
 
 export const LIVE_DEMOS: Record<string, string> = {

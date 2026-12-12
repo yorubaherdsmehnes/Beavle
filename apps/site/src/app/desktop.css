@@ -101,3 +101,24 @@ p { text-wrap: pretty; }
 @media (max-width: 899px) {
   .mp-card.has-video .mp-body { border-top: 1px solid var(--border-subtle); padding-top: 24px; }
 }
+
+/* ---------- Header nav buttons (1024px and up). Colours follow the bar: ink on the ivory hero, ivory once scrolled. ---------- */
+.header-nav { display: none; }
+@media (min-width: 1024px) {
+  .site-header .header-menu-btn { display: none; }
+  .site-header .header-nav { display: flex; align-items: center; gap: 4px; }
+  .site-header .header-link {
+    display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 999px;
+    color: inherit; font-size: 0.9375rem; font-weight: 500; line-height: 1; text-decoration: none; white-space: nowrap;
+    transition: background-color 0.2s ease;
+  }
+  .site-header .header-link:hover { background-color: color-mix(in srgb, currentColor 10%, transparent); }
+  .site-header .header-link[aria-current="page"] { background-color: color-mix(in srgb, currentColor 14%, transparent); font-weight: 600; }
+  .site-header .header-cta {
+    display: inline-flex; align-items: center; height: 40px; margin-left: 8px; padding: 0 18px; border-radius: 999px;
+    background-color: var(--accent-terracotta); color: var(--ink-inverse); font-size: 0.9375rem; font-weight: 600; line-height: 1;
+    text-decoration: none; white-space: nowrap; transition: background-color 0.2s ease;
+  }
+  .site-header .header-cta:hover { background-color: var(--accent-hover); }
+  .site-header :is(.header-link, .header-cta):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+}

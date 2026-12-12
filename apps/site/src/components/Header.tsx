@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 import { useDialog } from "@/hooks/useDialog";
 import { HELP_TOPICS, helpSlug } from "@/config/landing";
+import { DEMO_URL } from "@/config/site";
 
 const CloseIcon = () => (
   <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -23,7 +24,17 @@ const syncNav = () => {
   document.documentElement.dataset.nav = window.scrollY > 20 ? "scrolled" : "top";
 };
 
-// Top bar: the logo and a menu button. Everything else is in the drawer.
+// Desktop nav buttons (1024px and up). Below that the menu button opens the drawer, which lists the same pages plus the help topics.
+const NAV_LINKS = [
+  { href: "/suites", label: "Suites" },
+  { href: "/modules", label: "Modules" },
+  { href: "/news", label: "News" },
+  { href: "/careers", label: "Careers" },
+  { href: "/adverts", label: "Adverts" },
+  { href: "/help", label: "Help" },
+];
+
+// Top bar: the logo, and nav buttons on desktop or a menu button on smaller screens.
 export function Header() {
   const pathname = usePathname();
   const [menu, setMenu] = useState(false);
@@ -55,9 +66,20 @@ export function Header() {
             <Logo className="h-5 w-[107px]" />
           </div>
           <div className="header-actions">
+            <nav className="header-nav" aria-label="Primary">
+              {NAV_LINKS.map((l) => {
+                const active = pathname === l.href || pathname.startsWith(`${l.href}/`);
+                return (
+                  <Link key={l.href} href={l.href} className="header-link" aria-current={active ? "page" : undefined}>
+                    {l.label}
+                  </Link>
+                );
+              })}
+              <a href={DEMO_URL} className="header-cta">Try the demo</a>
+            </nav>
             <button
               type="button"
-              className="inline-flex h-[44px] w-[44px] items-center justify-center rounded-full bg-transparent text-[var(--ink-inverse)]"
+              className="header-menu-btn inline-flex h-[44px] w-[44px] items-center justify-center rounded-full bg-transparent text-[var(--ink-inverse)]"
               aria-expanded={menu}
               aria-controls="site-menu"
               aria-label="Open menu"

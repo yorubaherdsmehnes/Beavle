@@ -5,7 +5,7 @@ import "./theme.css";
 import "./chrome.css";
 
 export const metadata: Metadata = {
-  title: { default: "Beavle demos", template: "%s | Beavle demo" },
+  title: { default: "Beavle Demo: Try iDRAW, EstimOS & LOC8d", template: "%s | Beavle Demo" },
   description: "Try scaled-down versions of Beavle's modules: LOC8d, EstimOS and iDRAW.",
   applicationName: "Beavle Demo",
 };
