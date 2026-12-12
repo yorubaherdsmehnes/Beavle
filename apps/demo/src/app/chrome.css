@@ -16,8 +16,37 @@
   margin-inline: 0.04em;
 }
 
-/* Navbar: sticky-free, sits above each route's content. Ivory bar, hairline below, charcoal mark. */
-.site-nav { position: relative; z-index: 20; background: var(--ivory); color: var(--charcoal); border-bottom: 1px solid var(--line); }
+/* Navbar: sticky to the top of the page. Ivory bar with a hairline and charcoal mark; charcoal bar once scrolled. */
+.site-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--ivory);
+  color: var(--charcoal);
+  border-bottom: 1px solid var(--line);
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Scrolled: charcoal bar, ivory ink, a soft shadow. Terracotta gets a lighter shade so it still reads on the dark bar. */
+.site-nav[data-scrolled="true"] {
+  --nav-accent: #e8825f;
+  background: var(--charcoal);
+  color: var(--ivory);
+  border-bottom-color: color-mix(in srgb, var(--ivory) 14%, transparent);
+  box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.55);
+}
+.site-nav[data-scrolled="true"] .site-nav-menu { color: var(--ivory); }
+.site-nav[data-scrolled="true"] .site-nav-menu:hover { background-color: color-mix(in srgb, var(--ivory) 12%, transparent); }
+.site-nav[data-scrolled="true"] .site-nav-sub,
+.site-nav[data-scrolled="true"] .lite-sup { color: var(--nav-accent); }
+.site-nav[data-scrolled="true"] .site-nav-divider { background: color-mix(in srgb, var(--ivory) 22%, transparent); }
+.site-nav[data-scrolled="true"] .site-nav-badge { color: var(--ivory); }
+.site-nav[data-scrolled="true"] .site-nav-link { color: var(--ivory); }
+.site-nav[data-scrolled="true"] .site-nav-link:hover { background-color: color-mix(in srgb, var(--ivory) 12%, transparent); }
+.site-nav[data-scrolled="true"] .site-nav-link[aria-current="page"] { background-color: color-mix(in srgb, var(--nav-accent) 22%, transparent); color: var(--nav-accent); }
+.site-nav[data-scrolled="true"] .site-nav-ext { border-color: var(--nav-accent); color: var(--nav-accent); background: transparent; }
+.site-nav[data-scrolled="true"] .site-nav-ext:hover { background-color: color-mix(in srgb, var(--nav-accent) 14%, transparent); border-color: var(--nav-accent); color: var(--nav-accent); }
+.site-nav[data-scrolled="true"] :is(.site-nav-logo, .site-nav-link, .site-nav-menu):focus-visible { outline-color: var(--ivory); }
 .site-nav-inner {
   max-width: 1080px;
   height: 68px;
@@ -183,6 +212,7 @@
 @keyframes site-drawer-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
 @keyframes site-drawer-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
+  .site-nav { transition: none; }
   .site-drawer-backdrop, .site-drawer { animation: none; }
   .site-drawer-row, .site-drawer-chev { transition: none; }
 }
