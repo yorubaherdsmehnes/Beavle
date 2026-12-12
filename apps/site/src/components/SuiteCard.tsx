@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { suiteSlug, type SUITES } from "@/config/landing";
+import { isComingSoon, suiteSlug, type SUITES } from "@/config/landing";
 
 type Suite = (typeof SUITES)[number];
 
@@ -16,10 +16,11 @@ const SUITE_COLOURS: Record<Suite["name"], { accent: string; ink: string }> = {
 // The whole card is the link; the button is its visible call to action.
 export function SuiteCard({ suite, children }: { suite: Suite; children: ReactNode }) {
   const [amount, period] = suite.price.split(" / ");
+  const upcoming = isComingSoon(suite.price);
   const c = SUITE_COLOURS[suite.name];
   const style = { "--suite": c.accent, "--suite-ink": c.ink } as CSSProperties;
   return (
-    <Link href={`/suites/${suiteSlug(suite.name)}`} className="intent-card suite-card" style={style}>
+    <Link href={`/suites/${suiteSlug(suite.name)}`} className={`intent-card suite-card${upcoming ? " suite-card-upcoming" : ""}`} style={style}>
       <div>
         <div className="intent-title">{suite.name}</div>
         <p className="intent-desc">{children}</p>

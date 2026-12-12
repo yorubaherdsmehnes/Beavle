@@ -1384,6 +1384,20 @@ body:has(.explore) .footer { margin-top: 0; }  /* no ivory strip between the las
 }
 @media (prefers-reduced-motion: reduce) { .suite-btn { transition: none; } }
 
+/* Upcoming suites: the whole card is softened, and the "Upcoming" label more so. Full strength returns on hover/focus. */
+.explore .intent-grid .intent-card.suite-card.suite-card-upcoming {
+  opacity: 0.72;
+  transition: opacity 0.25s ease, border-color 0.2s, box-shadow 0.2s;
+}
+.suite-card-upcoming .suite-price {
+  opacity: 0.6;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.explore .intent-grid .intent-card.suite-card.suite-card-upcoming:hover,
+.explore .intent-grid .intent-card.suite-card.suite-card-upcoming:focus-visible { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .explore .intent-grid .intent-card.suite-card.suite-card-upcoming { transition: none; } }
+
 /* Single call-to-action card (careers): same look as the suite and module cards, in terracotta. A tab on the top edge,
    a small label, the heading, the text, then an outlined pill button that carries the email address. */
 .explore .intent-grid.intent-grid-single { grid-template-columns: minmax(0, 480px); }

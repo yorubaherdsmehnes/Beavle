@@ -55,6 +55,11 @@
   margin-right: 6px;
 }
 
+/* Upcoming suites: the box is softened, the label more so. */
+.sx-card-upcoming { opacity: 0.72; }
+.sx-card-upcoming .sx-price { margin-bottom: 0; }
+.sx-price-upcoming strong { opacity: 0.6; font-weight: 600; letter-spacing: 0.02em; }
+
 .sx .form-input {
   border-radius: 10px;
   padding-inline: 16px;

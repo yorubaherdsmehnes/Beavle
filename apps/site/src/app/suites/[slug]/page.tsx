@@ -19,7 +19,7 @@ const find = (slug: string) => SUITES.find((s) => suiteSlug(s.name) === slug);
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const s = find((await params).slug);
   if (!s) return {};
-  return pageMeta({ title: s.name, description: isComingSoon(s.price) ? `${s.summary} Coming soon.` : `${s.summary} ${s.price}, excluding ${VAT_NOTE}.`, path: `/suites/${suiteSlug(s.name)}` });
+  return pageMeta({ title: s.name, description: isComingSoon(s.price) ? `${s.summary} Upcoming...` : `${s.summary} ${s.price}, excluding ${VAT_NOTE}.`, path: `/suites/${suiteSlug(s.name)}` });
 }
 
 // Short, direct copy used only on these pages.
@@ -53,9 +53,9 @@ export default async function SuitePage({ params }: { params: Promise<{ slug: st
           ))}
         </div>
 
-        <div className="sx-card">
+        <div className={`sx-card${isComingSoon(suite.price) ? " sx-card-upcoming" : ""}`}>
           {isComingSoon(suite.price) ? (
-            <p className="sx-price"><strong>Coming soon</strong></p>
+            <p className="sx-price sx-price-upcoming"><strong>Upcoming...</strong></p>
           ) : (
             <>
               <p className="sx-price"><strong>{suite.price.replace(" / month", "")}</strong>a month + {VAT_NOTE}</p>
