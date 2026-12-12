@@ -2,6 +2,7 @@ import type { PlanGeometry, RenderedViews } from "@/types/plan";
 import { planBounds, resolveOpenings, totalArea } from "./geometry";
 import { plotArea, plotDims, unitOf } from "./units";
 import { drawElevations, drawIsometric, drawRenderedElevations, drawRenderedIsometric } from "./views";
+import { drawDetailPlan } from "./detailPlan";
 
 export interface PdfOptions {
   svg?: SVGSVGElement | null;
@@ -95,6 +96,10 @@ export async function planToPdf(g: PlanGeometry, title: string, opts: PdfOptions
   doc.addPage();
   if (opts.views) drawRenderedIsometric(doc, g, AREA, opts.views); else drawIsometric(doc, g, AREA);
   titleBlock(doc, g, title, "SHEET 3 · ISOMETRIC VIEW", opts.views ? "rendered from the 3D model" : "roof shown as a flat eaves slab");
+
+  doc.addPage();
+  await drawDetailPlan(doc, g, AREA);
+  titleBlock(doc, g, title, "SHEET 4 · GROUND FLOOR PLAN", "walls, grid, openings and dimensions");
 
   doc.setProperties({
     title,

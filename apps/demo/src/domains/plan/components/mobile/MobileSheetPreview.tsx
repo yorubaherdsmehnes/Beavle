@@ -1,11 +1,16 @@
 "use client";
 import { useCallback, useRef, useState } from "react";
 import type { PreviewSheet } from "@/domains/plan/export/preview";
+import LockedSheet from "./LockedSheet";
+
+const LOCKED = 10; // on screen only, never in the PDF
 
 export default function MobileSheetPreview({ sheets }: { sheets: PreviewSheet[] }) {
   const [i, setI] = useState(0);
   const track = useRef<HTMLDivElement>(null);
-  const n = sheets.length;
+  const real = sheets.length;
+  const n = real + LOCKED;
+  const nums = Array.from({ length: LOCKED }, (_, k) => real + k + 1);
 
   const onScroll = useCallback(() => {
     const el = track.current;
@@ -16,8 +21,8 @@ export default function MobileSheetPreview({ sheets }: { sheets: PreviewSheet[] 
   return (
     <div className="ms">
       <div className="ms-head">
-        <b>{sheets[Math.min(i, n - 1)]?.title}</b>
-        {n > 1 && <span aria-live="polite">{i + 1} / {n}</span>}
+        <b>{sheets[i]?.title ?? `Sheet ${Math.min(i, n - 1) + 1} · Full drawing set`}</b>
+        {<span aria-live="polite">{i + 1} / {n}</span>}
       </div>
       <div className="ms-track" ref={track} onScroll={onScroll} role="group" aria-label="Drawing sheets, swipe sideways">
         {sheets.map((s) => (
@@ -26,6 +31,12 @@ export default function MobileSheetPreview({ sheets }: { sheets: PreviewSheet[] 
               <img src={s.src} alt={s.title} draggable={false} decoding="async" />
             </div>
             <figcaption className="ms-cap">{s.title}</figcaption>
+          </figure>
+        ))}
+        {nums.map((no) => (
+          <figure key={no} className="ms-slide">
+            <LockedSheet n={no} />
+            <figcaption className="ms-cap">Sheet {no} · Full set</figcaption>
           </figure>
         ))}
       </div>
@@ -43,9 +54,12 @@ export default function MobileSheetPreview({ sheets }: { sheets: PreviewSheet[] 
                 onClick={() => go(k)}
               />
             ))}
+            {nums.map((no) => (
+              <button key={no} type="button" role="tab" aria-selected={no - 1 === i} aria-label={`Sheet ${no}, full set`} className={no - 1 === i ? "on" : ""} onClick={() => go(no - 1)} />
+            ))}
           </div>
         )}
-        <p>Swipe sideways to preview all {n} sheets included in your PDF.</p>
+        <p>Your PDF includes {real} sheets. {LOCKED} more come with the full set.</p>
       </div>
     </div>
   );

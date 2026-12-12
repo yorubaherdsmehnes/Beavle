@@ -41,7 +41,7 @@ export default function ShapeStep({ onSelect }: { onSelect: () => void }) {
         </div>
       </div>
 
-      <div className="mf-shape-pick" style={{ gridTemplateColumns: "minmax(0, 1fr)" }} role="radiogroup" aria-label="Shape">
+      <div className="mf-shape-pick" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }} role="radiogroup" aria-label="Shape">
         <button
           type="button"
           role="radio"
@@ -57,6 +57,13 @@ export default function ShapeStep({ onSelect }: { onSelect: () => void }) {
           <em className="mf-fit-best">Best</em>
           <i><Check size={12} strokeWidth={3} aria-hidden /></i>
         </button>
+        {[["L", "Good"], ["T", "Good"], ["U", "Possible"]].map(([k, fit]) => (
+          <button key={k} type="button" role="radio" aria-checked={false} disabled title="Not available in iDRAW Lite" className="locked">
+            <ShapeArt k={k} size="thumb" />
+            <span>{k}</span>
+            <em>{fit}</em>
+          </button>
+        ))}
       </div>
     </div>
   );

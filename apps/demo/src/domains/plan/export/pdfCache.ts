@@ -1,6 +1,6 @@
 import type { PreviewSheet } from "./preview";
 
-export const PDF_CACHE_VERSION = "lite-1";
+export const PDF_CACHE_VERSION = "lite-2";
 
 const DB_NAME = "idraw-lite-export";
 const STORE = "pdf";

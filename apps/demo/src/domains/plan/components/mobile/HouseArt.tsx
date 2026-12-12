@@ -1,9 +1,9 @@
 import type { Beds } from "./HouseSteps";
 
-const PX: Record<Beds, [number, number]> = { 1: [562, 362], 2: [632, 408], 3: [775, 480] };
+const PX: Record<Beds | "duplex", [number, number]> = { 1: [562, 362], 2: [632, 408], 3: [775, 480], duplex: [359, 242] };
 const REF_W = PX[3][0];
 
-export default function HouseArt({ beds }: { beds: Beds }) {
+export default function HouseArt({ beds }: { beds: Beds | "duplex" }) {
   const [w, h] = PX[beds];
   return (
     <img
@@ -14,7 +14,7 @@ export default function HouseArt({ beds }: { beds: Beds }) {
       alt=""
       aria-hidden
       decoding="async"
-      style={{ width: `${(w / REF_W) * 100}%` }}
+      style={{ width: beds === "duplex" ? "78%" : `${(w / REF_W) * 100}%` }}
     />
   );
 }

@@ -5,6 +5,7 @@ import { asGeometry } from "@/domains/plan/export/geometry";
 import { frontSide } from "@/domains/plan/export/views";
 import { cacheGet, cachePut, planKey, type Built } from "@/domains/plan/export/pdfCache";
 import { makePreviewSheets, type PreviewSheet } from "@/domains/plan/export/preview";
+import { buildDetailSvg } from "@/domains/plan/export/detailPlan";
 import { inlineSvg } from "@/domains/plan/export/svgInline";
 import { downloadBlob } from "@/domains/plan/export/download";
 import MobileSheetPreview from "./MobileSheetPreview";
@@ -133,13 +134,13 @@ export default function ExportStep({
         );
         if (!live()) return;
 
-        rp.current({ label: "Building the 3-page PDF", pct: 0.75 });
-        const light = await makePreviewSheets(planMarkup, views);
+        rp.current({ label: "Building the 4-page PDF", pct: 0.75 });
+        const light = await makePreviewSheets(planMarkup, views, buildDetailSvg(g));
         if (!live()) return;
         setSheets(light);
         await paint();
 
-        let count = 3;
+        let count = 4;
         const { planToPdf } = await import("@/domains/plan/export/pdf");
         const blob = await planToPdf(g, TITLE, {
           svg: snap,
@@ -221,8 +222,8 @@ export default function ExportStep({
         {busy && !sheets && (
           <div className="mf-exp-wait" role="status">
             <LoaderCircle size={26} className="mp-spin" aria-hidden />
-            <b>Building your 3-page PDF…</b>
-            <span>Floor plan, elevations and isometric view</span>
+            <b>Building your 4-page PDF…</b>
+            <span>Floor plan, elevations, isometric view and ground floor plan</span>
           </div>
         )}
         {err && !busy && (

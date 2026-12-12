@@ -23,7 +23,7 @@ export const DEMOS: DemoDef[] = [
     wordmark: "iDRAW",
     code: "01 // DESIGN & DRAFTING",
     blurb: "Shape a 2-bedroom bungalow in a few taps.",
-    does: ["Pick a house shape and edit the plan", "Inspect it in 3D", "Download a 3-page PDF plan"],
+    does: ["Pick a house shape and edit the plan", "Inspect it in 3D", "Download a 4-page PDF plan"],
     href: "/idraw",
     fullAppUrl: process.env.NEXT_PUBLIC_IDRAW_URL ?? "https://idraw.beavle.com",
   },

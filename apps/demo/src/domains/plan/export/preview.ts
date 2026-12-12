@@ -33,13 +33,13 @@ function fit(x: CanvasRenderingContext2D, img: CanvasImageSource, iw: number, ih
 
 const sheet = (title: string, c: HTMLCanvasElement, q: number): PreviewSheet => ({ title, src: jpeg(c, q), w: SHEET_W, h: SHEET_H });
 
-async function planSheet(m: NonNullable<PlanMarkup>): Promise<PreviewSheet> {
+async function planSheet(m: NonNullable<PlanMarkup>, title = "Sheet 1 · Floor plan"): Promise<PreviewSheet> {
   const url = URL.createObjectURL(new Blob([m.svg], { type: "image/svg+xml;charset=utf-8" }));
   try {
     const img = await load(url);
     const { c, x } = canvas();
     fit(x, img, m.width, m.height, MARGIN, MARGIN, SHEET_W - 2 * MARGIN, SHEET_H - 2 * MARGIN);
-    return sheet("Sheet 1 · Floor plan", c, 0.85);
+    return sheet(title, c, 0.9);
   } finally { URL.revokeObjectURL(url); }
 }
 
@@ -66,11 +66,12 @@ async function isoSheet(v: RenderedViews): Promise<PreviewSheet> {
   return sheet("Sheet 3 · Isometric view", c, 0.8);
 }
 
-export async function makePreviewSheets(plan: PlanMarkup, views: RenderedViews | null): Promise<PreviewSheet[]> {
+export async function makePreviewSheets(plan: PlanMarkup, views: RenderedViews | null, detail: PlanMarkup = null): Promise<PreviewSheet[]> {
   const jobs: Promise<PreviewSheet | null>[] = [
     plan ? planSheet(plan).catch(() => null) : Promise.resolve(null),
     views ? elevationsSheet(views).catch(() => null) : Promise.resolve(null),
     views ? isoSheet(views).catch(() => null) : Promise.resolve(null),
+    detail ? planSheet(detail, "Sheet 4 · Ground floor plan").catch(() => null) : Promise.resolve(null),
   ];
   return (await Promise.all(jobs)).filter((s): s is PreviewSheet => !!s);
 }
