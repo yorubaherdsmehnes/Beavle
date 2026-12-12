@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { useDialog } from "@/hooks/useDialog";
-import { COMPANY, HELP_TOPICS, helpSlug } from "@/config/landing";
+import { HELP_TOPICS, helpSlug } from "@/config/landing";
 
 const CloseIcon = () => (
   <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -53,7 +53,6 @@ export function Header() {
         <div className="wrap flex h-[68px] items-center justify-between gap-3">
           <div className="flex items-center">
             <Logo className="h-5 w-[107px]" />
-            <span className="brand-sub">{COMPANY}</span>
           </div>
           <div className="header-actions">
             <button

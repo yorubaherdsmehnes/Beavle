@@ -48,6 +48,14 @@
   --radius-card: 22px;
   --radius-control: 14px;
 
+  /* Type scale. These five sizes are the only ones any demo uses, and 14px is the floor.
+     Page and step titles are all --fs-title on every screen size. */
+  --fs-title: 1.5rem;      /* 24px  page or step title (one per screen) */
+  --fs-heading: 1.125rem;  /* 18px  card and section headings */
+  --fs-body: 1rem;         /* 16px  paragraphs, ledes, buttons, inputs */
+  --fs-small: 0.875rem;    /* 14px  labels, tabs, hints, fine print: never smaller */
+  --fs-figure: 1.75rem;    /* 28px  the one headline number on a screen */
+
   /* Headings: Georgia (system serif, nothing to download). Body: self-hosted Inter. */
   --font-fraunces: Georgia, "Times New Roman", serif;
 }

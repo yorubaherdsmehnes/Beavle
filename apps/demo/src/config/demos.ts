@@ -1,9 +1,14 @@
-// The demo registry. The router page (src/app/page.tsx) renders one card per entry; add a demo here and it appears.
+// The demo registry. The router page (src/app/page.tsx) renders one card per entry, and the shared navbar's drawer lists them too.
+// Add a demo here and it appears on both.
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.beavle.com").replace(/\/$/, "");
+
+// The module wordmark shown for each demo. Keys match the SVGs in /public/wordmarks.
+export type WordmarkName = "iDRAW" | "EstimOS" | "LOC8d";
 
 export type DemoDef = {
   slug: "idraw" | "estimos" | "loc8d";
   name: string;
+  wordmark: WordmarkName;
   code: string;
   blurb: string;
   does: string[];
@@ -15,6 +20,7 @@ export const DEMOS: DemoDef[] = [
   {
     slug: "idraw",
     name: "iDRAW Lite",
+    wordmark: "iDRAW",
     code: "01 // DESIGN & DRAFTING",
     blurb: "Shape a 2-bedroom bungalow in a few taps.",
     does: ["Pick a house shape and edit the plan", "Inspect it in 3D", "Download a 3-page PDF plan"],
@@ -24,6 +30,7 @@ export const DEMOS: DemoDef[] = [
   {
     slug: "estimos",
     name: "EstimOS Lite",
+    wordmark: "EstimOS",
     code: "02 // BOQ & ESTIMATION",
     blurb: "See what a 2-bedroom bungalow costs to build in Abuja.",
     does: ["Walk a template through its quantities", "Get a materials and labour split", "Download a one-page summary"],
@@ -33,6 +40,7 @@ export const DEMOS: DemoDef[] = [
   {
     slug: "loc8d",
     name: "LOC8d Lite",
+    wordmark: "LOC8d",
     code: "03 // CORRIDOR & DISTRICT",
     blurb: "Enter a budget and see how far it builds in Abuja or Lagos.",
     does: ["Check a district against your capital", "See land, build and funding timeline", "Switch between naira and dollars"],

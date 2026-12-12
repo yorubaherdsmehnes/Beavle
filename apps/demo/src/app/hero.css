@@ -1,0 +1,849 @@
+/* Hero & mini-hero styles (Ivory Charcoal Stack) */
+.bh-display {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.bh-mono {
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.bh-tm {
+  font-size: 0.42em;
+  vertical-align: super;
+  letter-spacing: 0.04em;
+  font-weight: 700;
+  margin-left: 1px;
+  line-height: 0;
+  white-space: nowrap;
+}
+
+.bh-hero {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  height: 100dvh;
+  min-height: 500px;
+  background-color: var(--surface-charcoal);
+  color: var(--ink-inverse);
+}
+
+.bh-hero > .bh-slide { grid-area: 1 / 1 / 3 / 2; overflow: hidden; }
+.bh-hero > .bh-controls { grid-area: 2 / 1; position: relative; z-index: 20; padding-top: 22px; padding-bottom: 18px; }
+.bh-hero > canvas { grid-area: 1 / 1 / 3 / 2; width: 100%; height: 100%; }
+.bh-slide-inner { padding-top: calc(68px + 14px); }
+
+/* Shade over artwork resolves cleanly into --surface-charcoal */
+.bh-shade {
+  background: linear-gradient(
+    to top,
+    var(--surface-charcoal),
+    color-mix(in srgb, var(--surface-charcoal) 55%, transparent) 50%,
+    color-mix(in srgb, var(--surface-charcoal) 28%, transparent)
+  );
+}
+
+@media (max-width: 639px) {
+  .bh-shade {
+    background: linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--surface-charcoal) 58%, transparent) 0%,
+      color-mix(in srgb, var(--surface-charcoal) 32%, transparent) 42%,
+      color-mix(in srgb, var(--surface-charcoal) 10%, transparent) 62%,
+      color-mix(in srgb, var(--surface-charcoal) 14%, transparent) 86%,
+      color-mix(in srgb, var(--surface-charcoal) 34%, transparent) 100%
+    );
+  }
+}
+
+.bh-slide { position: relative; }
+
+@media (min-width: 640px) {
+  .bh-hero { height: 100dvh; min-height: 640px; }
+  .bh-slide-inner { padding-bottom: 8rem; padding-top: 0; }
+  .bh-hero > .bh-controls { position: absolute; left: 0; right: 0; bottom: 2.25rem; padding: 0 2rem; }
+}
+
+.bh-slide {
+  opacity: 0;
+  visibility: hidden;
+  z-index: 1;
+  transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.85s;
+}
+
+.bh-slide.active { opacity: 1; visibility: visible; z-index: 2; }
+.bh-slide .bh-art { transform: scale(1.04); transition: transform 7s ease-out; }
+.bh-slide.active .bh-art { transform: scale(1); }
+
+.bh-slide .bh-copy {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.65s ease 0.18s, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.18s;
+}
+
+.bh-slide.active .bh-copy { opacity: 1; transform: translateY(0); }
+
+/* Three colour themes resolving to charcoal with terracotta, navy, and teal */
+.bh-sky-dusk {
+  background: radial-gradient(
+    circle at 72% 34%,
+    var(--accent-terracotta) 0%,
+    color-mix(in srgb, var(--accent-terracotta) 55%, var(--surface-charcoal)) 38%,
+    color-mix(in srgb, var(--accent-terracotta) 22%, var(--surface-charcoal)) 70%,
+    var(--surface-charcoal) 100%
+  );
+}
+
+.bh-sky-bridge {
+  background: radial-gradient(
+    circle at 28% 36%,
+    var(--accent-navy) 0%,
+    color-mix(in srgb, var(--accent-navy) 72%, var(--surface-charcoal)) 38%,
+    color-mix(in srgb, var(--accent-navy) 38%, var(--surface-charcoal)) 70%,
+    var(--surface-charcoal) 100%
+  );
+}
+
+.bh-sky-skyline {
+  background: radial-gradient(
+    circle at 65% 28%,
+    var(--accent-teal) 0%,
+    color-mix(in srgb, var(--accent-teal) 62%, var(--surface-charcoal)) 38%,
+    color-mix(in srgb, var(--accent-teal) 28%, var(--surface-charcoal)) 70%,
+    var(--surface-charcoal) 100%
+  );
+}
+
+.bh-grid {
+  background-size: 44px 44px;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--ink-inverse) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--ink-inverse) 5%, transparent) 1px, transparent 1px);
+}
+
+/* Pagination */
+.bh-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-pill);
+  background-color: color-mix(in srgb, var(--ink-inverse) 35%, transparent);
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.bh-dot.active {
+  width: 44px;
+  background-color: color-mix(in srgb, var(--ink-inverse) 28%, transparent);
+}
+
+.bh-fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--ink-inverse);
+  border-radius: var(--radius-pill);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.bh-dot.active .bh-fill { animation: bh-fill 6s linear forwards; }
+.bh-dot.paused .bh-fill { animation-play-state: paused; }
+
+@keyframes bh-fill {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Preview card on ivory: flat hairline border, no blur */
+.bh-preview {
+  background-color: var(--surface-charcoal);
+  color: var(--ink-inverse);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Transparent header over the top of the hero until scrolled.
+   The state lives on <html data-nav="top|scrolled">, set by a tiny inline script in layout.tsx before first paint and kept
+   fresh by Header.tsx. With no data-nav (no JS yet) the bar is the solid charcoal one, so it can never be missing. */
+html[data-nav="top"] .site-header {
+  background-color: transparent !important;
+  border-bottom-color: transparent !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bh-slide, .bh-slide .bh-art, .bh-slide .bh-copy { transition: none; }
+  .bh-slide .bh-art { transform: none; }
+  .bh-dot.active .bh-fill { animation: none; transform: scaleX(1); }
+}
+
+/* Mini hero */
+.mh {
+  display: flex;
+  align-items: flex-end;
+  background-color: var(--surface-charcoal);
+  color: var(--ink-inverse);
+}
+
+.mh-page { min-height: 300px; }
+
+.mh-section {
+  min-height: 260px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border-subtle-dark);
+}
+
+.mh-art {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: max(100%, 1000px);
+  aspect-ratio: 1440 / 900;
+  transform: translate(-50%, -36.7%);
+}
+
+.mh-art > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.mh-fade-page {
+  background: linear-gradient(
+    to top,
+    var(--surface-charcoal) 0%,
+    color-mix(in srgb, var(--surface-charcoal) 62%, transparent) 42%,
+    color-mix(in srgb, var(--surface-charcoal) 28%, transparent) 100%
+  );
+}
+
+.mh-fade-section {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--surface-charcoal) 94%, transparent) 0%,
+    color-mix(in srgb, var(--surface-charcoal) 55%, transparent) 50%,
+    color-mix(in srgb, var(--surface-charcoal) 25%, transparent) 100%
+  );
+}
+
+.mh-inner {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  padding-top: 44px;
+  padding-bottom: 34px;
+}
+
+.mh-inner-section { padding-left: 24px; padding-right: 24px; padding-top: 40px; padding-bottom: 28px; }
+@media (min-width: 640px) { .mh-inner-section { padding-left: 40px; padding-right: 40px; } }
+
+.mh-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted-dark);
+}
+
+.mh-back:hover { color: var(--ink-inverse); }
+
+.mh-title {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+  font-size: clamp(2rem, 5.2vw, 3.25rem);
+  color: var(--ink-inverse);
+  margin-bottom: 10px;
+}
+
+.mh-section .mh-title { font-size: clamp(1.7rem, 4vw, 2.5rem); }
+
+.mh-sub {
+  max-width: 60ch;
+  font-size: var(--text-body);
+  line-height: 1.55;
+  color: var(--muted-dark);
+}
+
+.mh-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+
+.mh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--ink-inverse);
+  background-color: color-mix(in srgb, var(--ink-inverse) 10%, transparent);
+  border: 1px solid var(--border-subtle-dark);
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.mh-chip:hover {
+  background-color: color-mix(in srgb, var(--ink-inverse) 18%, transparent);
+  border-color: var(--border-strong-dark);
+}
+
+#engines { scroll-margin-top: 84px; }
+
+@keyframes mh-drift {
+  from { transform: translate(-50%, -36.7%) scale(1.02); }
+  to { transform: translate(-48%, -36.7%) scale(1.07); }
+}
+
+@keyframes mh-rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.mh-art { animation: mh-drift 22s ease-in-out infinite alternate; }
+.mh-inner > * { animation: mh-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.mh-inner > :nth-child(2) { animation-delay: 0.06s; }
+.mh-inner > :nth-child(3) { animation-delay: 0.12s; }
+.mh-inner > :nth-child(4) { animation-delay: 0.18s; }
+.mh-inner > :nth-child(5) { animation-delay: 0.24s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mh-art, .mh-inner > * { animation: none; }
+  .mh-art { transform: translate(-50%, -36.7%); }
+}
+
+/* Plain ivory hero at every size: no gradient, artwork, grid, glow or particles; charcoal text */
+.bh-art > svg { display: none; }
+
+.bh-hero.on-charcoal {
+  background-color: var(--bg-ivory);
+  color: var(--ink-primary);
+}
+.bh-art, .bh-shade, .bh-hero > canvas { display: none; }
+.bh-hero .hero-headline { color: var(--ink-primary) !important; }
+.bh-hero .bh-body { color: var(--ink-muted) !important; }
+.bh-hero.on-charcoal :focus-visible { outline-color: var(--accent-navy); }
+
+/* Pagination pill in charcoal-on-white */
+.bh-pill { background-color: #fff; border-color: var(--border-subtle); }
+.bh-pause { background-color: color-mix(in srgb, var(--ink-primary) 10%, transparent); color: var(--ink-primary); }
+.bh-dot { background-color: color-mix(in srgb, var(--ink-primary) 22%, transparent); }
+.bh-dot.active { background-color: color-mix(in srgb, var(--ink-primary) 16%, transparent); }
+.bh-fill { background-color: var(--ink-primary); }
+
+/* Header over the ivory hero: charcoal logo and menu icon until the page scrolls */
+html[data-nav="top"] .site-header { color: var(--ink-primary) !important; }
+html[data-nav="top"] .site-header img { filter: brightness(0); }
+.bh-hero .bh-controls a { color: var(--ink-muted) !important; }
+html[data-nav="top"] .site-header button { color: var(--ink-primary); }
+
+
+/* ---------- Phones: tight stack (title, body, button), pagination just under the button ---------- */
+@media (max-width: 639px) {
+  .bh-slide-inner { height: auto !important; padding-bottom: 0; }
+
+  /* One reading order, one rhythm: 12px title to body, 24px body to button */
+  .bh-slide .bh-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 34rem; }
+  .bh-slide .bh-copy > * { margin: 0; }
+  .bh-slide .bh-copy > .bh-actions { margin-top: 12px; }
+
+  /* Preview sits inside the hero: clear of the pagination above and of the bottom edge / corner badges below */
+  .bh-preview-slot {
+    grid-area: 1 / 1 / 3 / 2;
+    position: absolute;
+    left: 1.25rem;
+    right: 1.25rem;
+    top: calc(68px + 14px + 15.5rem + 5.75rem);
+    bottom: 5rem;
+    min-height: 9rem;
+  }
+
+  /* Pagination sits in the clear band between the button and the skyline, in line with the copy */
+  .bh-hero > .bh-controls {
+    grid-area: 1 / 1 / 3 / 2;   /* span the whole hero so `top` is measured from its top edge */
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(68px + 14px + 15.5rem);
+    bottom: auto;
+    padding: 0 1.25rem;
+  }
+}
+
+/* ---------- Tablet landscape and desktop: copy top-left, preview top-right, same top line ---------- */
+@media (min-width: 640px) and (max-width: 767px) {
+  .bh-preview-slot { display: none; }
+}
+
+@media (min-width: 768px) {
+  /* The usable band is everything between the header and the pagination pill; both columns centre in it */
+  .bh-slide-inner {
+    height: 100% !important;
+    justify-content: center;
+    padding-top: 68px;
+    padding-bottom: 7rem;
+  }
+
+  /* Two equal columns: copy on the left half, preview centred in the right half */
+  .bh-slide .bh-copy { max-width: calc(50% - 2rem); }
+  .bh-slide .bh-copy > p { max-width: 100%; }
+
+  .bh-preview-slot {
+    position: absolute;
+    top: 68px;
+    bottom: 7rem;
+    left: max(2rem, calc((100% - 80rem) / 2 + 2rem));    /* same edges as the page content */
+    right: max(2rem, calc((100% - 80rem) / 2 + 2rem));
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 100%;
+    column-gap: 4rem;
+    pointer-events: none;                                  /* never blocks the copy's buttons */
+  }
+
+  /* Wide as the column allows (40rem max), about 5:6 when there is height, wider when the screen is short */
+  .bh-preview-slot > .bh-preview {
+    grid-column: 2;
+    justify-self: center;
+    align-self: center;
+    width: min(100%, 40rem);
+    height: auto;
+    max-height: 100%;
+    aspect-ratio: 5 / 6;
+  }
+}
+
+/* ---------- Backdrop: dusk slide dulled with the UI navy ---------- */
+.bh-sky-dusk {
+  background: radial-gradient(
+    circle at 72% 34%,
+    color-mix(in srgb, var(--accent-terracotta) 68%, var(--accent-navy)) 0%,
+    color-mix(in srgb, color-mix(in srgb, var(--accent-terracotta) 62%, var(--accent-navy)) 50%, var(--surface-charcoal)) 40%,
+    color-mix(in srgb, var(--accent-navy) 30%, var(--surface-charcoal)) 72%,
+    var(--surface-charcoal) 100%
+  );
+}
+.bh-sky-dusk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--accent-navy) 20%, transparent);
+  pointer-events: none;
+}
+.bh-sky-dusk > svg { filter: saturate(0.7); }
+
+/* ---------- Mini heroes (inner pages): plain ivory, charcoal text, no artwork ---------- */
+.mh.on-charcoal {
+  background-color: var(--bg-ivory);
+  color: var(--ink-primary);
+}
+.mh > [aria-hidden="true"] { display: none; }          /* sky, grid, glow, artwork and fade */
+.mh-title { color: var(--ink-primary); }
+.mh-sub { color: var(--ink-muted); }
+.mh-back { color: var(--ink-muted); }
+.mh-back:hover { color: var(--ink-primary); }
+.mh-chip {
+  color: var(--ink-primary);
+  background-color: #fff;
+  border-color: var(--border-subtle);
+}
+.mh-chip:hover { background-color: #fff; border-color: var(--ink-primary); }
+.mh.on-charcoal :focus-visible { outline-color: var(--accent-navy); }
+
+/* The in-page section hero (Internal engines) becomes a plain white card */
+.mh-section.on-charcoal {
+  background-color: #fff;
+  border-color: var(--border-subtle);
+  box-shadow: 0 1px 3px rgba(17, 20, 19, 0.05);
+}
+
+/* Mini hero sizing: compact, text centred in the band, larger heading and body */
+.mh { align-items: center; }
+.mh-page { min-height: 0; }
+.mh-section { min-height: 0; }
+.mh-inner { padding-top: 40px; padding-bottom: 40px; }
+.mh-inner-section { padding-top: 32px; padding-bottom: 32px; }
+.mh-back { margin-bottom: 4px; }
+.mh-title { font-size: clamp(2.25rem, 6vw, 3.5rem); line-height: 1.1; margin-bottom: 12px; }
+.mh-section .mh-title { font-size: clamp(1.875rem, 4.5vw, 2.75rem); }
+.mh-sub { font-size: clamp(1.0625rem, 2.4vw, 1.3125rem); line-height: 1.55; max-width: 52ch; }
+
+/* Module preview pages: the module's wordmark is the title, with "Workflow Preview" as a small label under it. */
+.mh-mark { display: block; font-size: clamp(2.75rem, 11vw, 4.5rem); line-height: 1; }
+.mh-mark .wm { height: 0.8em; max-width: 100%; margin-inline: 0; }
+.mh-mark-sub {
+  display: block;
+  margin-top: 16px;
+  font-family: var(--font-body);
+  font-size: clamp(0.75rem, 1.8vw, 0.875rem);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--accent-ink);
+}
+.mh-actions { margin-top: 24px; }
+
+/* Thin light grey rule where the navbar ends and the mini hero begins */
+.mh-page { border-top: 2px solid #E3E1DB; }
+
+
+/* ---------- Feature mini hero (Modules & Engines): title, lead, solid action buttons ---------- */
+.mh-feature {
+  position: relative;
+  border-bottom: 1px solid var(--border-subtle);
+  background-image:
+    radial-gradient(60% 120% at 100% 0%, color-mix(in srgb, var(--accent-terracotta) 9%, transparent), transparent 70%),
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink-primary) 9%, transparent) 1px, transparent 0);
+  background-size: auto, 22px 22px;
+  background-position: 0 0, 0 0;
+}
+.mh-feature .mh-inner { padding-top: 44px; padding-bottom: 44px; }
+@media (min-width: 768px) { .mh-feature .mh-inner { padding-top: 64px; padding-bottom: 60px; } }
+
+.mh-feature .mh-title { margin-bottom: 16px; letter-spacing: -0.02em; text-wrap: balance; }
+.mh-feature .mh-sub { max-width: 46ch; font-size: clamp(1.0625rem, 2.2vw, 1.25rem); color: color-mix(in srgb, var(--ink-primary) 80%, var(--bg-ivory)); }
+.mh-note {
+  display: block;
+  margin-top: 10px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+.mh-feature .mh-actions { gap: 12px; margin-top: 28px; }
+
+.mh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 0 34px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--btn-color);
+  background-color: transparent;
+  color: var(--btn-ink, var(--btn-color));
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.mh-btn-primary { --btn-color: var(--accent-terracotta); --btn-ink: var(--accent-ink); --btn-shadow: rgba(216, 90, 42, 0.32); }
+.mh-btn-dark { --btn-color: var(--surface-charcoal); --btn-shadow: rgba(17, 20, 19, 0.28); }
+
+/* Hover: the outline fills in, the button lifts */
+@media (hover: hover) {
+  .mh-btn:hover {
+    background-color: var(--btn-color);
+    color: var(--ink-inverse);
+    box-shadow: 0 8px 20px var(--btn-shadow);
+    transform: translateY(-2px);
+  }
+}
+.mh-btn:active { background-color: var(--btn-color); color: var(--ink-inverse); transform: translateY(0); box-shadow: none; }
+.mh-btn:focus-visible { outline: 3px solid var(--btn-color); outline-offset: 3px; }
+
+@media (max-width: 480px) {
+  .mh-feature .mh-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .mh-btn { padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mh-btn { transition: none; }
+  .mh-btn:hover, .mh-btn:active { transform: none; }
+}
+
+/* ---------- Home hero buttons: a clear hover (lift, glow, deeper fill) and a press state ---------- */
+.bh-actions .cta-primary {
+  box-shadow: 0 2px 6px rgba(216, 90, 42, 0.18);
+  transition: background-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+@media (hover: hover) {
+  .bh-actions .cta-primary:hover {
+    background-color: var(--accent-hover);
+    box-shadow: 0 10px 24px rgba(216, 90, 42, 0.38);
+    transform: translateY(-2px);
+  }
+}
+.bh-actions .cta-primary:active { transform: translateY(0); box-shadow: 0 1px 3px rgba(216, 90, 42, 0.3); }
+.bh-actions .cta-primary:focus-visible { outline: 3px solid var(--accent-navy); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .bh-actions .cta-primary { transition: none; }
+  .bh-actions .cta-primary:hover, .bh-actions .cta-primary:active { transform: none; }
+}
+
+
+/* ---------- Colour coding on Modules & Engines: each hero button and the content it jumps to share a colour ---------- */
+#modules { scroll-margin-top: 84px; }
+
+/* Modules = terracotta (matches the "6 Modules" button) */
+.mod-grid .surface-card:hover { border-color: var(--accent-terracotta); }
+.mod-grid .surface-card::before,
+.engine-card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 22px;
+  width: 44px;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background-color: var(--accent-terracotta);
+}
+
+/* Engines = charcoal (matches the "3 Engines" button): the section header becomes a charcoal band, items carry a charcoal tab */
+#engines.mh-section.on-charcoal {
+  background-color: var(--surface-charcoal);
+  border-color: var(--surface-charcoal);
+  box-shadow: none;
+}
+#engines .mh-title { color: var(--ink-inverse); }
+#engines .mh-sub { color: var(--muted-dark); }
+
+/* Engine cards: laid out like the module cards (name, then description) with the charcoal tab. No link or button, so no
+   pointer cursor and no hover lift: they should not look clickable. */
+.engine-grid { gap: 26px; }
+.engine-card { padding: 26px 24px 24px; gap: 0; justify-content: flex-start; border-color: var(--border-strong-light); cursor: default; }
+.engine-card::before { background-color: var(--surface-charcoal); }
+.engine-card:hover { border-color: var(--border-strong-light); transform: none; }
+
+.engine-name {
+  margin-bottom: 12px;
+  font-size: 2.1rem;            /* same size as the module names; the wordmark is 0.8em tall */
+  line-height: 1.1;
+  color: var(--ink-primary);
+}
+
+.engine-desc {
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+
+/* Section headers on Modules & Engines: title only, coloured to match their hero buttons */
+#modules.mh-section.on-charcoal {
+  background-color: var(--accent-terracotta);
+  border-color: var(--accent-terracotta);
+  box-shadow: none;
+}
+#modules .mh-title { color: var(--ink-inverse); }
+#modules .mh-inner-section, #engines .mh-inner-section { padding-top: 20px; padding-bottom: 20px; }
+#modules .mh-title, #engines .mh-title { margin-bottom: 0; font-size: clamp(1.5rem, 3.4vw, 2rem); }
+
+
+/* ---------- Module cards: name first, then what it does, then where it is included, then one clear button ---------- */
+.mod-card { padding: 26px 24px 24px; gap: 0; justify-content: flex-start; cursor: pointer; }
+
+.mod-name {
+  margin-bottom: 12px;
+  font-size: 2.1rem;            /* the wordmark scales with this (it is 0.8em tall) */
+  line-height: 1.1;
+  color: var(--ink-primary);
+}
+
+.mod-desc {
+  margin-bottom: 24px;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.mod-grid { gap: 26px; }
+
+/* The name is the card's link; its ::after covers the whole card so any click opens the module page */
+.mod-link { color: inherit; text-decoration: none; }
+.mod-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
+.mod-link:focus-visible { outline: none; }
+.mod-link:focus-visible::after { outline: 3px solid var(--accent-terracotta); outline-offset: 3px; }
+
+/* The demo button: outlined, fills in on hover. It sits above the card link (z-index) so it keeps its own target. */
+.mod-cta {
+  position: relative;
+  z-index: 2;
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 24px;
+  border: 2px solid var(--accent-terracotta);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--accent-ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.mod-cta:focus-visible { outline: 3px solid var(--accent-terracotta); outline-offset: 3px; }
+@media (hover: hover) {
+  .mod-cta:hover {
+    background-color: var(--accent-terracotta);
+    color: var(--ink-inverse);
+    box-shadow: 0 8px 20px rgba(216, 90, 42, 0.32);
+    transform: translateY(-2px);
+  }
+}
+.mod-cta:active { background-color: var(--accent-terracotta); color: var(--ink-inverse); transform: translateY(0); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mod-cta { transition: none; }
+  .mod-cta:hover, .mod-cta:active { transform: none; }
+}
+
+
+/* ---------- Module preview card (/modules/[slug]) ----------
+   Hierarchy, top to bottom: heading (largest, full ink) > description (smaller, 78% ink) > "Available in" (small label at 60%,
+   chips) > buttons (outline only: size, border weight and ink strength step down from primary to tertiary) > the architecture
+   note, last and quietest. */
+.intel-box.mp-card {
+  position: relative;
+  max-width: 720px;
+  margin-top: 0;
+  padding: 32px 24px 24px;
+  container-type: inline-size;
+}
+@media (min-width: 640px) { .intel-box.mp-card { padding: 38px 36px 30px; } }
+.mp-card::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 22px;
+  width: 44px;
+  height: 4px;
+  border-radius: 0 0 4px 4px;
+  background-color: var(--accent-terracotta);
+}
+
+/* 1. Heading */
+.mp-title {
+  margin: 0 0 10px;
+  font-family: var(--font-heading);
+  font-size: clamp(1.375rem, 4.2vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ink-primary);
+  text-wrap: balance;
+}
+
+/* 2. Body */
+.mp-detail {
+  margin: 0 0 28px;
+  max-width: 60ch;
+  font-size: 1rem;
+  line-height: 1.6;
+  font-weight: 400;
+  color: color-mix(in srgb, var(--ink-primary) 78%, transparent);
+  text-wrap: pretty;
+}
+
+/* 3. Where it is included */
+.mp-plans { margin-bottom: 28px; }
+.mp-label {
+  margin-bottom: 10px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink-primary) 60%, transparent);
+}
+.mp-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.mp-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 13px;
+  border: 1px solid var(--border-strong-light);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  color: var(--ink-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.mp-chip:hover { border-color: var(--accent-terracotta); background-color: var(--accent-soft); }
+.mp-chip:focus-visible { outline: 3px solid var(--accent-terracotta); outline-offset: 2px; }
+
+/* 4. Buttons: outlines only. Primary is the biggest, with the heaviest border and the brand colour; each step down is
+   shorter, lighter in border and weaker in ink. The second row is two equal columns, and stacks only when the card is narrow. */
+.mp-actions { display: grid; gap: 10px; }
+.mp-actions-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@container (max-width: 289px) { .mp-actions-row { grid-template-columns: 1fr; } }
+
+.mp-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 14px;
+  border-style: solid;
+  border-radius: var(--radius-pill);
+  background-color: transparent;
+  font-family: var(--font-body);
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
+}
+.mp-btn:focus-visible { outline: 3px solid var(--accent-terracotta); outline-offset: 3px; }
+
+.mp-btn-primary {
+  min-height: 54px;
+  border-width: 2px;
+  border-color: var(--accent-terracotta);
+  color: var(--accent-ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.mp-btn-primary:hover { background-color: var(--accent-soft); border-color: var(--accent-ink); }
+
+.mp-btn-secondary {
+  min-height: 46px;
+  border-width: 1.5px;
+  border-color: color-mix(in srgb, var(--ink-primary) 55%, transparent);
+  color: var(--ink-primary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.mp-btn-secondary:hover { border-color: var(--ink-primary); background-color: color-mix(in srgb, var(--ink-primary) 5%, transparent); }
+
+.mp-btn-tertiary {
+  min-height: 46px;
+  border-width: 1px;
+  border-color: var(--border-strong-light);
+  color: color-mix(in srgb, var(--ink-primary) 72%, transparent);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.mp-btn-tertiary:hover { border-color: var(--ink-primary); color: var(--ink-primary); }
+@media (prefers-reduced-motion: reduce) { .mp-btn, .mp-chip { transition: none; } }
+
+/* 5. The architecture note: last, small, no fill. (The notice on /modules keeps its terracotta panel.) */
+.intel-box.mp-card .disclaimer-banner {
+  margin-top: 30px;
+  padding: 16px 0 0;
+  border-radius: 0;
+  border-top: 1px solid var(--border-subtle);
+  background: none;
+  font-size: 0.6875rem;
+  line-height: 1.65;
+  color: color-mix(in srgb, var(--ink-primary) 62%, transparent);
+}
+.intel-box.mp-card .disclaimer-banner strong {
+  display: inline;
+  margin: 0 0.35em 0 0;
+  font-size: inherit;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--ink-primary) 75%, transparent);
+}
+
+/* The engine wordmarks in the notes: a touch larger and spaced so the slanted letters do not crowd the commas. */
+.disclaimer-banner .wm { height: 0.95em; margin-inline: 0.12em; }

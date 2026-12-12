@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Moon, Sun } from "lucide-react";
-import BrandLogo from "@/shared/layout/BrandLogo";
+import { ModuleEyebrow } from "@/components/ModuleEyebrow";
 import { LITE, type LiteCity } from "@/config/lite";
 import { evaluate, minBudget, suggestPlot, type Result } from "../lib/engine";
 
@@ -95,7 +94,6 @@ function Verdict({ r, cur }: { r: Result; cur: Cur }) {
 }
 
 export default function HomesEngine() {
-  const [dark, setDark] = useState(false);
   const [city, setCity] = useState<LiteCity>("Abuja");
   const [cur, setCur] = useState<Cur>("NGN");
   const [amount, setAmount] = useState("");
@@ -164,18 +162,12 @@ export default function HomesEngine() {
   }
 
   return (
-    <div className="shell" data-theme={dark ? "dark" : "light"}>
-      <nav>
-        <div className="navl"><BrandLogo /><a className="back" href="/">&larr; All demos</a></div>
-        <button type="button" onClick={() => setDark(!dark)} aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}>
-          {dark ? <Sun size={16} /> : <Moon size={16} />}
-        </button>
-      </nav>
-
+    <div className="shell">
       <header className="hero">
         <div className="wrap hero-inner">
           <div>
-            <h1>LOC8d</h1>
+            <ModuleEyebrow />
+            <h1>Budget check</h1>
             <p>See how far your budget builds.</p>
           </div>
           <div className="photo" aria-hidden="true" />

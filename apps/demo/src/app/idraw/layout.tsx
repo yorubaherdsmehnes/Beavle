@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { SiteNav } from "@/components/SiteNav";
 import "./idraw.css";
 
 export const metadata: Metadata = {
@@ -11,5 +12,12 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#b0533a" };
 
 export default function IdrawLayout({ children }: { children: ReactNode }) {
-  return <div className="idl"><div className="lite-shell">{children}</div></div>;
+  return (
+    <div className="idl">
+      <div className="lite-shell">
+        <SiteNav module="iDRAW" />
+        <div className="idl-body">{children}</div>
+      </div>
+    </div>
+  );
 }

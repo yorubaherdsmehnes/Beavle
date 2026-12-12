@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { inter, plexMono } from "./fonts";
 import "./theme.css";
+import "./chrome.css";
 
 export const metadata: Metadata = {
   title: { default: "Beavle demos", template: "%s | Beavle demo" },

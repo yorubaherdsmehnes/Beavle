@@ -26,6 +26,7 @@ import ShapeStep from "./ShapeStep";
 import { HouseTypeStep, KindStep } from "./HouseSteps";
 import ExportStep, { type Prep } from "./ExportStep";
 import { preloadExportLibs } from "@/domains/plan/export/preload";
+import { ModuleEyebrow } from "@/components/ModuleEyebrow";
 
 const STEPS = ["Type", "Bedrooms", "Shape", "Plan", "3D", "Preview"] as const;
 const TITLES = [
@@ -57,7 +58,7 @@ const ROW_CSS = `
 .mf .mf-arearow{position:relative;z-index:6;flex:none;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;margin:12px 14px 0}
 .mf .mf-arearow .mf-area{flex:0 1 auto;display:flex;align-items:center;height:44px;margin:0;padding:0 14px;border-radius:20px;background:var(--mf-sheet);color:#1a1d24;white-space:nowrap}
 .mf .mf-arearow .mf-area-num{display:flex;align-items:baseline;gap:4px}
-.mf .mf-arearow .mf-area-num b{font-size:24px;line-height:1}
+.mf .mf-arearow .mf-area-num b{font-size:var(--fs-title);line-height:1}
 .mf .mf-arearow .mf-rowctl{margin-left:auto;display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;flex:none}
 .mf .mf-arearow .mf-mode{flex:none;display:flex;flex-direction:row;align-items:center;gap:2px;width:auto;height:44px;padding:3px;border:1px solid var(--mf-line);border-radius:22px;background:var(--mf-sheet);box-shadow:var(--shadow-button)}
 .mf .mf-arearow .mf-mode button{flex:none;min-width:52px;height:36px;min-height:0;padding:0 10px;border:0;border-radius:18px;background:transparent;box-shadow:none;font:600 15px var(--font-inter),system-ui,sans-serif;color:#1a1d2480!important}
@@ -373,14 +374,7 @@ export default function MobileFlow() {
     <div className="mf" data-touch={touching} data-step={step}>
       <style>{ROW_CSS}</style>
       <div className="mf-title" key={`t${step}`}>
-        <span className="mf-count">
-          {step === 0 && (
-            <>
-              <a className="mf-alldemos" href="/">&larr; All demos</a> <i>·</i>{" "}
-            </>
-          )}
-          iDRAW Lite <i>·</i> Step {step + 1} of {STEPS.length}
-        </span>
+        <ModuleEyebrow step={`Step ${step + 1} of ${STEPS.length}`} />
         <div className="mf-title-row">
           <h1>{TITLES[step]}</h1>
           <div className="mf-topnav">

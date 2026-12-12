@@ -28,23 +28,26 @@ export const SLIDES: Slide[] = [
 ];
 export const SLIDE_TABS = ["01 Rollout", "02 Corridor & Viability", "03 Suite Stack"];
 
+export const COMING_SOON = "Coming soon";
+export const isComingSoon = (price: string) => price === COMING_SOON;
+
 export type SuiteName = "EazyBuild" | "JV Desk" | "PD Viability";
 
 export const SUITES: { name: SuiteName; code: string; price: string; modules: string[]; blurb: string; summary: string }[] = [
   {
-    name: "EazyBuild", code: "SUITE 01", price: "₦25,000 / month",
+    name: "EazyBuild", code: "SUITE 01", price: "₦10,000 / month",
     modules: ["iDRAW", "EstimOS", "SiteOS"],
     blurb: "Drafting, cost estimates and site tracking.",
     summary: "Core drafting, BOQ estimation, and site tracking for builders and estimators.",
   },
   {
-    name: "JV Desk", code: "SUITE 02", price: "₦35,000 / month",
+    name: "JV Desk", code: "SUITE 02", price: COMING_SOON,
     modules: ["EstimOS", "LOC8d", "WaVES"],
     blurb: "Remote cost checks, district comparison and risk testing.",
     summary: "Remote cost benchmarking, corridor screening, and feasibility and risk testing.",
   },
   {
-    name: "PD Viability", code: "SUITE 03", price: "₦150,000 / month",
+    name: "PD Viability", code: "SUITE 03", price: COMING_SOON,
     modules: ["iDRAW", "EstimOS", "LOC8d", "WaVES", "SiteOS", "OrbitOS"],
     blurb: "All six modules.",
     summary: "Full six-module access for development teams and multi-project operators.",

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import type { EstimateData } from "@/domains/estimos/estimateData";
 import { buildEstimatePdf } from "@/domains/estimos/estimatePdf";
+import { ModuleEyebrow } from "@/components/ModuleEyebrow";
 
 function formatNaira(amount: number): string {
   return "\u20A6" + Number(amount).toLocaleString("en-US");
@@ -90,8 +90,7 @@ export default function EstimateView({ data, fullAppUrl }: { data: EstimateData;
   return (
     <div className="est">
       <header className="est-head">
-        <p className="est-logo">Estim<span>OS</span></p>
-        <Link className="est-all" href="/">&larr; All demos</Link>
+        <ModuleEyebrow step={`Step ${step + 1} of ${STEPS.length}`} />
         <nav aria-label="Steps" className="est-steps">
           {STEPS.map((name, i) => (
             <button
@@ -173,7 +172,7 @@ export default function EstimateView({ data, fullAppUrl }: { data: EstimateData;
       {modal && (
         <div className="est-modal" onMouseDown={(e) => { if (e.target === e.currentTarget) closeModal(); }}>
           <div className="est-dialog" ref={dialogRef} role="dialog" aria-modal="true" aria-labelledby="est-dlg-title">
-            <p className="est-dlg-kicker">FULL VERSION</p>
+            <p className="est-dlg-kicker">Full version</p>
             <h2 id="est-dlg-title">Get the full estimate in EstimOS</h2>
             <p className="est-dlg-lede">This demo shows one template. The full EstimOS builds a bill of quantities for your own plan.</p>
             <ul>
