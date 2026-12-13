@@ -6,8 +6,6 @@ import {
   Frame,
   Hand,
   RotateCw,
-  ArrowLeft,
-  ArrowRight,
   Eye,
   Ellipsis,
   Layers,
@@ -374,34 +372,21 @@ export default function MobileFlow() {
     <div className="mf" data-touch={touching} data-step={step}>
       <style>{ROW_CSS}</style>
       <div className="mf-title" key={`t${step}`}>
-        <ModuleEyebrow step={`Step ${step + 1} of ${STEPS.length}`} />
+        <ModuleEyebrow
+          step={`Step ${step + 1} of ${STEPS.length}`}
+          back={step > 0 ? { label: "Back", ariaLabel: "Previous step", onClick: () => go(step === EXPORT ? VIEW3D : step - 1) } : undefined}
+          next={
+            step < EXPORT
+              ? {
+                  label: step + 1 === PLAN ? "Create" : step === PLAN ? "View 3D" : step === VIEW3D ? "Preview" : "Next",
+                  icon: step === VIEW3D ? <Eye size={18} /> : undefined,
+                  onClick: () => go(step + 1),
+                }
+              : { label: "Edit plan", icon: <PencilRuler size={18} />, onClick: () => go(PLAN) }
+          }
+        />
         <div className="mf-title-row">
           <h1>{TITLES[step]}</h1>
-          <div className="mf-topnav">
-            {step > 0 && step < EXPORT && (
-              <button type="button" className="mf-tn mf-tn-back lab" aria-label="Previous step" onClick={() => go(step - 1)}>
-                <ArrowLeft size={15} />
-                Back
-              </button>
-            )}
-            {step < EXPORT && (
-              <button type="button" className="mf-tn mf-tn-next" onClick={() => go(step + 1)}>
-                {step + 1 === PLAN ? "Create" : step === PLAN ? "View 3D" : step === VIEW3D ? "Preview" : "Next"}
-                {step === VIEW3D ? <Eye size={15} /> : <ArrowRight size={15} />}
-              </button>
-            )}
-            {step === EXPORT && (
-              <button type="button" className="mf-tn mf-tn-back" aria-label="Previous step" onClick={() => go(VIEW3D)}>
-                <ArrowLeft size={16} />
-              </button>
-            )}
-            {step === EXPORT && (
-              <button type="button" className="mf-tn mf-tn-back-l" onClick={() => go(PLAN)}>
-                <PencilRuler size={15} />
-                Edit plan
-              </button>
-            )}
-          </div>
         </div>
       </div>
 

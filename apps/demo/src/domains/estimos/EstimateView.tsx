@@ -1,13 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { RATES_DATE, type EstimateData } from "@/domains/estimos/estimateData";
-import { buildEstimatePdf } from "@/domains/estimos/estimatePdf";
 import { ModuleEyebrow } from "@/components/ModuleEyebrow";
 import {
   LABOUR_BY_ID,
   MATERIALS_BY_ID,
-  PROCUREMENT_BUFFER_DEFAULT_BY_TEMPLATE,
   TIERS,
   parseNonNegative,
   roundToPracticalUnit,
@@ -17,18 +14,28 @@ import {
   type Tier,
 } from "@/domains/estimos/engine/boqEngine";
 import { buildTakeoff } from "@/domains/estimos/engine/estimateCost";
+import { RATES_DATE } from "@/domains/estimos/estimateData";
 import { DEFAULT_TEMPLATE_ID, PICKER_TEMPLATES, isTemplateOpen, templateCardCopy, templateFacts } from "@/domains/estimos/templates";
 import { TemplateArt } from "@/domains/estimos/TemplateGlyph";
-import { BufferSlider, FieldLabel, Select, SizeControl } from "@/domains/estimos/EstimateControls";
+import { BufferSlider, FieldLabel, InfoTip, Select, SizeControl } from "@/domains/estimos/EstimateControls";
 import { TakeoffCard, TakeoffView, labourPages, materialPages, usedCount } from "@/domains/estimos/Takeoff";
 
 function formatNaira(amount: number): string {
   return "₦" + Math.round(amount).toLocaleString("en-US");
 }
 
-const STEPS = ["Template", "Quantities", "Estimates"];
+const STEPS = ["Building", "Quantities", "Estimates"];
 const STATES: StateName[] = ["Abuja", "Lagos"];
-const bufferFor = (id: string) => PROCUREMENT_BUFFER_DEFAULT_BY_TEMPLATE[id] ?? 5;
+// Demo limits: size is held to this range; only Abuja and Affordable can be picked (the rest are shown, not selectable);
+// the procurement buffer is locked at 0%.
+const SIZE_MIN = 100;
+const SIZE_MAX = 135;
+const OPEN_STATES: readonly string[] = ["Abuja"];
+const OPEN_TIERS: readonly string[] = ["Affordable"];
+const BUFFER_LOCKED = 0;
+// Editable (concrete) quantities may move this far either side of the estimated amount.
+const EDIT_RANGE_PCT = 10;
+const clampSize = (n: number) => Math.min(SIZE_MAX, Math.max(SIZE_MIN, n));
 
 function Row({ name, value }: { name: string; value: string }) {
   return (
@@ -48,21 +55,22 @@ export default function EstimateView({ fullAppUrl }: { fullAppUrl: string }) {
   const [templateId, setTemplateId] = useState(DEFAULT_TEMPLATE_ID);
   const [state, setState] = useState<StateName>("Abuja");
   const [tier, setTier] = useState<Tier>("Affordable");
-  const [buffer, setBuffer] = useState<number>(() => bufferFor(DEFAULT_TEMPLATE_ID));
-  // Per-template footprint, so resizing one template never leaks into another.
+    // Per-building footprint, so resizing one building never leaks into another.
   const [sqmOverrides, setSqmOverrides] = useState<Record<string, number>>({});
-  // Hand-edited quantities, keyed "templateId:itemId" so they too stay with the template they were typed on.
+  // Hand-edited quantities, keyed "templateId:itemId" so they too stay with the building they were typed on.
   const [matOverrides, setMatOverrides] = useState<Record<string, number>>({});
   const [labOverrides, setLabOverrides] = useState<Record<string, number>>({});
 
   const baseTemplate = PICKER_TEMPLATES.find((t) => t.id === templateId) ?? PICKER_TEMPLATES[0];
-  const sqmOverride = sqmOverrides[templateId];
+  const baseSqm = baseTemplate.geometry?.footprintSqm;
+  // Always inside the demo range, even if the building's own footprint is outside it.
+  const sqmOverride = sqmOverrides[templateId] ?? (baseSqm != null && (baseSqm < SIZE_MIN || baseSqm > SIZE_MAX) ? clampSize(baseSqm) : undefined);
   const template = useMemo(
-    () => (sqmOverride != null ? scaleTemplateGeometry(baseTemplate, sqmOverride) : baseTemplate),
+    () => (sqmOverride != null ? scaleTemplateGeometry(baseTemplate, clampSize(sqmOverride)) : baseTemplate),
     [baseTemplate, sqmOverride],
   );
   const facts = useMemo(() => templateFacts(template), [template]);
-  // This template's own edits, unprefixed, in the shape the engine takes.
+  // This building's own edits, unprefixed, in the shape the engine takes.
   const overrides = useMemo(() => {
     const pick = (all: Record<string, number>) => {
       const out: Record<string, number> = {};
@@ -75,21 +83,26 @@ export default function EstimateView({ fullAppUrl }: { fullAppUrl: string }) {
   const editedLab = useMemo(() => new Set(Object.keys(overrides.labour)), [overrides]);
   const editedCount = editedMat.size + editedLab.size;
   const cost = useMemo(
-    () => buildTakeoff(template, { state, tier, procurementBufferPct: buffer, overrides }),
-    [template, state, tier, buffer, overrides],
+    () => buildTakeoff(template, { state, tier, procurementBufferPct: BUFFER_LOCKED, overrides }),
+    [template, state, tier, overrides],
   );
-  const data: EstimateData = {
-    brand: "EstimOS",
-    house: template.name,
-    size: template.size,
-    location: state,
-    finish: tier,
-    currency: "NGN",
-    total: cost.total,
-    materials: cost.materials,
-    labour: cost.labour,
-    ratesDate: RATES_DATE,
-  };
+
+  // The untouched estimate, so each editable quantity can be held within EDIT_RANGE_PCT of it.
+  const baseline = useMemo(
+    () => buildTakeoff(template, { state, tier, procurementBufferPct: BUFFER_LOCKED, overrides: { materials: {}, labour: {} } }),
+    [template, state, tier],
+  );
+  const matLimits = useMemo(() => {
+    const out: Record<string, { min: number; max: number }> = {};
+    for (const r of baseline.materialRows) {
+      const unit = MATERIALS_BY_ID.get(r.id)?.unit;
+      out[r.id] = {
+        min: roundToPracticalUnit(r.qty * (1 - EDIT_RANGE_PCT / 100), unit),
+        max: roundToPracticalUnit(r.qty * (1 + EDIT_RANGE_PCT / 100), unit),
+      };
+    }
+    return out;
+  }, [baseline]);
 
   function goTo(next: number) {
     setStatusMessage("");
@@ -98,16 +111,17 @@ export default function EstimateView({ fullAppUrl }: { fullAppUrl: string }) {
     window.scrollTo(0, 0);
   }
 
-  // Picking only selects: the preview updates and "Review Quantities" moves on. Locked templates can't be picked in the demo.
+  // Picking only selects: the preview updates and the top Next button moves on. Locked buildings can't be picked in the demo.
   function pickTemplate(t: BuildingTemplate) {
     if (!isTemplateOpen(t.id)) return;
     setTemplateId(t.id);
-    setBuffer(bufferFor(t.id));
   }
 
   // A typed quantity snaps up to a unit you could actually order (whole bags, half-tons, 5 kg), as in EstimOS.
   function updateMatQty(itemId: string, value: string) {
-    const rounded = roundToPracticalUnit(parseNonNegative(value), MATERIALS_BY_ID.get(itemId)?.unit);
+    const lim = matLimits[itemId];
+    let rounded = roundToPracticalUnit(parseNonNegative(value), MATERIALS_BY_ID.get(itemId)?.unit);
+    if (lim) rounded = Math.min(lim.max, Math.max(lim.min, rounded));
     setMatOverrides((prev) => ({ ...prev, [`${templateId}:${itemId}`]: rounded }));
   }
   function updateLabDays(tradeId: string, value: string) {
@@ -138,7 +152,24 @@ export default function EstimateView({ fullAppUrl }: { fullAppUrl: string }) {
     setBusy(true);
     setStatusMessage("");
     try {
-      const doc = await buildEstimatePdf(data, facts);
+      // The one-page EstimOS Lite summary (plus the blurred teaser pages), loaded on demand so it stays out of the first page load.
+      const { buildEstimatePdf } = await import("@/domains/estimos/estimatePdf");
+      const sqm = Math.round(template.geometry?.footprintSqm ?? 0);
+      const doc = await buildEstimatePdf(
+        {
+          brand: "EstimOS",
+          house: template.name,
+          size: `${sqm} sqm`,
+          location: state,
+          finish: tier,
+          currency: "NGN",
+          total: cost.total,
+          materials: cost.materials,
+          labour: cost.labour,
+          ratesDate: RATES_DATE,
+        },
+        facts,
+      );
       const slug = template.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       doc.save(`EstimOS-${slug}-${state}.pdf`);
       setStatusMessage("Your summary has been downloaded.");
@@ -153,7 +184,11 @@ export default function EstimateView({ fullAppUrl }: { fullAppUrl: string }) {
   return (
     <div className="est">
       <header className="est-head">
-        <ModuleEyebrow step={`Step ${step + 1} of ${STEPS.length}`} />
+        <ModuleEyebrow
+          step={`Step ${step + 1} of ${STEPS.length}`}
+          back={step > 0 ? { label: "Back", onClick: () => goTo(step - 1), ariaLabel: `Back to ${STEPS[step - 1]}` } : undefined}
+          next={step < STEPS.length - 1 ? { label: step === 1 ? "Estimate" : "Next", onClick: () => goTo(step + 1), ariaLabel: `Next: ${STEPS[step + 1]}` } : undefined}
+        />
         <nav aria-label="Steps" className="est-steps">
           {STEPS.map((name, i) => (
             <button
@@ -173,14 +208,14 @@ export default function EstimateView({ fullAppUrl }: { fullAppUrl: string }) {
       <main className="est-main">
         {step === 0 && (
           <section className="est-card flat">
-            <h1>Building template</h1>
+            <h1>Building</h1>
             <p className="est-sub">Pick a layout. You can scale its size next.</p>
             <div className="est-preview" key={templateId} aria-live="polite">
               <span className="g"><TemplateArt id={baseTemplate.id} variant="preview" /></span>
               <span className="t">{templateCardCopy(baseTemplate).title}</span>
               <span className="s">{templateCardCopy(baseTemplate).detail}</span>
             </div>
-            <div className="est-opts" role="group" aria-label="Building templates">
+            <div className="est-opts" role="group" aria-label="Buildings">
               {PICKER_TEMPLATES.map((t) => {
                 const selected = t.id === templateId;
                 const locked = !isTemplateOpen(t.id); // greyed out and unselectable
@@ -201,9 +236,6 @@ export default function EstimateView({ fullAppUrl }: { fullAppUrl: string }) {
                 );
               })}
             </div>
-            <div className="est-actions end">
-              <button type="button" onClick={() => goTo(1)} className="est-btn primary">Review Quantities</button>
-            </div>
           </section>
         )}
 
@@ -215,7 +247,7 @@ export default function EstimateView({ fullAppUrl }: { fullAppUrl: string }) {
               subtotal={formatNaira(editing === "materials" ? cost.materials : cost.labour)}
               total={formatNaira(cost.total)}
               pages={editing === "materials"
-                ? materialPages(cost.materialRows, editedMat, updateMatQty)
+                ? materialPages(cost.materialRows, editedMat, updateMatQty, matLimits, EDIT_RANGE_PCT)
                 : labourPages(cost.labourRows, editedLab, updateLabDays)}
               onBack={closeTakeoff}
             />
@@ -228,12 +260,26 @@ export default function EstimateView({ fullAppUrl }: { fullAppUrl: string }) {
               <h1>Quantities</h1>
               <p className="est-sub">{template.name}</p>
 
+              <div className="est-running">
+                <div className="est-running-top">
+                  <p className="est-running-label">Running total</p>
+                  {editedCount > 0 && (
+                    <button type="button" className="est-reset" onClick={resetQuantities}>
+                      Reset {editedCount} edit{editedCount === 1 ? "" : "s"}
+                    </button>
+                  )}
+                </div>
+                <p className="n" aria-live="polite">{formatNaira(cost.total)}</p>
+              </div>
+
               {baseTemplate.geometry && (
                 <div className="est-field divided">
                   <SizeControl
                     baseSqm={baseTemplate.geometry.footprintSqm}
                     value={sqmOverride ?? baseTemplate.geometry.footprintSqm}
-                    onChange={(n) => setSqmOverrides((prev) => ({ ...prev, [templateId]: n }))}
+                    min={SIZE_MIN}
+                    max={SIZE_MAX}
+                    onChange={(n) => setSqmOverrides((prev) => ({ ...prev, [templateId]: clampSize(n) }))}
                     onReset={() => setSqmOverrides((prev) => { const next = { ...prev }; delete next[templateId]; return next; })}
                   />
                 </div>
@@ -242,21 +288,21 @@ export default function EstimateView({ fullAppUrl }: { fullAppUrl: string }) {
               <div className="est-fields">
                 <Select
                   label="State"
-                  info="Materials and labour rates are priced separately for Abuja and Lagos. Switching state re-prices the whole takeoff. Template and finish tier stay the same."
-                  options={STATES}
+                  info="Materials and labour rates are priced separately for Abuja and Lagos. Switching state re-prices the whole takeoff. Building and finish tier stay the same."
+                  options={STATES.map((v) => ({ value: v, disabled: !OPEN_STATES.includes(v) }))}
                   value={state}
                   onChange={(v) => setState(v as StateName)}
                 />
                 <Select
                   label="Finish tier"
                   info="Changes finish quality, not structure. Tier affects tiles, paint, doors, windows, roofing, and sanitary and electrical fixtures. The foundation, blockwork, concrete and roof frame stay the same across tiers."
-                  options={TIERS}
+                  options={TIERS.map((v) => ({ value: v, disabled: !OPEN_TIERS.includes(v) }))}
                   value={tier}
                   onChange={(v) => setTier(v as Tier)}
                 />
               </div>
 
-              <ul className="est-facts" aria-label="Fixed counts for this template">
+              <ul className="est-facts" aria-label="Fixed counts for this building">
                 {facts.map(([name, value]) => (
                   <li key={name}><b>{value}</b><span>{name}</span></li>
                 ))}
@@ -279,55 +325,38 @@ export default function EstimateView({ fullAppUrl }: { fullAppUrl: string }) {
                 />
               </div>
 
-              <div className="est-running">
-                <div>
-                  <p>Running total</p>
-                  <p className="n">{formatNaira(cost.total)}</p>
-                </div>
-                {editedCount > 0 && (
-                  <button type="button" className="est-link" onClick={resetQuantities}>
-                    Reset {editedCount} edit{editedCount === 1 ? "" : "s"}
-                  </button>
-                )}
-              </div>
-              <div className="est-actions end">
-                <button type="button" onClick={() => goTo(2)} className="est-btn primary">Generate Estimate</button>
-              </div>
             </section>
-            <button type="button" onClick={() => goTo(0)} className="est-back">Back to template</button>
           </>
         )}
 
         {step === 2 && (
           <>
-            <section className="est-card">
+            <section className="est-card flat est-final">
               <h1>Your estimate</h1>
-
-              <div className="est-field">
-                <FieldLabel info="The template, state and finish tier this cost is based on. Go back to Quantities to change any of them.">Template</FieldLabel>
-                <p className="est-tpl-line">{template.name} &middot; {state} &middot; {tier}</p>
-                <BufferSlider value={buffer} onChange={setBuffer} />
-              </div>
 
               <div className="est-total">
                 <p>Estimated cost to build</p>
                 <p className="n">{formatNaira(cost.total)}</p>
+                <p className="est-basis-line">
+                  <span>{template.name} &middot; {state} &middot; {tier}</span>
+                  <InfoTip text="The building, state and finish tier this cost is based on. Go back to Quantities to change any of them." />
+                </p>
               </div>
               <dl className="est-list">
                 <Row name="Materials" value={formatNaira(cost.materials)} />
                 <Row name="Labour" value={formatNaira(cost.labour)} />
               </dl>
-              <p className="est-fine">
-                Rates as of {RATES_DATE}. Early estimate, not a quotation. Excludes land, approvals and professional fees.
-                {editedCount > 0 && ` Includes ${editedCount} quantit${editedCount === 1 ? "y" : "ies"} you edited.`}
-              </p>
+
+              <div className="est-field">
+                <BufferSlider />
+              </div>
+
               <div className="est-actions">
                 <button type="button" onClick={handleDownloadPdf} disabled={busy} className="est-btn primary">{busy ? "Preparing PDF…" : "Download summary"}</button>
                 <a className="est-btn secondary" href={fullAppUrl} target="_blank" rel="noopener noreferrer">Get the full estimate</a>
               </div>
               <p className="est-status" role="status">{statusMessage}</p>
             </section>
-            <button type="button" onClick={() => goTo(1)} className="est-back">Back to quantities</button>
           </>
         )}
       </main>

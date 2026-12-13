@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Check, ChevronDown, Info, Minus, Plus } from "lucide-react";
 
 // The small controls EstimOS Lite borrows from EstimOS: info tip, Building Size stepper,
@@ -40,17 +40,18 @@ export function FieldLabel({ children, info }: { children: React.ReactNode; info
 }
 
 export function SizeControl({
-  baseSqm, value, onChange, onReset,
-}: { baseSqm: number; value: number; onChange: (n: number) => void; onReset: () => void }) {
+  baseSqm, value, onChange, onReset, min = 1, max = Infinity,
+}: { baseSqm: number; value: number; onChange: (n: number) => void; onReset: () => void; min?: number; max?: number }) {
   const STEP = 5;
-  const FLOOR = 1; // keeps every quantity derived from the footprint sane
+  const FLOOR = min; // keeps every quantity derived from the footprint sane
+  const CEIL = max;
   const [draft, setDraft] = useState(String(value));
   const [focused, setFocused] = useState(false);
   useEffect(() => { if (!focused) setDraft(String(value)); }, [value, focused]);
 
   const commit = (raw: string) => {
     const n = Number(raw);
-    const next = Number.isFinite(n) && raw.trim() !== "" ? Math.max(FLOOR, Math.round(n)) : value;
+    const next = Number.isFinite(n) && raw.trim() !== "" ? Math.min(CEIL, Math.max(FLOOR, Math.round(n))) : value;
     setDraft(String(next));
     onChange(next);
   };
@@ -58,7 +59,7 @@ export function SizeControl({
   return (
     <div>
       <div className="est-label-row">
-        <FieldLabel info="Scales the footprint and everything derived from it (perimeter, partition walls, window and external-works area, and every material and labour quantity). Room and fixture counts stay as designed.">
+        <FieldLabel info={(Number.isFinite(CEIL) ? `Demo range: ${FLOOR} to ${CEIL} sqm. ` : "") + "Scales the footprint and everything derived from it (perimeter, partition walls, window and external-works area, and every material and labour quantity). Room and fixture counts stay as designed."}>
           Building size
         </FieldLabel>
         {value !== baseSqm && (
@@ -82,10 +83,11 @@ export function SizeControl({
           />
           <span aria-hidden="true">sqm</span>
         </label>
-        <button type="button" aria-label="Increase building size" onClick={() => onChange(value + STEP)}>
+        <button type="button" aria-label="Increase building size" disabled={value >= CEIL} onClick={() => onChange(Math.min(CEIL, value + STEP))}>
           <Plus size={18} aria-hidden="true" />
         </button>
       </div>
+      {Number.isFinite(CEIL) && <p className="est-hint est-range">Choose between {FLOOR} and {CEIL} sqm</p>}
     </div>
   );
 }
@@ -108,58 +110,106 @@ export function Segmented({
   );
 }
 
-export function BufferSlider({
-  value, onChange, max = 15,
-}: { value: number; onChange: (n: number) => void; max?: number }) {
-  const [draft, setDraft] = useState(String(value));
-  const [focused, setFocused] = useState(false);
-  useEffect(() => { if (!focused) setDraft(String(value)); }, [value, focused]);
-
-  const commit = (raw: string) => {
-    const n = Number(raw);
-    const next = Number.isFinite(n) && raw.trim() !== "" ? Math.min(max, Math.max(0, n)) : value;
-    setDraft(String(next));
-    onChange(next);
-  };
-
+/**
+ * The one slider look used across EstimOS: a full-width bar that fills from the left up to a white handle, with the
+ * end labels set inside the bar in small mono caps and the current value centred in the serif face. Every slider
+ * is a native range input underneath (invisible, but it owns keyboard, touch and screen-reader behaviour); the fill,
+ * handle and tick marks are drawn separately so they can glide between stops instead of jumping.
+ */
+function BarSlider({
+  ariaLabel, min = 0, max, value, valueText, onChange, low, high, tickEvery = 1, children, disabled = false,
+}: {
+  ariaLabel: string; min?: number; max: number; value: number; valueText?: string; onChange: (n: number) => void;
+  low: string; high: string; tickEvery?: number; children?: ReactNode; disabled?: boolean;
+}) {
+  const [dragging, setDragging] = useState(false);
+  const stops = max - min;
+  const stopDragging = () => setDragging(false);
   return (
-    <div>
-      <div className="est-label-row">
-        <FieldLabel info="Compensates for underweight or under-volume deliveries (e.g. a '50kg' cement bag that actually weighs about 44kg). Applies to cement, sand, granite, laterite and hardcore only. Separate from wastage, which covers cutting and spillage loss on site.">
-          Procurement buffer
-        </FieldLabel>
-        <span className="est-hint">Covers short deliveries</span>
-      </div>
-      <div className="est-slider">
-        <input
-          type="range"
-          min={0}
-          max={max}
-          step={1}
-          value={value}
-          aria-label="Procurement buffer"
-          onChange={(e) => onChange(Number(e.target.value))}
-          style={{ ["--pct" as string]: `${(value / max) * 100}%` }}
-        />
-        <span className="est-slider-val">
-          <input
-            type="text"
-            inputMode="decimal"
-            value={draft}
-            aria-label="Procurement buffer, exact percentage"
-            onFocus={(e) => { setFocused(true); e.target.select(); }}
-            onChange={(e) => { if (/^\d*\.?\d*$/.test(e.target.value)) setDraft(e.target.value); }}
-            onBlur={() => { setFocused(false); commit(draft); }}
-            onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
-          />
-          <span aria-hidden="true">%</span>
-        </span>
-      </div>
+    <div
+      className={`est-bar${dragging ? " is-dragging" : ""}${disabled ? " is-locked" : ""}`}
+      style={{ ["--p" as string]: (value - min) / stops }}
+    >
+      <span className="est-bar-fill" aria-hidden="true" />
+      {stops / tickEvery <= 16 && Array.from({ length: stops + 1 }, (_, i) => i % tickEvery === 0 && (
+        <span key={i} className="est-bar-tick" aria-hidden="true" style={{ ["--t" as string]: i / stops }} />
+      ))}
+      <span className="est-bar-handle" aria-hidden="true" />
+      <input
+        type="range"
+        min={min}
+        max={max}
+        step={1}
+        value={value}
+        aria-label={ariaLabel}
+        aria-valuetext={valueText}
+        disabled={disabled}
+        onChange={(e) => onChange(Number(e.target.value))}
+        onPointerDown={() => setDragging(true)}
+        onPointerUp={stopDragging}
+        onPointerCancel={stopDragging}
+        onBlur={stopDragging}
+      />
+      <span className="est-bar-end" aria-hidden="true">{low}</span>
+      {children}
+      <span className="est-bar-end" aria-hidden="true">{high}</span>
     </div>
   );
 }
 
-export interface SelectOption { value: string; label?: string; /** Quiet text on the right of the row, e.g. a subtotal. */ meta?: string }
+/**
+ * Procurement buffer. In the demo it is locked at 0%: the bar is shown (so people can see what the full app offers)
+ * but can't be moved, and it says so on the bar itself rather than leaving a dead slider to be poked at.
+ */
+export function BufferSlider({ max = 15 }: { max?: number }) {
+  return (
+    <div>
+      <div className="est-buffer-head">
+        <div>
+          <FieldLabel info="Compensates for underweight or under-volume deliveries (e.g. a '50kg' cement bag that actually weighs about 44kg). Applies to cement, sand, granite, laterite and hardcore only. Separate from wastage, which covers cutting and spillage loss on site. Locked at 0% in this demo; adjustable in the full estimate.">
+            Procurement buffer
+          </FieldLabel>
+          <p className="est-hint">Covers short deliveries</p>
+        </div>
+        <span className="est-val-box is-locked" aria-hidden="true">
+          <b>0</b>
+          <span>%</span>
+        </span>
+      </div>
+      <BarSlider ariaLabel="Procurement buffer (locked at 0%)" max={max} value={0} valueText="0%, locked in the demo" onChange={() => {}} low="None" high={`${max}%`} tickEvery={5} disabled>
+      </BarSlider>
+    </div>
+  );
+}
+
+/** Slider snapped to named stops (e.g. Calm / Moderate / Volatile). The current stop's name is centred in the bar. */
+export function StopSlider({
+  label, info, stops, value, onChange, lowLabel, highLabel,
+}: {
+  label: string; info?: string; stops: readonly string[]; value: number; onChange: (i: number) => void;
+  lowLabel?: string; highLabel?: string;
+}) {
+  return (
+    <div>
+      <div className="est-label-row">
+        <FieldLabel info={info}>{label}</FieldLabel>
+      </div>
+      <BarSlider
+        ariaLabel={label}
+        max={stops.length - 1}
+        value={value}
+        valueText={stops[value]}
+        onChange={onChange}
+        low={lowLabel ?? stops[0]}
+        high={highLabel ?? stops[stops.length - 1]}
+      >
+        <span className="est-bar-mid" aria-live="polite">{stops[value]}</span>
+      </BarSlider>
+    </div>
+  );
+}
+
+export interface SelectOption { value: string; label?: string; /** Shown but not pickable. */ disabled?: boolean; /** Quiet text on the right of the row, e.g. a subtotal. */ meta?: string }
 
 /**
  * Styled dropdown (the browser's own <select> list can't be styled). Button + listbox popover, closes on outside
@@ -179,7 +229,7 @@ export function Select({
 
   const show = () => { setActive(selIdx); setOpen(true); };
   const close = (refocus = true) => { setOpen(false); if (refocus) btn.current?.focus(); };
-  const pick = (i: number) => { onChange(opts[i].value); close(); };
+  const pick = (i: number) => { if (opts[i].disabled) return; onChange(opts[i].value); close(); };
 
   useEffect(() => {
     if (!open) return;
@@ -232,8 +282,9 @@ export function Select({
                 id={`${id}-${i}`}
                 role="option"
                 aria-selected={o.value === value}
-                className={`est-dd-opt${i === active ? " active" : ""}`}
-                onPointerEnter={() => setActive(i)}
+                className={`est-dd-opt${i === active && !o.disabled ? " active" : ""}${o.disabled ? " is-disabled" : ""}`}
+                aria-disabled={o.disabled || undefined}
+                onPointerEnter={() => { if (!o.disabled) setActive(i); }}
                 onClick={() => pick(i)}
               >
                 <span className="l">{o.label ?? o.value}</span>

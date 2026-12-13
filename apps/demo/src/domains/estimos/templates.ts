@@ -1,4 +1,4 @@
-// Template picker rules for EstimOS Lite. The demo prices one template (the 2-bed bungalow); every other template is shown
+// Building picker rules for EstimOS Lite. The demo prices one building (the 2-bed bungalow); every other building is shown
 // greyed out and can't be picked.
 import { TEMPLATES, VISIBLE_TEMPLATE_IDS, type BuildingTemplate } from "./engine/boqEngine";
 
@@ -7,12 +7,12 @@ export const DEFAULT_TEMPLATE_ID = "T03";
 
 export const isTemplateOpen = (id: string) => OPEN_TEMPLATE_IDS.includes(id);
 
-/** The ten templates, in the order EstimOS lists them. */
+/** The ten buildings, in the order EstimOS lists them. */
 export const PICKER_TEMPLATES: BuildingTemplate[] = VISIBLE_TEMPLATE_IDS
   .map((id) => TEMPLATES.find((t) => t.id === id))
   .filter((t): t is BuildingTemplate => !!t);
 
-/** The fixed counts shown under Quantities, from the template's own geometry. */
+/** The fixed counts shown under Quantities, from the building's own geometry. */
 export function templateFacts(t: BuildingTemplate): [string, string][] {
   const g = t.geometry;
   if (g) {

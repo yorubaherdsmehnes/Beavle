@@ -33,7 +33,7 @@ export const DEMOS: DemoDef[] = [
     wordmark: "EstimOS",
     code: "02 // BOQ & ESTIMATION",
     blurb: "See what a bungalow, duplex or fence costs to build in Abuja or Lagos.",
-    does: ["Pick a template, then set its size, state and finish", "Get a materials and labour split", "Download a one-page summary"],
+    does: ["Pick a building, then set its size, state and finish", "Get a materials and labour split", "Download a one-page summary"],
     href: "/estimos",
     fullAppUrl: process.env.NEXT_PUBLIC_ESTIMOS_URL ?? "https://estimos.beavle.com",
   },

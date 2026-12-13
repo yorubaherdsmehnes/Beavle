@@ -256,20 +256,37 @@
 .dh-name .mod-badge { font-size: 28px; }
 .dh-name .mod-badge .wm { height: 0.85em; }
 
-/* Module eyebrow: the row above every title. An outlined back control on the left, the step ring on the right.
-   Shared by iDRAW, EstimOS and LOC8d. 16px, so it reads as a control and sits clearly under the 24px title. */
-.mod-eyebrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; font-family: var(--font-inter), system-ui, sans-serif; }
-.mod-back {
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 12px;
+/* Module eyebrow: the row above every title. Back on the left, the step count in the middle, Next on the right.
+   Shared by iDRAW and EstimOS. 16px, so it reads as a control and sits clearly under the 24px title. */
+.mod-eyebrow { container-type: inline-size; display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 12px; margin: 0 0 12px; font-family: var(--font-inter), system-ui, sans-serif; }
+.mod-slot { display: flex; min-width: 0; }
+.mod-slot.end { justify-content: flex-end; }
+.mod-eyebrow .mod-nav {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; white-space: nowrap;
   border: 1.5px solid var(--terracotta); border-radius: 999px; background: transparent;
-  font-size: var(--fs-body); font-weight: 600; line-height: 1; color: var(--terracotta); text-decoration: none;
+  font: 600 var(--fs-body)/1 var(--font-inter), system-ui, sans-serif; color: var(--terracotta); cursor: pointer;
   transition: background-color .15s, color .15s;
 }
-.mod-back svg { flex: none; transition: transform .15s; }
-.mod-back:hover { background: color-mix(in srgb, var(--terracotta) 9%, transparent); color: var(--terracotta-dark); }
-.mod-back:hover svg { transform: translateX(-2px); }
-.mod-back:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.mod-eyebrow .mod-nav svg { flex: none; transition: transform .15s; }
+.mod-eyebrow .mod-nav-back { padding-left: 12px; }
+.mod-eyebrow .mod-nav-back:hover { background: color-mix(in srgb, var(--terracotta) 9%, transparent); color: var(--terracotta-dark); }
+.mod-eyebrow .mod-nav-back:hover svg { transform: translateX(-2px); }
+.mod-eyebrow .mod-nav-next { padding-right: 12px; }
+.mod-eyebrow .mod-nav-next:hover { background: color-mix(in srgb, var(--terracotta) 9%, transparent); color: var(--terracotta-dark); }
+.mod-eyebrow .mod-nav-next:hover svg { transform: translateX(2px); }
+.mod-eyebrow .mod-nav:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
 
 .mod-step { margin: 0; font-size: var(--fs-body); font-weight: 500; line-height: 1.2; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Narrow containers (embeds, small phones): the three controls must never touch. Back drops to arrow-only, then the word
+   "Step" goes, so it reads "2 of 3" between two buttons. Sized by the row's own width, not the screen's. */
+@container (max-width: 359px) {
+  .mod-eyebrow { gap: 8px; }
+  .mod-eyebrow .mod-nav { padding: 0 12px; gap: 6px; }
+  .mod-eyebrow .mod-nav-back { width: 44px; padding: 0; justify-content: center; }
+  .mod-eyebrow .mod-nav-back .mod-nav-label { display: none; }
+}
+@container (max-width: 289px) {
+  .mod-eyebrow .mod-step-word { display: none; }
+}
 .mod-step b { font-weight: 700; color: var(--teal); }
-@media (prefers-reduced-motion: reduce) { .mod-back, .mod-back svg { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .mod-eyebrow .mod-nav, .mod-eyebrow .mod-nav svg { transition: none !important; } }

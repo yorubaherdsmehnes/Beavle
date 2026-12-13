@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
 import { fmt, practicalRoundStep, type LabourRow, type MaterialRow } from "@/domains/estimos/engine/boqEngine";
 
 // The Materials and Labour takeoffs on the Quantities step. The step itself only shows one summary card for each
@@ -30,21 +30,22 @@ const shortUnit = (unit: string) => SHORT_UNIT[unit] ?? unit.replace(/\s*\(.*$/,
 
 /** Quantity / days field: its own draft while typing, committed (and rounded up to a buyable unit) on blur or Enter. */
 function QtyInput({
-  id, name, unit, value, step, edited, onCommit,
-}: { id: string; name: string; unit: string; value: number; step: number; edited: boolean; onCommit: (id: string, value: string) => void }) {
+  id, name, unit, value, step, edited, disabled = false, min, max, onCommit,
+}: { id: string; name: string; unit: string; value: number; step: number; edited: boolean; disabled?: boolean; min?: number; max?: number; onCommit: (id: string, value: string) => void }) {
   const [draft, setDraft] = useState(value === 0 ? "" : String(value));
   const [focused, setFocused] = useState(false);
   useEffect(() => { if (!focused) setDraft(value === 0 ? "" : String(value)); }, [value, focused]);
 
+  const clamp = (n: number) => Math.min(max ?? Infinity, Math.max(min ?? 0, n));
   const bump = (delta: number) => {
-    const next = String(Math.max(0, (Number(draft) || value || 0) + delta));
+    const next = String(clamp((Number(draft) || value || 0) + delta));
     setDraft(next);
     onCommit(id, next);
   };
 
   return (
-    <div className={`est-qty${edited ? " edited" : ""}`}>
-      <button type="button" aria-label={`Decrease ${name}`} disabled={value <= 0} onClick={() => bump(-step)}>
+    <div className={`est-qty${edited ? " edited" : ""}${disabled ? " is-locked" : ""}`}>
+      <button type="button" aria-label={`Decrease ${name}`} disabled={disabled || value <= (min ?? 0)} onClick={() => bump(-step)}>
         <Minus size={16} aria-hidden="true" />
       </button>
       <input
@@ -54,13 +55,21 @@ function QtyInput({
         placeholder="0"
         value={draft}
         aria-label={`${name}, in ${unit}`}
+        readOnly={disabled}
+        disabled={disabled}
         onFocus={(e) => { setFocused(true); e.target.select(); }}
         onChange={(e) => { if (/^\d*\.?\d*$/.test(e.target.value)) setDraft(e.target.value); }}
-        onBlur={() => { setFocused(false); onCommit(id, draft); }}
+        onBlur={() => {
+          setFocused(false);
+          if (disabled) return;
+          const typed = draft.trim() === "" ? value : clamp(Number(draft));
+          setDraft(String(typed));
+          onCommit(id, String(typed));
+        }}
         onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); }}
       />
       <span className="u" aria-hidden="true">{shortUnit(unit)}</span>
-      <button type="button" aria-label={`Increase ${name}`} onClick={() => bump(step)}>
+      <button type="button" aria-label={`Increase ${name}`} disabled={disabled || (max != null && value >= max)} onClick={() => bump(step)}>
         <Plus size={16} aria-hidden="true" />
       </button>
     </div>
@@ -68,12 +77,12 @@ function QtyInput({
 }
 
 function Line({
-  id, name, unit, qty, edited, onCommit,
-}: { id: string; name: string; unit: string; qty: number; edited: boolean; onCommit: (id: string, value: string) => void }) {
+  id, name, unit, qty, edited, readOnly, min, max, onCommit,
+}: { id: string; name: string; unit: string; qty: number; edited: boolean; readOnly?: boolean; min?: number; max?: number; onCommit: (id: string, value: string) => void }) {
   return (
     <li className="est-line">
       <span className="n" title={name}>{shortName(id, name)}</span>
-      <QtyInput id={id} name={shortName(id, name)} unit={unit} value={qty} step={practicalRoundStep(unit)} edited={edited} onCommit={onCommit} />
+      <QtyInput id={id} name={shortName(id, name)} unit={unit} value={qty} step={practicalRoundStep(unit)} edited={edited} disabled={readOnly} min={min} max={max} onCommit={onCommit} />
     </li>
   );
 }
@@ -94,17 +103,18 @@ export function TakeoffCard({
   );
 }
 
-interface PageLine { id: string; name: string; unit: string; qty: number; edited: boolean }
+interface PageLine { id: string; name: string; unit: string; qty: number; edited: boolean; readOnly?: boolean; min?: number; max?: number }
 
 /** A page's rows. Items this building doesn't use (quantity 0, never edited) stay out of sight until asked for. */
-function PageLines({ lines, extra, onChange }: { lines: PageLine[]; extra?: React.ReactNode; onChange: (id: string, value: string) => void }) {
+function PageLines({ lines, extra, readOnly, hint, onChange }: { lines: PageLine[]; extra?: React.ReactNode; readOnly?: boolean; hint?: string; onChange: (id: string, value: string) => void }) {
   const [all, setAll] = useState(false);
   const used = lines.filter((l) => l.qty > 0 || l.edited);
   const unused = lines.length - used.length;
   return (
     <>
+      {hint && <p className="est-hint est-range-note">{hint}</p>}
       <ul className="est-lines">
-        {(all ? lines : used).map((l) => <Line key={l.id} {...l} onCommit={onChange} />)}
+        {(all ? lines : used).map((l) => <Line key={l.id} {...l} readOnly={readOnly} onCommit={onChange} />)}
         {extra}
       </ul>
       {unused > 0 && (
@@ -134,7 +144,7 @@ export function TakeoffView({
   return (
     <>
       <button type="button" className="est-tback" onClick={onBack}>
-        <ChevronLeft size={18} aria-hidden="true" /> Quantities
+        <ArrowLeft size={18} aria-hidden="true" /> Back to Quantities
       </button>
       <div className="est-thead">
         <h1>{title}</h1>
@@ -184,6 +194,7 @@ export function TakeoffView({
 
 export function materialPages(
   rows: MaterialRow[], editedIds: ReadonlySet<string>, onChange: (id: string, value: string) => void,
+  limits: Record<string, { min: number; max: number }> = {}, rangePct?: number,
 ): TakeoffPage[] {
   const map = new Map<string, MaterialRow[]>();
   for (const r of rows) {
@@ -195,9 +206,19 @@ export function materialPages(
     .filter(([, list]) => list.some((r) => r.qty > 0 || editedIds.has(r.id))) // nothing used on this page: skip it
     .map(([cat, list]) => ({
       title: SHORT_CATEGORY[cat] ?? cat,
-      node: <PageLines lines={list.map((r) => ({ id: r.id, name: r.name, unit: r.unit, qty: r.qty, edited: editedIds.has(r.id) }))} onChange={onChange} />,
+      node: (
+        <PageLines
+          readOnly={cat !== EDITABLE_CATEGORY}
+          hint={cat === EDITABLE_CATEGORY && rangePct ? `Adjust each amount within ${rangePct}% of the estimate.` : undefined}
+          lines={list.map((r) => ({ id: r.id, name: r.name, unit: r.unit, qty: r.qty, edited: editedIds.has(r.id), min: limits[r.id]?.min, max: limits[r.id]?.max }))}
+          onChange={onChange}
+        />
+      ),
     }));
 }
+
+// The demo lets people edit the concrete quantities only; every other page is view-only.
+const EDITABLE_CATEGORY = "Cement & Concrete";
 
 // Trades split into two short pages (by what they build) instead of one ten-row list.
 const LABOUR_PAGES: [string, string[]][] = [
@@ -214,6 +235,7 @@ export function labourPages(
     title,
     node: (
       <PageLines
+        readOnly
         lines={ids.map((id) => byId.get(id)).filter((r): r is LabourRow => !!r).map((r) => ({ id: r.id, name: r.name, unit: "days", qty: r.days, edited: editedIds.has(r.id) }))}
         onChange={onChange}
         extra={n === LABOUR_PAGES.length - 1 && sup && (

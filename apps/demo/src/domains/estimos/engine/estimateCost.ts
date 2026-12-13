@@ -1,7 +1,8 @@
 // src/domains/estimos/engine/estimateCost.ts
 //
 // COPY of the cost arithmetic in app.beavle's src/domains/begin/engine/estimateCost.ts (estimateProjectCost and
-// its option defaults only; the PDF snapshot variant is not needed in the demo). Keep in sync with that file.
+// its option defaults). Keep in sync with that file. estimateTakeoffSnapshot() below lays the same takeoff out
+// stage by stage for the BEGiN PDF generator, the way BoQNigeria.tsx's own exportPDF() does.
 // Extension for the Quantities step: buildTakeoff() exposes the per-line rows and takes hand-edited quantity overrides;
 // estimateProjectCost() is now a thin wrapper over it, so the total is the same arithmetic as before.
 
@@ -11,8 +12,10 @@ import {
   TIER_MULTIPLIER, WASTAGE_PCT, LOGISTICS_PCT, PROCUREMENT_BUFFER_CATEGORIES,
   PROCUREMENT_BUFFER_DEFAULT_BY_TEMPLATE,
   materialQty, labourDays,
+  VERIFICATION_NOTES,
   type BuildingTemplate, type StateName, type Tier, type MaterialRow, type LabourRow,
 } from "./boqEngine";
+import type { BoQReportSnapshot, BoQReportStageGroup, BoQReportStageLine } from "@/domains/estimos/pdf/generateBoQReportPdf";
 
 /** Supervisor/Foreman (L10) is a flat share of the core build cost, as in BoQNigeria.tsx. */
 const SUPERVISOR_PCT_OF_CORE_COST = 0.05;
@@ -123,4 +126,49 @@ export function buildTakeoff(template: BuildingTemplate, opts: EstimateOptions =
 export function estimateProjectCost(template: BuildingTemplate, opts: EstimateOptions = {}): CostEstimate {
   const { state, tier, materials, labour, total } = buildTakeoff(template, opts);
   return { state, tier, materials, labour, total };
+}
+
+/**
+ * The takeoff laid out stage by stage in the shape generateBoQReportPdf prints. This is BoQNigeria.tsx's exportPDF()
+ * snapshot, built from buildTakeoff() so hand-edited quantities flow into the PDF and its grand total is exactly the
+ * total shown on screen (stages 1-6 plus the Supervision line).
+ */
+export function estimateTakeoffSnapshot(template: BuildingTemplate, opts: EstimateOptions = {}): BoQReportSnapshot {
+  const takeoff = buildTakeoff(template, opts);
+  const { procurementBufferPct } = resolveOptions(template, opts);
+
+  const stageGroups: BoQReportStageGroup[] = [];
+  for (let s = 0; s < CORE_STAGES; s++) {
+    const lines: BoQReportStageLine[] = [];
+    for (const r of takeoff.materialRows) {
+      const frac = (MATERIAL_STAGE_SPLIT[r.id] || [])[s] ?? 0;
+      if (!frac) continue;
+      lines.push({ name: r.name, unit: r.unit, qty: String(r.qty ?? ""), fracLabel: `${Math.round(frac * 100)}%`, cost: r.cost * frac });
+    }
+    for (const r of takeoff.labourRows) {
+      const frac = (LABOUR_STAGE_SPLIT[r.id] || [])[s] ?? 0;
+      if (!frac) continue;
+      lines.push({ name: r.name, unit: r.unit, qty: String(r.days ?? ""), fracLabel: `${Math.round(frac * 100)}%`, cost: r.cost * frac });
+    }
+    stageGroups.push({ name: STAGES[s], lines, subtotal: lines.reduce((sum, l) => sum + l.cost, 0) });
+  }
+  const supervisorLines: BoQReportStageLine[] = takeoff.labourRows
+    .filter((r) => r.id === "L10")
+    .map((r) => ({ name: r.name, unit: r.unit, qty: String(r.days ?? ""), fracLabel: "100%", cost: r.cost }));
+  stageGroups.push({ name: STAGES[6] ?? "Supervision", lines: supervisorLines, subtotal: supervisorLines.reduce((sum, l) => sum + l.cost, 0) });
+
+  return {
+    templateName: template.name,
+    geometrySource: template.geometry?.geometrySource === "survey" ? "survey" : "template",
+    state: takeoff.state,
+    tier: takeoff.tier,
+    generatedAt: Date.now(),
+    stageGroups,
+    wastageTotal: takeoff.materialRows.reduce((sum, r) => sum + r.wastageCost, 0),
+    bufferTotal: takeoff.materialRows.reduce((sum, r) => sum + r.bufferCost, 0),
+    procurementBufferPct,
+    logisticsTotal: takeoff.materialRows.reduce((sum, r) => sum + r.logisticsCost, 0),
+    grandTotal: stageGroups.reduce((sum, g) => sum + g.subtotal, 0),
+    verificationNotes: VERIFICATION_NOTES,
+  };
 }

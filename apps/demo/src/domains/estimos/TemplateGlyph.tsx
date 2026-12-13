@@ -117,7 +117,7 @@ export function TemplateGlyph({ id }: { id: string }) {
   );
 }
 
-// Isometric renders for the five bedroom-count templates (1-bed to 5-bed). Every other template keeps its line drawing.
+// Isometric Blender renders for every template (sources in scripts/blender). The line drawings remain as the fallback for any id without one.
 // `-sm` files are 240px thumbnails for the option tiles; the full-size file feeds the preview.
 const RENDERS: Record<string, { file: string; w: number; h: number }> = {
   T04: { file: "house-1", w: 562, h: 362 }, // 1-bed
@@ -125,6 +125,11 @@ const RENDERS: Record<string, { file: string; w: number; h: number }> = {
   T01: { file: "house-3", w: 775, h: 480 }, // 3-bed
   T02: { file: "duplex-4A", w: 856, h: 613 }, // 4-bed
   T07: { file: "duplex-5A", w: 856, h: 613 }, // 5-bed
+  T05: { file: "apartment", w: 1041, h: 680 }, // upper-floor apartment block
+  T06: { file: "terrace", w: 993, h: 691 }, // three-unit terrace
+  T08: { file: "commercial", w: 762, h: 491 }, // curtain-wall commercial unit
+  T09: { file: "warehouse", w: 1209, h: 776 }, // steel-frame warehouse
+  T10: { file: "fence", w: 781, h: 339 }, // 30 m fence and gate
 };
 
 /** The picture for a template: its render when it has one, otherwise the line drawing. */
