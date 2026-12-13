@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { pageMeta } from "@/lib/seo";
 import { SITE } from "@/config/site";
+import { HomeHero } from "@/components/HomeHero";
+import { StatsBar } from "@/components/StatsBar";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { GlowZone } from "@/components/GlowZone";
 import { WithTm } from "@/components/Tm";
@@ -12,7 +14,7 @@ export const metadata = pageMeta({
   path: "/",
 });
 
-// The home page is now just the hero and a way into each page. Suites, modules, engines,
+// The home page: main hero, numbers bar, the highlights carousel, then a way into each page. Suites, modules, engines,
 // adverts and the help desk each have their own page.
 const EXPLORE = [
   { href: "/suites", title: "Suites", desc: `Pick the suite that fits your role. ${SUITES.length} suites, from ${SUITES[0].price}.`, cta: "See suites" },
@@ -24,6 +26,8 @@ const EXPLORE = [
 export default function HomePage() {
   return (
     <div className="landing">
+      <HomeHero />
+      <StatsBar />
       <HeroCarousel />
 
       <GlowZone>

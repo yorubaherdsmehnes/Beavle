@@ -1,6 +1,5 @@
 // Content for the home page, lifted from the landing page design. Edit copy and prices here.
 
-export const VAT_NOTE = "7.5% VAT";
 export const COMPANY = "Beavle";
 export const ROLLOUT = "Jan 1, 2027";
 
@@ -113,7 +112,7 @@ export const GOVERNANCE_TITLES = ["Privacy Policy", "Terms of Use", "Data Securi
 export type GovernanceTitle = (typeof GOVERNANCE_TITLES)[number];
 export const GOVERNANCE_TEXTS: Record<GovernanceTitle, string> = {
   "Privacy Policy": "Beavle collects only contact and workflow information voluntarily submitted or necessary to deliver requested services, in accordance with the Nigeria Data Protection Act (NDPA) 2023. Users may request access, correction, or deletion of personal data where applicable.",
-  "Terms of Use": "BEAVLE provides decision-support software tools and analytical benchmarks. All estimates, corridor comparisons, and risk indicators are non-statutory and must not replace independent legal due diligence, official land registry searches, or licensed professional sign-off. Paid suite and sponsorship fees exclude 7.5% VAT.",
+  "Terms of Use": "BEAVLE provides decision-support software tools and analytical benchmarks. All estimates, corridor comparisons, and risk indicators are non-statutory and must not replace independent legal due diligence, official land registry searches, or licensed professional sign-off.",
   "Data Security": "We apply access controls, encrypted transport, and role-based restrictions to protect platform accounts and restrict access to proprietary backend intelligence systems.",
   "Data Governance": "Proprietary backend engines (NCID, DCID, BMED) remain strictly internal to protect intellectual property and data integrity. Public and commercial outputs are scoped to authorized user workflows without exposing raw internal datasets.",
 };

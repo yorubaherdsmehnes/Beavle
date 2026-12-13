@@ -61,8 +61,15 @@ export const LIVE_DEMOS: Record<string, string> = {
 
 // Screen recordings shown on the module pages (/modules/[slug]). Files live in /public/demos.
 // To add one: drop the file in public/demos and add a line here, keyed by the module's slug.
-// Animated WebP, 540x1250 (phone-shaped). Change width/height if a new recording has a different shape.
+// Animated WebP. iDRAW is 540x720 (3:4), EstimOS is 540x1250 (phone-shaped). Change width/height if a new recording has a different shape.
 export const DEMO_VIDEOS: Record<string, { src: string; alt: string; width: number; height: number }> = {
-  idraw: { src: "/demos/idraw-demo.webp", alt: "iDRAW demo: pick a house type, then step through the layout in six steps.", width: 540, height: 1250 },
+  idraw: { src: "/demos/idraw-demo-3x4.webp", alt: "iDRAW demo: pick a house type, then step through the layout in six steps.", width: 540, height: 720 },
   estimos: { src: "/demos/estimos-demo.webp", alt: "EstimOS demo: choose a building template, review quantities, then see the estimate.", width: 540, height: 1250 },
 };
+
+// The numbers bar under the home hero. PLACEHOLDER FIGURES: replace with real, current numbers before launch.
+// Do not publish usage claims that are not true. Values are plain numbers; the bar formats them (12,345).
+export const HOME_STATS: { value: number; label: string }[] = [
+  { value: 2480, label: "People using Beavle" },
+  { value: 14326, label: "Plans generated" },
+];

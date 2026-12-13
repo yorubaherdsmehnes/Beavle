@@ -7,7 +7,7 @@ import { SubPage } from "@/components/SubPage";
 import type { MiniHeroTheme } from "@/components/MiniHero";
 import { SubscribeForm } from "@/components/forms";
 import { ModuleWordmark, type ModuleName } from "@/components/ModuleWordmark";
-import { SUITES, isComingSoon, VAT_NOTE, moduleSlug, suiteSlug, type SuiteName } from "@/config/landing";
+import { SUITES, isComingSoon, moduleSlug, suiteSlug, type SuiteName } from "@/config/landing";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
@@ -19,7 +19,7 @@ const find = (slug: string) => SUITES.find((s) => suiteSlug(s.name) === slug);
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const s = find((await params).slug);
   if (!s) return {};
-  return pageMeta({ title: s.name, description: isComingSoon(s.price) ? `${s.summary} Upcoming...` : `${s.summary} ${s.price}, excluding ${VAT_NOTE}.`, path: `/suites/${suiteSlug(s.name)}` });
+  return pageMeta({ title: s.name, description: isComingSoon(s.price) ? `${s.summary} Upcoming...` : `${s.summary} ${s.price}.`, path: `/suites/${suiteSlug(s.name)}` });
 }
 
 // Short, direct copy used only on these pages.
@@ -58,7 +58,7 @@ export default async function SuitePage({ params }: { params: Promise<{ slug: st
             <p className="sx-price sx-price-upcoming"><strong>Upcoming...</strong></p>
           ) : (
             <>
-              <p className="sx-price"><strong>{suite.price.replace(" / month", "")}</strong>a month + {VAT_NOTE}</p>
+              <p className="sx-price"><strong>{suite.price.replace(" / month", "")}</strong>a month</p>
               <SubscribeForm key={suite.name} initial={suite.name} />
               <p className="sx-note">Cancel any time before renewal.</p>
             </>

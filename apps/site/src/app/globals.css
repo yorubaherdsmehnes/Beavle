@@ -20,6 +20,8 @@
   /* Typography */
   --font-heading: 'Georgia', serif;
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  /* Hero and mini hero headings: bold Inter. var(--font-inter) is the self-hosted file loaded in layout.tsx. */
+  --font-hero: var(--font-inter), 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 
   /* Type Scale */
   --text-hero: clamp(2.5rem, 10vw, 3.5rem);
@@ -135,7 +137,7 @@ body {
 
 /* Required & editorial type classes */
 .hero-headline {
-  font-family: var(--font-heading);
+  font-family: var(--font-hero);
   font-weight: 700;
   font-size: var(--text-hero);
   line-height: 1.08;

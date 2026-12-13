@@ -6,7 +6,7 @@ import { trackEvent } from "@/lib/analytics";
 import { CONTACT_EMAIL } from "@/config/site";
 import { WithTm } from "./Tm";
 import {
-  ADVERT_INTERESTS, ADVERT_TIERS, HELP_TOPICS, SUITES, VAT_NOTE,
+  ADVERT_INTERESTS, ADVERT_TIERS, HELP_TOPICS, SUITES,
   type HelpTopic, type SuiteName,
 } from "@/config/landing";
 
@@ -30,7 +30,7 @@ export function SubscribeForm({ initial }: { initial?: SuiteName }) {
     const f = new FormData(e.currentTarget);
     trackEvent("lead_submit", { form: "subscribe", suite: suite.name });
     sendByEmail(`Subscription request: ${suite.name}`, [
-      `Suite: ${suite.name} (${suite.price}, excl. ${VAT_NOTE})`,
+      `Suite: ${suite.name} (${suite.price})`,
       `Name: ${String(f.get("name") ?? "")}`,
       `Email: ${String(f.get("email") ?? "")}`,
     ]);

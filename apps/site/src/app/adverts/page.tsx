@@ -1,7 +1,6 @@
 import { pageMeta } from "@/lib/seo";
 import { SubPage } from "@/components/SubPage";
 import { AdvertsForm } from "@/components/forms";
-import { VAT_NOTE } from "@/config/landing";
 
 export const metadata = pageMeta({
   title: "Advertising & Partner Rates",
@@ -16,7 +15,7 @@ export default function AdvertsPage() {
       variant="feature"
       kicker="RATES & SPONSORSHIPS"
       title="Advertising & Partner Rates"
-      sub={<>Placements sit inside the workflows.<span className="mh-note">Rates exclude {VAT_NOTE}.</span></>}
+      sub={<>Placements sit inside the workflows.</>}
     >
       <AdvertsForm />
     </SubPage>

@@ -248,7 +248,7 @@ html[data-nav="top"] .site-header {
 .mh-back:hover { color: var(--ink-inverse); }
 
 .mh-title {
-  font-family: var(--font-heading);
+  font-family: var(--font-hero);
   font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.08;
@@ -339,25 +339,36 @@ html[data-nav="top"] .site-header img { filter: brightness(0); }
 html[data-nav="top"] .site-header button { color: var(--ink-primary); }
 
 
-/* ---------- Phones: tight stack (title, body, button), pagination just under the button ---------- */
+/* ---------- Phones: preview, then tight stack (title, body, button), pagination just under the button ---------- */
 @media (max-width: 639px) {
-  .bh-slide-inner { height: auto !important; padding-bottom: 0; }
+  /* Preview now sits ABOVE the copy. --bh-pv is its height; everything below is offset by it, so the copy,
+     pagination and spacing keep exactly the same internal rhythm as before. */
+  /* The numbers bar above ends with 3rem of padding, so the preview starts at the hero's top edge (no header clearance
+     needed here) and the same 3rem (--bh-gap) separates it from the headline: equal space above and below. */
+  /* --bh-pv is the preview's height: the card is full width (viewport minus 1.25rem each side) at a 3:4 ratio, so the hero grows to fit it. */
+  .bh-hero { --bh-pv: calc((100vw - 2.5rem) * 4 / 3); --bh-gap: 3rem; height: auto; min-height: calc(var(--bh-pv) + var(--bh-gap) + 15.5rem + 4.5rem); }
+  .bh-slide-inner { height: auto !important; padding-bottom: 0; padding-top: calc(var(--bh-pv) + var(--bh-gap)); }
 
   /* One reading order, one rhythm: 12px title to body, 24px body to button */
   .bh-slide .bh-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; max-width: 34rem; }
   .bh-slide .bh-copy > * { margin: 0; }
   .bh-slide .bh-copy > .bh-actions { margin-top: 12px; }
 
-  /* Preview sits inside the hero: clear of the pagination above and of the bottom edge / corner badges below */
+  /* Preview sits at the top of the hero, directly under the header and above the headline */
   .bh-preview-slot {
     grid-area: 1 / 1 / 3 / 2;
     position: absolute;
     left: 1.25rem;
     right: 1.25rem;
-    top: calc(68px + 14px + 15.5rem + 5.75rem);
-    bottom: 5rem;
-    min-height: 9rem;
+    top: 0;
+    bottom: auto;
+    height: var(--bh-pv);
   }
+  .bh-preview-slot > .bh-preview { aspect-ratio: 3 / 4; }
+
+  /* No cropping: nothing inside the card is clipped, and any image shows whole, scaled to fit */
+  .bh-preview-slot > .bh-preview { overflow: visible; }
+  .bh-preview-slot > .bh-preview img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
   /* Pagination sits in the clear band between the button and the skyline, in line with the copy */
   .bh-hero > .bh-controls {
@@ -365,7 +376,7 @@ html[data-nav="top"] .site-header button { color: var(--ink-primary); }
     position: absolute;
     left: 0;
     right: 0;
-    top: calc(68px + 14px + 15.5rem);
+    top: calc(var(--bh-pv) + var(--bh-gap) + 15.5rem);
     bottom: auto;
     padding: 0 1.25rem;
   }
@@ -900,4 +911,78 @@ html[data-nav="top"] .site-header button { color: var(--ink-primary); }
 @media (prefers-reduced-motion: reduce) {
   .mh-back, .mh-back-icon { transition: none; }
   .mh-back:hover .mh-back-icon { transform: none; }
+}
+
+/* ---------- Home hero (HomeHero.tsx): kicker, bold Inter title, lead, demo button, isometric artwork ---------- */
+.hh {
+  margin-top: -68px; /* header height: the hero runs under the transparent bar */
+  background: var(--bg-ivory);
+  min-height: 100svh;
+  display: flex;
+  overflow: hidden;
+}
+.hh-inner { display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%; padding-top: calc(68px + 56px); }
+.hh-copy { display: flex; flex-direction: column; align-items: center; max-width: 40rem; }
+.hh-kicker {
+  margin: 0 0 18px;
+  font-family: var(--font-body);
+  font-size: 0.8125rem; font-weight: 600; line-height: 1.3;
+  letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--accent-terracotta);
+}
+.hh-title {
+  margin: 0 0 20px;
+  font-family: var(--font-hero); font-weight: 700;
+  font-size: clamp(2.25rem, 9.4vw, 3.25rem); line-height: 1.1; letter-spacing: -0.02em;
+  color: var(--ink-primary); text-wrap: balance;
+}
+.hh-sub { margin: 0 0 32px; font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.6; color: var(--ink-muted); text-wrap: pretty; }
+/* Phones and tablets: the lead is set as four fixed lines (50, 44, 40 and 10 characters) that taper into an inverted
+   triangle. The longest line measures 22.93em in Inter, so 100cqi / 22.93 = 4.36cqi makes it exactly as wide as the title above
+   (4.34cqi leaves a hair of room); the other lines taper from there. Capped at 1.5rem on wide tablets. */
+.hh-br { display: none; }
+@media (max-width: 1023px) {
+  .hh-copy { container-type: inline-size; width: 100%; }
+  .hh-br { display: inline; }
+  .hh-sub { width: 100%; text-align: center; white-space: nowrap; font-size: min(4.34cqi, 1.5rem); }
+}
+.hh-cta { gap: 10px; padding: 0.85rem 1.75rem; font-size: 1.0625rem; font-weight: 600; min-height: 3.25rem; }
+.hh-art { width: min(100%, 36rem); margin-top: auto; padding-top: 40px; }
+.hh-art img { display: block; width: 100%; height: auto; }
+/* The artwork is a full scene (grass, roads, buildings): on phones it bleeds off both sides, on desktop it gets soft corners */
+@media (min-width: 1024px) { .hh-art img { border-radius: 1.25rem; } }
+/* Phones and tablets: the artwork is fitted to the full width of the page (100vw, edge to edge) and sits a fixed gap below the button,
+   measured to the image's top edge. The gap is the same on every device, so it can never open up on tall
+   screens; the artwork's lower part runs below the fold and invites a scroll. */
+@media (max-width: 1023px) {
+  .hh { --art-w: 100vw; --cta-gap: calc(3.5rem * 0.83); min-height: 0; }
+  .hh-inner { padding-top: calc(68px + 2rem * 0.83); }
+  .hh-copy { margin: 0; padding: 0; }
+  /* vertical rhythm tightened 17%: every gap between the elements below is 83% of its former value */
+  .hh-kicker { margin-bottom: calc(18px * 0.83); }
+  .hh-title { margin-bottom: calc(20px * 0.83); }
+  .hh-sub { margin-bottom: calc(32px * 0.83); }
+  /* the scene is visible from its very first pixel row, so the gap is measured straight to the image's top edge */
+  .hh-art { width: var(--art-w); max-width: none; padding-top: 0; margin-top: var(--cta-gap); }
+}
+@media (min-width: 1024px) {
+  .hh-inner { flex-direction: row; align-items: center; text-align: left; justify-content: space-between; gap: 48px; padding-top: calc(68px + 24px); padding-bottom: 48px; }
+  .hh-copy { align-items: flex-start; flex: 1 1 50%; max-width: 38rem; }
+  .hh-title { font-size: clamp(3rem, 4.6vw, 4.5rem); }
+  .hh-sub { font-size: 1.1875rem; }
+  .hh-art { flex: 1 1 50%; width: auto; max-width: 44rem; margin: 0; padding: 0; }
+}
+
+/* ---------- Numbers bar (StatsBar.tsx) ---------- */
+/* Georgia numbers (the site's heading face) over Inter labels, ink on ivory, centred on phones and left-aligned from 1024px like the hero copy. */
+.sb { background: var(--bg-ivory); border-top: 1px solid var(--border-subtle); padding-block: clamp(2.25rem, 6vw, 4.5rem); }
+.sb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; margin-block: 0; text-align: center; }
+.sb-item { display: flex; flex-direction: column-reverse; align-items: center; gap: 8px; margin: 0; padding-inline: 12px; }
+.sb-item + .sb-item { border-left: 1px solid var(--border-subtle); }
+.sb-num { margin: 0; font-family: var(--font-heading); font-weight: 700; font-size: clamp(1.875rem, 8.4vw, 3.5rem); line-height: 1.05; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--ink-primary); }
+.sb-label { font-family: var(--font-body); font-size: clamp(0.8125rem, 3.3vw, 1.0625rem); font-weight: 500; line-height: 1.35; color: var(--ink-muted); }
+@media (min-width: 1024px) {
+  .sb-grid { grid-template-columns: repeat(2, max-content); gap: clamp(4rem, 10vw, 9rem); text-align: left; }
+  .sb-item { align-items: flex-start; padding-inline: 0; }
+  .sb-item + .sb-item { border-left: 0; }
 }

@@ -166,6 +166,71 @@ export function resolvePorch(g: PlanGeometry, st: PlanPorchState | null | undefi
   return p;
 }
 
+export interface BuildingMetrics {
+  /** Sum of room areas (gross internal area, m²). */
+  giaM2: number;
+  /** Overall outside size of the rooms' bounding box, external walls included (m). */
+  outerW: number; outerD: number;
+  /** Footprint of the walled building: outside bounding box minus empty notches, as the editor's status line shows it (m²). */
+  footprintM2: number;
+  /** Porch measurements (zero when there is no porch). */
+  porchAreaM2: number; porchWidthM: number; porchDepthM: number; porchShape: PorchShape | null;
+  /** Walled footprint plus porch (m²) and the overall plan extents including the porch (m). */
+  coveredM2: number; overallW: number; overallD: number;
+}
+
+/**
+ * Walled footprint, worked out exactly the way the editor's status line does it: the outside bounding box
+ * (rooms plus 225 mm walls) minus the empty notches of L / U / T shaped plans (editor: W * D - shape()[1]).
+ */
+function footprintArea(rooms: PlanRoom[]): number {
+  if (!rooms.length) return 0;
+  const st = 0.1;
+  const x0 = Math.min(...rooms.map((r) => r.x)), y0 = Math.min(...rooms.map((r) => r.y));
+  const x1 = Math.max(...rooms.map((r) => r.x + r.w)), y1 = Math.max(...rooms.map((r) => r.y + r.h));
+  const nx = Math.round((x1 - x0) / st), ny = Math.round((y1 - y0) / st);
+  const empty = new Uint8Array(nx * ny);
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < ny; j++) {
+      const x = x0 + (i + 0.5) * st, y = y0 + (j + 0.5) * st;
+      if (!rooms.some((r) => x > r.x - 0.1 && x < r.x + r.w + 0.1 && y > r.y - 0.1 && y < r.y + r.h + 0.1)) empty[i * ny + j] = 1;
+    }
+  // Connected empty regions of at least 10 cells are notches; smaller ones are gaps between rooms.
+  const seen = new Uint8Array(nx * ny);
+  let voidCells = 0;
+  for (let s0 = 0; s0 < nx * ny; s0++) {
+    if (!empty[s0] || seen[s0]) continue;
+    const stack = [s0]; seen[s0] = 1;
+    let n = 0;
+    while (stack.length) {
+      const k = stack.pop() as number, i = Math.floor(k / ny), j = k % ny;
+      n++;
+      for (const [u, v] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
+        if (u >= 0 && v >= 0 && u < nx && v < ny && empty[u * ny + v] && !seen[u * ny + v]) { seen[u * ny + v] = 1; stack.push(u * ny + v); }
+      }
+    }
+    if (n >= 10) voidCells += n;
+  }
+  const W = x1 - x0 + 2 * EXT_WALL, D = y1 - y0 + 2 * EXT_WALL;
+  return W * D - voidCells * st * st;
+}
+
+export function buildingMetrics(g: PlanGeometry): BuildingMetrics {
+  const gia = totalArea(g);
+  if (!g.rooms.length) return { giaM2: 0, outerW: 0, outerD: 0, footprintM2: 0, porchAreaM2: 0, porchWidthM: 0, porchDepthM: 0, porchShape: null, coveredM2: 0, overallW: 0, overallD: 0 };
+  const xs = g.rooms.flatMap((r) => [r.x - EXT_WALL, r.x + r.w + EXT_WALL]), ys = g.rooms.flatMap((r) => [r.y - EXT_WALL, r.y + r.h + EXT_WALL]);
+  const bx0 = Math.min(...xs), bx1 = Math.max(...xs), by0 = Math.min(...ys), by1 = Math.max(...ys);
+  const foot = footprintArea(g.rooms);
+  const p = g.porch ?? null;
+  const px = p ? p.pts.map((a) => a[0]) : [], py = p ? p.pts.map((a) => a[1]) : [];
+  return {
+    giaM2: gia, outerW: bx1 - bx0, outerD: by1 - by0, footprintM2: foot,
+    porchAreaM2: p?.areaM2 ?? 0, porchWidthM: p?.widthM ?? 0, porchDepthM: p?.depthM ?? 0, porchShape: p?.shape ?? null,
+    coveredM2: foot + (p?.areaM2 ?? 0),
+    overallW: Math.max(bx1, ...px) - Math.min(bx0, ...px), overallD: Math.max(by1, ...py) - Math.min(by0, ...py),
+  };
+}
+
 export function planBounds(g: PlanGeometry) {
   const xs = g.rooms.flatMap((r) => [r.x, r.x + r.w]), ys = g.rooms.flatMap((r) => [r.y, r.y + r.h]);
   if (g.porch) for (const [x, y] of g.porch.pts) { xs.push(x); ys.push(y); }

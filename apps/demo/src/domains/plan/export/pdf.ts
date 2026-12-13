@@ -99,7 +99,7 @@ export async function planToPdf(g: PlanGeometry, title: string, opts: PdfOptions
 
   doc.addPage();
   await drawDetailPlan(doc, g, AREA);
-  titleBlock(doc, g, title, "SHEET 4 · GROUND FLOOR PLAN", "walls, grid, openings and dimensions");
+  titleBlock(doc, g, title, "SHEET 4 · GROUND FLOOR PLAN", "walls, grid, columns, dimensions in mm");
 
   doc.setProperties({
     title,

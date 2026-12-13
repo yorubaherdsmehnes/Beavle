@@ -2,7 +2,7 @@ import { pageMeta } from "@/lib/seo";
 import { SubPage } from "@/components/SubPage";
 import { WithTm } from "@/components/Tm";
 import { SuiteCard } from "@/components/SuiteCard";
-import { SUITES, VAT_NOTE } from "@/config/landing";
+import { SUITES } from "@/config/landing";
 
 export const metadata = pageMeta({
   title: "Suites",
@@ -16,7 +16,7 @@ export default function SuitesPage() {
       theme="dusk"
       kicker="SUITES & WORKFLOWS"
       title="Suites"
-      sub={<>Pick the suite that fits your role. Rates exclude {VAT_NOTE}.</>}
+      sub={<>Pick the suite that fits your role.</>}
     >
       <div className="intent-grid intent-grid-3">
         {SUITES.map((s) => (

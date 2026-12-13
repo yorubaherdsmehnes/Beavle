@@ -131,7 +131,6 @@ export function HeroCarousel() {
         aria-roledescription="carousel"
         aria-label="Beavle highlights"
         className="on-charcoal bh-hero relative w-full overflow-hidden select-none"
-        style={{ marginTop: -68 }}
         onTouchStart={(e) => { touchX.current = e.changedTouches[0].clientX; }}
         onTouchEnd={(e) => {
           const dx = e.changedTouches[0].clientX - touchX.current;
@@ -141,7 +140,7 @@ export function HeroCarousel() {
         <canvas ref={canvasRef} className="absolute inset-0 z-[3] pointer-events-none opacity-65" aria-hidden="true" />
 
         <Slide active={index === 0} sky="bh-sky-dusk" glow="top-[22%] right-[12%] w-64 h-64 sm:w-96 sm:h-96 bg-[var(--accent-terracotta)]/30" art={<ArtDusk />}>
-          <h1 className={TITLE}>Data Backed <br /> Clarity</h1>
+          <h2 className={TITLE}>Data Backed <br /> Clarity</h2>
           <p className={`${BODY} max-w-xl`}>
             BOQ costing, development control benchmarks, material rates, and site progress tracking across Nigerian cities.
           </p>

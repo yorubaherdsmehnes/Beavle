@@ -4,7 +4,7 @@ import { SubPage } from "@/components/SubPage";
 import { WithTm } from "@/components/Tm";
 import { ModuleWordmark } from "@/components/ModuleWordmark";
 import { SuiteCard } from "@/components/SuiteCard";
-import { SUITES, ENGINES, ROLLOUT, VAT_NOTE } from "@/config/landing";
+import { SUITES, ENGINES, ROLLOUT } from "@/config/landing";
 
 export const metadata = pageMeta({
   title: "News: Launch Brief",
@@ -29,7 +29,6 @@ export default function NewsPage() {
       sub={
         <>
           Built by Eazybeavle &amp; Questt Technologies Ltd. (EBQ Tech).
-          <span className="mh-note">Rates exclude {VAT_NOTE}.</span>
         </>
       }
     >
