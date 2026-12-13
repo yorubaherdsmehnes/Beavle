@@ -208,10 +208,6 @@ export function HeroCarousel() {
                 ))}
               </div>
             </div>
-            <a href="#explore" className="hidden sm:inline-flex items-center gap-2 bh-mono text-xs uppercase tracking-widest text-[var(--muted-dark)] hover:text-[var(--ink-inverse)] transition-colors ml-auto">
-              <span>Scroll Down</span>
-              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 5v14m0 0l-6-6m6 6l6-6" /></svg>
-            </a>
           </div>
         </div>
 
