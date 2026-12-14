@@ -23,7 +23,7 @@ export default function SuitesPage() {
           <SuiteCard key={s.name} suite={s}><WithTm text={s.blurb} /></SuiteCard>
         ))}
       </div>
-      <p className="tax-note" style={{ marginTop: 12 }}>Billed monthly. Cancel any time before renewal.</p>
+      <p className="tax-note" style={{ marginTop: 12 }}>Billed per project.</p>
     </SubPage>
   );
 }

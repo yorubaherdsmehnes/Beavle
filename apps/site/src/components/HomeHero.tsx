@@ -20,7 +20,7 @@ export function HomeHero() {
           </TrackedLink>
         </div>
         <div className="hh-art">
-          <Image src="/hero/isometric-site.webp" alt="Isometric model of a small neighbourhood with green plots, tennis courts and apartment blocks, and a floor plan drawn on one plot." width={972} height={547} priority unoptimized />
+          <Image src="/hero/isometric-site.webp" alt="Animated sepia isometric drawing of a small neighbourhood with apartment blocks, tennis courts and tree-lined streets, and a floor plan drawn on one plot." width={960} height={540} priority unoptimized />
         </div>
       </div>
     </section>
