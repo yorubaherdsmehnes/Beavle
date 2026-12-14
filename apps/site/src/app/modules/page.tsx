@@ -5,7 +5,6 @@ import { MiniHero } from "@/components/MiniHero";
 import { WithTm } from "@/components/Tm";
 import { EngineCards } from "@/components/EngineCards";
 import { ENGINES, MODULES, NON_RELIANCE, moduleSlug } from "@/config/landing";
-import { LIVE_DEMOS } from "@/config/site";
 
 export const metadata = pageMeta({
   title: "Modules & Engines",
@@ -23,7 +22,7 @@ export default function ModulesPage() {
       sub={
         <>
           Six modules, one for each stage of the job, backed by three engines that run on our servers.
-          <span className="mh-note">Open a module to see a preview.</span>
+          <span className="mh-note">Explore a module to see a preview.</span>
         </>
       }
       actions={
@@ -37,16 +36,13 @@ export default function ModulesPage() {
       <div className="cards-grid-3 mod-grid" style={{ marginTop: 16 }}>
         {MODULES.map((m) => {
           const slug = moduleSlug(m.name);
-          const demo = LIVE_DEMOS[slug];
-          // The module name is the card's main link: its ::after stretches over the whole card, so a click anywhere on the
-          // card opens /modules/<slug>. The "Try the demo" button sits above that and goes straight to the demo.
+          // The card itself is not a link: only the button is. It opens the module page (/modules/<slug>), which has the
+          // preview and the live demo.
           return (
             <article key={m.name} className="surface-card mod-card">
-              <h2 className="mod-name">
-                <Link href={`/modules/${slug}`} className="mod-link"><WithTm text={m.name} /></Link>
-              </h2>
+              <h2 className="mod-name"><WithTm text={m.name} /></h2>
               <p className="mod-desc">{m.desc}</p>
-              {demo && <a href={demo} className="mod-cta" aria-label={`Try the ${m.name} demo`}>Try the demo</a>}
+              <Link href={`/modules/${slug}`} className="mod-cta" aria-label={`Explore the ${m.name} module`}>Explore module</Link>
             </article>
           );
         })}

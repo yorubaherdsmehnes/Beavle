@@ -593,7 +593,6 @@ html[data-nav="top"] .site-header button { color: var(--ink-primary); }
 #modules { scroll-margin-top: 84px; }
 
 /* Modules = terracotta (matches the "6 Modules" button) */
-.mod-grid .surface-card:hover { border-color: var(--accent-terracotta); }
 .mod-grid .surface-card::before,
 .engine-card::before {
   content: "";
@@ -649,7 +648,9 @@ html[data-nav="top"] .site-header button { color: var(--ink-primary); }
 
 
 /* ---------- Module cards: name first, then what it does, then where it is included, then one clear button ---------- */
-.mod-card { padding: 26px 24px 24px; gap: 0; justify-content: flex-start; cursor: pointer; }
+.mod-card { padding: 26px 24px 24px; gap: 0; justify-content: flex-start; cursor: default; }
+/* Only the button is clickable, so the card itself has no hover lift or highlight (same as the engine cards). */
+.mod-grid .mod-card:hover { border-color: var(--border-subtle); transform: none; box-shadow: none; }
 
 .mod-name {
   margin-bottom: 12px;
@@ -668,16 +669,8 @@ html[data-nav="top"] .site-header button { color: var(--ink-primary); }
 
 .mod-grid { gap: 26px; }
 
-/* The name is the card's link; its ::after covers the whole card so any click opens the module page */
-.mod-link { color: inherit; text-decoration: none; }
-.mod-link::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-card); }
-.mod-link:focus-visible { outline: none; }
-.mod-link:focus-visible::after { outline: 3px solid var(--accent-terracotta); outline-offset: 3px; }
-
-/* The demo button: outlined, fills in on hover. It sits above the card link (z-index) so it keeps its own target. */
+/* The module button, the only clickable part of the card: outlined, fills in on hover. */
 .mod-cta {
-  position: relative;
-  z-index: 2;
   margin-top: auto;
   display: flex;
   align-items: center;

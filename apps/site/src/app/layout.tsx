@@ -9,6 +9,7 @@ import { ChromeGate } from "@/components/ChromeGate";
 import { InstallAppButton } from "@/components/InstallAppButton";
 import { AnalyticsScripts } from "@/core/analytics/AnalyticsScripts";
 import { AnalyticsClient } from "@/core/analytics/AnalyticsClient";
+import { GoogleTagManagerNoScript, GoogleTagManagerScript } from "./GoogleTagManager";
 import { SITE, SITE_URL } from "@/config/site";
 
 const inter = localFont({
@@ -58,6 +59,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={inter.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="page-shell isolate bg-bg text-ink">
+        <GoogleTagManagerNoScript />
+        <GoogleTagManagerScript />
         <script dangerouslySetInnerHTML={{ __html: NAV_STATE_SCRIPT }} />
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-white">
           Skip to content
