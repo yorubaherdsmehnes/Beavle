@@ -1,10 +1,10 @@
 import Script from "next/script";
 
-// Google Tag Manager container for www.beavle. The ID is public (it ships to every
+// Shared Google Tag Manager container for all Beavle sites.
 // browser), so a default is baked in; set NEXT_PUBLIC_GTM_ID to override it, or
 // to an empty string to switch GTM off. Loads in production only so local dev
 // and preview traffic stays out of your reports.
-const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "GTM-W8T9924L";
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID ?? "GTM-KTJBP95V";
 const enabled = process.env.NODE_ENV === "production" && GTM_ID !== "";
 
 // Goes at the top of <head>/<body>: initialises the dataLayer and loads the container.

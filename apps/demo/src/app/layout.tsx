@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { GoogleTagManagerNoScript, GoogleTagManagerScript } from "./GoogleTagManager";
 import { inter, plexMono } from "./fonts";
 import "./theme.css";
 import "./chrome.css";
@@ -20,7 +21,11 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${inter.variable} ${plexMono.variable}`}>
-      <body>{children}</body>
+      <body>
+        <GoogleTagManagerNoScript />
+        <GoogleTagManagerScript />
+        {children}
+      </body>
     </html>
   );
 }

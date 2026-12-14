@@ -34,11 +34,11 @@ function useCountUp(target: number) {
   return n;
 }
 
-function Row({ label, value, cur }: { label: string; value: number; cur: Cur }) {
+function Row({ label, value, cur, tone }: { label: string; value: number; cur: Cur; tone: "land" | "build" | "ok" | "gap" }) {
   const n = useCountUp(value);
   return (
-    <div className="line">
-      <span>{label}</span>
+    <div className="line" data-tone={tone}>
+      <span><i className="dot" aria-hidden="true" />{label}</span>
       <strong>{money(n, cur)}</strong>
     </div>
   );
@@ -54,22 +54,24 @@ function Verdict({ r, cur }: { r: Result; cur: Cur }) {
 
   return (
     <section className="wrap results" aria-live="polite">
-      <div className="card summary">
+      <div className="card summary" data-gap={r.shortfall > 0 ? 1 : 0}>
         <div className="ring" style={{ ["--p" as string]: score }}>
           <b>{Math.round(score)}%</b>
           <small>of build</small>
         </div>
-        <div>
+        <div className="summary-text">
+          <span className="kicker">Your result</span>
           <h2>{r.verdict}</h2>
-          <p>{r.plot} m² in {r.name}, {r.city}.</p>
+          <p><span className="chip">{r.plot} m²</span> <span className="chip">{r.name}, {r.city}</span></p>
           {notes && <p className="dim">{notes}</p>}
         </div>
       </div>
 
       <div className="card">
-        <Row label="Land" value={r.land} cur={cur} />
-        <Row label="Build and contingency" value={r.build} cur={cur} />
-        <Row label={r.shortfall ? "Still to raise" : "Left over"} value={r.shortfall || r.buffer} cur={cur} />
+        <h3>The numbers</h3>
+        <Row tone="land" label="Land" value={r.land} cur={cur} />
+        <Row tone="build" label="Build and contingency" value={r.build} cur={cur} />
+        <Row tone={r.shortfall ? "gap" : "ok"} label={r.shortfall ? "Still to raise" : "Left over"} value={r.shortfall || r.buffer} cur={cur} />
       </div>
 
       <div className="card">
@@ -77,8 +79,11 @@ function Verdict({ r, cur }: { r: Result; cur: Cur }) {
         <ol className="stages">
           {r.stages.map((s, i) => (
             <li key={s.label}>
-              <div><span>{s.label}</span><span>{money(s.cost, cur)}</span></div>
-              <div className="track"><i style={{ width: `${s.progress * 100}%`, animationDelay: `${300 + i * 220}ms` }} /></div>
+              <span className="num" aria-hidden="true">{i + 1}</span>
+              <div className="stage-body">
+                <div className="stage-top"><span>{s.label}</span><b>{money(s.cost, cur)}</b></div>
+                <div className="track"><i style={{ width: `${s.progress * 100}%`, animationDelay: `${300 + i * 220}ms` }} /></div>
+              </div>
             </li>
           ))}
         </ol>
@@ -165,43 +170,58 @@ export default function HomesEngine() {
     <div className="shell">
       <header className="hero">
         <div className="wrap hero-inner">
-          <div>
+          <div className="hero-copy">
             <ModuleEyebrow />
+            <span className="kicker">Free budget check</span>
             <h1>Budget check</h1>
             <p>See how far your budget builds.</p>
+            <ul className="hero-chips" aria-label="What you get">
+              <li>Land cost</li><li>Build stages</li><li>Funding timeline</li>
+            </ul>
           </div>
         </div>
       </header>
 
-      <form className="wrap form" onSubmit={(e) => { e.preventDefault(); run(); }}>
-        <div className="seg" role="group" aria-label="City" data-on={city === "Lagos" ? 1 : 0}>
-          {(Object.keys(LITE.DISTRICTS) as LiteCity[]).map((c) => (
-            <button type="button" key={c} aria-pressed={c === city} onClick={() => setCity(c)}>{c}</button>
-          ))}
+      <div className="wrap form-wrap">
+      <form className="form card form-card" onSubmit={(e) => { e.preventDefault(); run(); }}>
+        <div className="field">
+          <span className="lbl"><b>1</b>City</span>
+          <div className="seg" role="group" aria-label="City" data-on={city === "Lagos" ? 1 : 0}>
+            {(Object.keys(LITE.DISTRICTS) as LiteCity[]).map((c) => (
+              <button type="button" key={c} aria-pressed={c === city} onClick={() => setCity(c)}>{c}</button>
+            ))}
+          </div>
         </div>
 
-        <div className="row">
-          <select aria-label="Currency" value={cur} onChange={(e) => switchCurrency(e.target.value as Cur)}>
-            <option>NGN</option><option>USD</option>
-          </select>
+        <div className="field">
+          <span className="lbl"><b>2</b>Your budget</span>
+          <div className="money" data-invalid={over || under ? 1 : 0}>
+            <select aria-label="Currency" value={cur} onChange={(e) => switchCurrency(e.target.value as Cur)}>
+              <option>NGN</option><option>USD</option>
+            </select>
+            <input
+              aria-label="Your budget"
+              aria-invalid={over || under}
+              inputMode="numeric"
+              placeholder="e.g. 85,000,000"
+              value={amount}
+              onChange={(e) => setAmount(group(e.target.value))}
+            />
+          </div>
+        </div>
+
+        <div className="field">
+          <span className="lbl"><b>3</b>Plot size <em>optional</em></span>
           <input
-            aria-label="Your budget"
-            aria-invalid={over || under}
+            className="plain"
+            aria-label="Plot size in square metres"
+            aria-invalid={plotBad}
             inputMode="numeric"
-            placeholder="Your budget"
-            value={amount}
-            onChange={(e) => setAmount(group(e.target.value))}
+            placeholder="m², or leave blank to auto-pick"
+            value={plot}
+            onChange={(e) => setPlot(group(e.target.value))}
           />
         </div>
-
-        <input
-          aria-label="Plot size in square metres"
-          aria-invalid={plotBad}
-          inputMode="numeric"
-          placeholder="Plot size in m² (auto)"
-          value={plot}
-          onChange={(e) => setPlot(group(e.target.value))}
-        />
 
         <div className="hint">{message}</div>
 
@@ -210,6 +230,7 @@ export default function HomesEngine() {
         {error && <p className="warn" role="status">{error}</p>}
         {phase === "done" && key !== ranKey && <p className="dim">Inputs changed. Check again to update.</p>}
       </form>
+      </div>
 
       {phase === "status" && (
         <div className="overlay" role="status">
