@@ -27,8 +27,8 @@
       function uiSync() {
         $("ttl").textContent = {
           1: "1-Bed Bungalow",
-          2: "2-Bed Bungalow (BQ)",
-          3: "T01 · 3-Bed Bungalow",
+          2: "2-Bed Bungalow",
+          3: "T03 · 3-Bed Bungalow",
         }[S.beds];
         $("mst").textContent = "Multi: " + (msel ? "on" : "off");
         $("mst").classList.toggle("on", msel);

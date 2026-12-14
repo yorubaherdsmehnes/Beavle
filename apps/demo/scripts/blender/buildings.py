@@ -1,4 +1,4 @@
-"""EstimOS template renders: python3 buildings.py T05 [--quick]   (T05 T06 T08 T09 T10)"""
+"""EstimOS template renders: python3 buildings.py T07 [--quick]   (T05 T07 T08 T09 T10)"""
 import sys, os, math
 sys.path.insert(0, os.path.dirname(__file__))
 import bpy
@@ -40,8 +40,8 @@ def railing(G, p0, p1, z, h=0.95, mat="trim", step=0.38):
         G.box(mat, p.x - w / 2, p.y - w / 2, z + 0.08, p.x + w / 2, p.y + w / 2, z + h)
 
 
-# ------------------------------------------------------------------------------------------------ T05
-def t05(G, mats):
+# ------------------------------------------------------------------------------------------------ T07
+def t07(G, mats):
     """Upper-floor apartment building: 20 x 10 m, ground + 1, hip roof, central entrance with balcony above."""
     x0, x1, y0, y1 = -5.0, 5.0, -10.0, 10.0
     plinth(G, -9.8, -13.4, 7.2, 12.8)
@@ -98,8 +98,8 @@ def t05(G, mats):
         shrub(G, mats, x, y, r, seed=20 + i, z=0.0)
 
 
-# ------------------------------------------------------------------------------------------------ T06
-def t06(G, mats):
+# ------------------------------------------------------------------------------------------------ T05
+def t05(G, mats):
     """Terrace: three 6 m wide two-storey units under one gable roof, party walls on the front, door + canopy each."""
     x0, x1, y0, y1 = -5.0, 5.0, -9.0, 9.0
     plinth(G, -9.6, -12.4, 7.0, 12.2)
@@ -340,7 +340,7 @@ def t10(G, mats):
         shrub(G, mats, x, y, 0.5 + 0.05 * (i % 3), seed=140 + i, z=0.0, kind="cypress" if i in (2, 6) else "round", flowers=(i == 4))
 
 
-BUILD = {"T05": (t05, "estimos-apartment"), "T06": (t06, "estimos-terrace"), "T08": (t08, "estimos-commercial"),
+BUILD = {"T07": (t07, "estimos-apartment"), "T05": (t05, "estimos-terrace"), "T08": (t08, "estimos-commercial"),
          "T09": (t09, "estimos-warehouse"), "T10": (t10, "estimos-fence")}
 
 if __name__ == "__main__":

@@ -371,7 +371,7 @@ export const LABOUR_BY_ID: Map<string, LabourItem> = new Map(LABOUR.map((l) => [
 
 export const TEMPLATES: BuildingTemplate[] = [
   {
-  id: "T01", name: "3-Bed Bungalow", size: "~160 sqm",
+  id: "T03", name: "3-Bed Bungalow", size: "~160 sqm",
     structure: "Sandcrete block, RC strip foundation, timber truss (hip, 40°)",
     geometry: {
       footprintSqm: 159, storeys: 1, units: 1,
@@ -383,7 +383,7 @@ export const TEMPLATES: BuildingTemplate[] = [
     },
   },
   {
-    id: "T02", name: "4-Bed Detached Duplex", size: "~300 sqm",
+    id: "T04", name: "4-Bed Detached Duplex", size: "~300 sqm",
     structure: "Sandcrete block, RC frame ground+1, timber truss (hip, 40°)",
     geometry: {
       footprintSqm: 299, storeys: 2, units: 1, // footprint = per-floor plan area (roof covers this once)
@@ -395,7 +395,7 @@ export const TEMPLATES: BuildingTemplate[] = [
     },
   },
   {
-    id: "T03", name: "2-Bed Bungalow (BQ)", size: "~120 sqm",
+    id: "T02", name: "2-Bed Bungalow", size: "~120 sqm",
     structure: "Sandcrete block, strip foundation",
     geometry: {
       footprintSqm: 119, storeys: 1, units: 1,
@@ -407,7 +407,7 @@ export const TEMPLATES: BuildingTemplate[] = [
     },
   },
   {
-    id: "T04", name: "1-Bed Mini Flat/Self-Contain", size: "35 sqm",
+    id: "T01", name: "1-Bed Studio Apartment", size: "35 sqm",
     structure: "Sandcrete block, strip foundation",
     geometry: {
       footprintSqm: 35, storeys: 1, units: 1,
@@ -419,7 +419,7 @@ export const TEMPLATES: BuildingTemplate[] = [
     },
   },
   {
-    id: "T05", name: "Upper Floor Apartment Building", size: "~400 sqm (4 units, ground+1)",
+    id: "T07", name: "Upper Floor Apartment Building", size: "~400 sqm (4 units, ground+1)",
     structure: "Sandcrete block, RC frame + suspended slab, timber truss (hip, 40°)",
     geometry: {
       footprintSqm: 200, storeys: 2, units: 4, // 200 sqm/floor x 2 floors = 400 sqm total
@@ -431,7 +431,7 @@ export const TEMPLATES: BuildingTemplate[] = [
     },
   },
   {
-    id: "T06", name: "Terrace House Unit", size: "~260 sqm/unit",
+    id: "T05", name: "Terrace House Unit", size: "~260 sqm/unit",
     structure: "Sandcrete block, shared party walls, RC frame",
     geometry: {
       footprintSqm: 258, storeys: 2, units: 1, // 60 sqm/floor x 2 = 120 sqm/unit
@@ -443,7 +443,7 @@ export const TEMPLATES: BuildingTemplate[] = [
     },
   },
   {
-    id: "T07", name: "5-Bed Executive Duplex + BQ", size: "~450 sqm",
+    id: "T06", name: "5-Bed Executive Duplex + BQ", size: "~450 sqm",
     structure: "Sandcrete block, RC frame, timber truss (hip, 40°), higher finish spec",
     geometry: {
       footprintSqm: 447, storeys: 2, units: 1, // 150 sqm/floor main house (300 total) + 50 sqm BQ, combined footprint used for roof/slab
@@ -467,7 +467,7 @@ export const TEMPLATES: BuildingTemplate[] = [
     },
   },
   {
-    id: "T09", name: "Warehouse/Industrial Shed", size: "300 sqm",
+    id: "T09", name: "Warehouse", size: "300 sqm",
     structure: "Steel portal frame, block dwarf wall",
     geometry: {
       footprintSqm: 300, storeys: 1, units: 1,
@@ -490,20 +490,18 @@ export const TEMPLATES: BuildingTemplate[] = [
 ];
 
 // Templates shown in the Building Template picker, in display order. All
-// ten templates are listed. The first three (T04, T03, T01) are open to
-// everyone; the rest are gated, see OPEN_TEMPLATE_IDS in
-// ../access/boqAccess.ts. The first entry is also the default template
-// for a new visitor, so it must stay one of the open ones.
+// ten templates are listed. Which ones can be picked is set by
+// OPEN_TEMPLATE_IDS in ../templates.ts.
 export const VISIBLE_TEMPLATE_IDS = [
-  "T04", // 1-Bed Mini Flat/Self-Contain  (open)
-  "T03", // 2-Bed Bungalow                (open)
-  "T01", // 3-Bed Bungalow                (open)
-  "T02", // 4-Bed Detached Duplex
-  "T06", // Terrace House Unit
-  "T07", // 5-Bed Executive Duplex + BQ
-  "T05", // Upper Floor Apartment Building
+  "T01", // 1-Bed Studio Apartment
+  "T02", // 2-Bed Bungalow
+  "T03", // 3-Bed Bungalow
+  "T04", // 4-Bed Detached Duplex
+  "T05", // Terrace House Unit
+  "T06", // 5-Bed Executive Duplex + BQ
+  "T07", // Upper Floor Apartment Building
   "T08", // Small Commercial Unit
-  "T09", // Warehouse/Industrial Shed
+  "T09", // Warehouse
   "T10", // Fence + Gate
 ];
 
@@ -770,23 +768,23 @@ export function fenceQty(itemId: string, fence: FenceGeometry): number {
 
 // Fixed plumbing/electrical fixture counts for the core house templates,
 // overriding the geometry-derived formulas below for these items only.
-// Keyed by template id: T03=2-Bed, T01=3-Bed, T02=4-Bed, T07=5-Bed, T06=Terrace.
+// Keyed by template id: T02=2-Bed, T03=3-Bed, T04=4-Bed, T06=5-Bed, T05=Terrace.
 const FIXTURE_QTY_OVERRIDES: Record<string, Record<string, number>> = {
-  T03: { M39: 3, M40: 2, M42: 22, M43: 6, M44: 34, M45: 1 },  // 2-Bed
-  T01: { M39: 4, M40: 3, M42: 28, M43: 8, M44: 40, M45: 1 },  // 3-Bed
-  T02: { M39: 5, M40: 4, M42: 39, M43: 15, M44: 62, M45: 2 }, // 4-Bed
-  T07: { M39: 7, M40: 6, M42: 53, M43: 20, M44: 78, M45: 4 }, // 5-Bed
-  T06: { M39: 5, M40: 4, M42: 39, M43: 15, M44: 62, M45: 2 }, // Terrace
+  T02: { M39: 3, M40: 2, M42: 22, M43: 6, M44: 34, M45: 1 },  // 2-Bed
+  T03: { M39: 4, M40: 3, M42: 28, M43: 8, M44: 40, M45: 1 },  // 3-Bed
+  T04: { M39: 5, M40: 4, M42: 39, M43: 15, M44: 62, M45: 2 }, // 4-Bed
+  T06: { M39: 7, M40: 6, M42: 53, M43: 20, M44: 78, M45: 4 }, // 5-Bed
+  T05: { M39: 5, M40: 4, M42: 39, M43: 15, M44: 62, M45: 2 }, // Terrace
 };
 
 // Rebar size mix (M09 Y8 ... M13 Y20) as a fraction of total rebarMassKg,
 // per building template. GEO.rebarSizeSplit (begin.json) is the baseline
 // mix used by every template not listed here. Two building-scale
 // overrides on top of that baseline:
-//  - 2-Bed (T03) and 3-Bed (T01): small, lightly-loaded frames don't call
+//  - 2-Bed (T02) and 3-Bed (T03): small, lightly-loaded frames don't call
 //    for Y16/Y20 (M12/M13) — that mass is redistributed proportionally
 //    across Y8/Y10/Y12 (M09/M10/M11) so total rebar tonnage is unchanged.
-//  - 4-Bed (T02), 5-Bed (T07) and Terrace (T06): larger frames are sized
+//  - 4-Bed (T04), 5-Bed (T06) and Terrace (T05): larger frames are sized
 //    off Y10 and up, so Y8 (M09) drops out — redistributed proportionally
 //    across Y10/Y12/Y16/Y20 (M10/M11/M12/M13).
 // Keyed by template id so a template with no override just falls back to
@@ -808,11 +806,11 @@ export function rebarSizeSplitForTemplate(templateId: string): Record<string, nu
   if (!rebarSizeSplitCache) {
     const baseline = GEO.rebarSizeSplit;
     rebarSizeSplitCache = {
-      T03: redistribute(baseline, ["M12", "M13"]), // 2-Bed
-      T01: redistribute(baseline, ["M12", "M13"]), // 3-Bed
-      T02: redistribute(baseline, ["M09"]), // 4-Bed
-      T07: redistribute(baseline, ["M09"]), // 5-Bed
-      T06: redistribute(baseline, ["M09"]), // Terrace
+      T02: redistribute(baseline, ["M12", "M13"]), // 2-Bed
+      T03: redistribute(baseline, ["M12", "M13"]), // 3-Bed
+      T04: redistribute(baseline, ["M09"]), // 4-Bed
+      T06: redistribute(baseline, ["M09"]), // 5-Bed
+      T05: redistribute(baseline, ["M09"]), // Terrace
     };
   }
   return rebarSizeSplitCache[templateId] ?? GEO.rebarSizeSplit;
@@ -823,16 +821,16 @@ export function rebarSizeSplitForTemplate(templateId: string): Record<string, nu
 // BoQNigeria.tsx's template picker onClick). 2-Bed/3-Bed ship small enough
 // deliveries (single trips of cement/sand/granite) that the under-weight/
 // under-volume delivery shortfall this buffer covers is negligible; larger
-// builds default to 5%. The 1-Bed mini flat (T04) is smaller still, so it
-// defaults to 0 too. Templates not listed here (T05/T08/T09/T10) keep
+// builds default to 5%. The 1-Bed mini flat (T01) is smaller still, so it
+// defaults to 0 too. Templates not listed here (T07/T08/T09/T10) keep
 // the field's own default (5).
 export const PROCUREMENT_BUFFER_DEFAULT_BY_TEMPLATE: Record<string, number> = {
-  T04: 0, // 1-Bed Mini Flat
-  T03: 0, // 2-Bed
-  T01: 0, // 3-Bed
-  T02: 5, // 4-Bed
-  T07: 5, // 5-Bed
-  T06: 5, // Terrace
+  T01: 0, // 1-Bed Studio Apartment
+  T02: 0, // 2-Bed
+  T03: 0, // 3-Bed
+  T04: 5, // 4-Bed
+  T06: 5, // 5-Bed
+  T05: 5, // Terrace
 };
 
 // Public entry point: quantity of `itemId` for `template`, geometry-derived.

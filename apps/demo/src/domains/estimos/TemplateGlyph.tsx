@@ -5,7 +5,7 @@ const GROUND = <path d="M3 44.5h58" />;
 
 function shapes(id: string) {
   switch (id) {
-    case "T01": // 3-bed bungalow: hip roof, door, two windows
+    case "T03": // 3-bed bungalow: hip roof, door, two windows
       return (
         <>
           <path d="M9 25h46v19H9z" />
@@ -14,7 +14,7 @@ function shapes(id: string) {
           <path d="M13 30h8v6h-8zM43 30h8v6h-8z" />
         </>
       );
-    case "T03": // 2-bed bungalow with a BQ block at the side
+    case "T02": // 2-bed bungalow with a BQ block at the side
       return (
         <>
           <path d="M8 26h32v18H8z" />
@@ -24,7 +24,7 @@ function shapes(id: string) {
           <path d="M12 31h7v5h-7z" />
         </>
       );
-    case "T04": // 1-bed mini flat: small box, flat roof
+    case "T01": // 1-bed mini flat: small box, flat roof
       return (
         <>
           <path d="M14 22h36v22H14z" />
@@ -33,7 +33,7 @@ function shapes(id: string) {
           <path d="M35 29h9v7h-9z" />
         </>
       );
-    case "T02": // 4-bed duplex: two floors under a hip roof
+    case "T04": // 4-bed duplex: two floors under a hip roof
       return (
         <>
           <path d="M12 17h40v27H12z" />
@@ -44,7 +44,7 @@ function shapes(id: string) {
           <path d="M28 44v-9h8v9" />
         </>
       );
-    case "T07": // 5-bed duplex: two floors plus a BQ wing
+    case "T06": // 5-bed duplex: two floors plus a BQ wing
       return (
         <>
           <path d="M7 17h34v27H7z" />
@@ -56,7 +56,7 @@ function shapes(id: string) {
           <path d="M24 44v-9h7v9" />
         </>
       );
-    case "T05": // apartment block: tall, grid of windows
+    case "T07": // apartment block: tall, grid of windows
       return (
         <>
           <path d="M14 12h36v32H14z" />
@@ -67,7 +67,7 @@ function shapes(id: string) {
           <path d="M29 44V34h6v10" />
         </>
       );
-    case "T06": // terrace: three joined units
+    case "T05": // terrace: three joined units
       return (
         <>
           <path d="M5 26h54v18H5z" />
@@ -120,13 +120,13 @@ export function TemplateGlyph({ id }: { id: string }) {
 // Isometric Blender renders for every template (sources in scripts/blender). The line drawings remain as the fallback for any id without one.
 // `-sm` files are 240px thumbnails for the option tiles; the full-size file feeds the preview.
 const RENDERS: Record<string, { file: string; w: number; h: number }> = {
-  T04: { file: "house-1", w: 562, h: 362 }, // 1-bed
-  T03: { file: "house-2", w: 632, h: 408 }, // 2-bed
-  T01: { file: "house-3", w: 775, h: 480 }, // 3-bed
-  T02: { file: "duplex-4A", w: 856, h: 613 }, // 4-bed
-  T07: { file: "duplex-5A", w: 856, h: 613 }, // 5-bed
-  T05: { file: "apartment", w: 1041, h: 680 }, // upper-floor apartment block
-  T06: { file: "terrace", w: 993, h: 691 }, // three-unit terrace
+  T01: { file: "house-1", w: 562, h: 362 }, // 1-bed
+  T02: { file: "house-2", w: 632, h: 408 }, // 2-bed
+  T03: { file: "house-3", w: 775, h: 480 }, // 3-bed
+  T04: { file: "duplex-4A", w: 856, h: 613 }, // 4-bed
+  T06: { file: "duplex-5A", w: 856, h: 613 }, // 5-bed
+  T07: { file: "apartment", w: 1041, h: 680 }, // upper-floor apartment block
+  T05: { file: "terrace", w: 993, h: 691 }, // three-unit terrace
   T08: { file: "commercial", w: 762, h: 491 }, // curtain-wall commercial unit
   T09: { file: "warehouse", w: 1209, h: 776 }, // steel-frame warehouse
   T10: { file: "fence", w: 781, h: 339 }, // 30 m fence and gate
