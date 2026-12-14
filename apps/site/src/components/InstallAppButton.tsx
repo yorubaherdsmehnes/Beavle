@@ -7,7 +7,7 @@ import { trackEvent } from "@/lib/analytics";
 
 const ENTRANCE_COLLAPSE_MS = 4000;
 
-// Floating "Install app" button, shown on every page and fixed to the bottom-left of the screen.
+// Floating "Install app" button, shown on every page and fixed to the bottom-left of the screen on phones and tablets and the bottom-right on desktop (1024px and up).
 // It opens this site's own /install page (beavle.com/install), which lists every module as
 // installable but greyed out until the app ships.
 //

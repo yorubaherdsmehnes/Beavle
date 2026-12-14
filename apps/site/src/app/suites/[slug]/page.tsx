@@ -58,9 +58,9 @@ export default async function SuitePage({ params }: { params: Promise<{ slug: st
             <p className="sx-price sx-price-upcoming"><strong>Upcoming...</strong></p>
           ) : (
             <>
-              <p className="sx-price"><strong>{suite.price.split(" / ")[0]}</strong>per project</p>
+              <p className="sx-price"><strong>{suite.price.split(" / ")[0]}</strong>per 2,000 tokens</p>
               <SubscribeForm key={suite.name} initial={suite.name} />
-              <p className="sx-note">Billed once per project.</p>
+              <p className="sx-note">Billed per 2,000 tokens.</p>
             </>
           )}
         </div>

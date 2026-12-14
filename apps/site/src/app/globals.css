@@ -389,6 +389,8 @@ body {
 }
 
 @media (min-width: 768px) { .install-fab { left: 24px; } }
+/* Desktop: the button moves to the bottom-right so it never covers the hero button */
+@media (min-width: 1024px) { .install-fab { left: auto; right: 24px; } }
 
 .install-fab:hover {
   transform: translateY(-2px);

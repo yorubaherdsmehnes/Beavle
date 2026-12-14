@@ -34,7 +34,7 @@ export type SuiteName = "EazyBuild" | "JV Desk" | "PD Viability";
 
 export const SUITES: { name: SuiteName; code: string; price: string; modules: string[]; blurb: string; summary: string }[] = [
   {
-    name: "EazyBuild", code: "SUITE 01", price: "₦10,000 / project",
+    name: "EazyBuild", code: "SUITE 01", price: "₦10,000 / 2,000 tokens",
     modules: ["iDRAW", "EstimOS", "SiteOS"],
     blurb: "Drafting, cost estimates and site tracking.",
     summary: "Core drafting, BOQ estimation, and site tracking for builders and estimators.",

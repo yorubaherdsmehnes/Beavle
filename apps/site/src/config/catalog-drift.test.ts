@@ -25,7 +25,7 @@ describe("site copy matches packages/config", () => {
       expect(s.code, cs.name).toBe(cs.code);
       expect(s.blurb, cs.name).toBe(cs.blurb);
       expect(s.summary, cs.name).toBe(cs.summary);
-      expect(Number(s.price.replace(/[^0-9]/g, "")), `${cs.name} price`).toBe(cs.priceNaira);
+      expect(Number(s.price.split(" / ")[0].replace(/[^0-9]/g, "")), `${cs.name} price`).toBe(cs.priceNaira);
       const names = cs.modules.map((slug) => CATALOG_MODULES.find((m) => m.slug === slug)!.name);
       expect(s.modules, `${cs.name} modules`).toEqual(names);
     }
