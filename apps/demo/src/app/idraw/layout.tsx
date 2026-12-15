@@ -4,7 +4,7 @@ import { SiteNav } from "@/components/SiteNav";
 import "./idraw.css";
 
 export const metadata: Metadata = {
-  title: "iDRAW Lite",
+  title: "iDRAW Demo",
   description: "Design a 2-bedroom bungalow in a few taps and download a 4-page PDF plan.",
   robots: { index: false, follow: false },
 };

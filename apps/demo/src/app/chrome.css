@@ -1,4 +1,4 @@
-/* Shared chrome for every demo route: the navbar, its drawer, the footer, and the SVG wordmark masks.
+/* Shared chrome for every demo route: the navbar, its demo dropdown, the footer, and the SVG wordmark masks.
    Colours come only from the tokens in theme.css, so every route matches without this file naming a palette of its own. */
 
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
@@ -35,32 +35,10 @@
   border-bottom-color: color-mix(in srgb, var(--ivory) 14%, transparent);
   box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.55);
 }
-.site-nav[data-scrolled="true"] .site-nav-menu { color: var(--ivory); }
-.site-nav[data-scrolled="true"] .site-nav-menu:hover { background-color: color-mix(in srgb, var(--ivory) 12%, transparent); }
-.site-nav[data-scrolled="true"] .site-nav-sub,
-.site-nav[data-scrolled="true"] .lite-sup { color: var(--nav-accent); }
-.site-nav[data-scrolled="true"] .site-nav-divider { background: color-mix(in srgb, var(--ivory) 22%, transparent); }
-.site-nav[data-scrolled="true"] .site-nav-badge { color: var(--ivory); }
-.site-nav[data-scrolled="true"] .site-nav-link { color: var(--ivory); }
-.site-nav[data-scrolled="true"] .site-nav-link:hover { background-color: color-mix(in srgb, var(--ivory) 12%, transparent); }
-.site-nav[data-scrolled="true"] .site-nav-link[aria-current="page"] { background-color: color-mix(in srgb, var(--nav-accent) 22%, transparent); color: var(--nav-accent); }
-.site-nav[data-scrolled="true"] .site-nav-ext { border-color: var(--nav-accent); color: var(--nav-accent); background: transparent; }
-.site-nav[data-scrolled="true"] .site-nav-ext:hover { background-color: color-mix(in srgb, var(--nav-accent) 14%, transparent); border-color: var(--nav-accent); color: var(--nav-accent); }
-.site-nav[data-scrolled="true"] :is(.site-nav-logo, .site-nav-link, .site-nav-menu):focus-visible { outline-color: var(--ivory); }
-.site-nav-inner {
-  max-width: 1080px;
-  height: 68px;
-  margin: 0 auto;
-  padding: 0 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.site-nav-brand { display: flex; align-items: center; }
+.site-nav[data-scrolled="true"] .site-nav-brand { display: flex; align-items: center; }
 .site-nav-logo { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; }
 .bv-mark .wm { height: 20px; }
-/* "DEMOS" sits as a superscript beside the Beavle logo: Orbitron, terracotta, same look as the LITE badge. */
+/* "DEMOS" sits as a superscript beside the Beavle logo: Orbitron, terracotta, same look as the DEMO badge. */
 .site-nav-sub {
   display: none;
   align-self: flex-start;
@@ -76,7 +54,7 @@
 }
 @media (min-width: 640px) { .site-nav-sub:not(.is-module) { display: inline-block; } }
 
-/* Desktop nav buttons. Hidden on phones and tablets, where the menu button and drawer do the same job. */
+/* Desktop nav buttons. Hidden on phones and tablets, where the demo dropdown and back arrow do the same job. */
 .site-nav-links { display: none; align-items: center; gap: 4px; margin-left: auto; }
 .site-nav-link {
   display: inline-flex;
@@ -107,117 +85,117 @@
   .site-nav-sub { display: inline-block; }
   .site-nav-brand .site-nav-divider, .site-nav-brand .site-nav-badge { display: none; } /* the nav buttons show the current demo */
   .site-nav-links { display: flex; }
-  .site-nav-inner > .site-nav-menu { display: none; }
+  .site-nav-inner > .site-nav-back { display: none; } /* the "All demos" button does this job */
 }
 
-.site-nav-menu {
+.site-nav-logo:focus-visible, .site-footer a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* Demo switcher (phones and tablets): the module badge is a dropdown trigger listing every demo. */
+.site-nav-switch { position: relative; }
+.site-nav-switch-btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px 0 6px;
+  margin-left: -6px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 12px;
   background: transparent;
-  color: var(--charcoal);
+  color: inherit;
+  font: inherit;
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
-.site-nav-menu:hover { background-color: color-mix(in srgb, var(--charcoal) 8%, transparent); }
-.site-nav-menu:focus-visible, .site-nav-logo:focus-visible, .site-drawer a:focus-visible, .site-footer a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.site-nav-switch-btn:hover { background-color: color-mix(in srgb, currentColor 8%, transparent); }
+.site-nav-switch-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.site-nav[data-scrolled="true"] .site-nav-switch-btn:focus-visible { outline-color: var(--ivory); }
+.site-nav-switch-chev { flex: none; opacity: 0.7; transition: transform 0.2s ease; }
+.site-nav-switch-btn[aria-expanded="true"] .site-nav-switch-chev { transform: rotate(180deg); }
 
-/* Drawer: slides in over a dimmed page. Panel is the demo's ivory, not a second colour scheme. */
-.site-drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  display: flex;
-  justify-content: flex-end;
-  background: color-mix(in srgb, var(--charcoal) 40%, transparent);
-  animation: site-drawer-fade 240ms ease-out both;
-}
-.site-drawer {
-  width: 100%;
-  max-width: 420px;
-  height: 100%;
-  overflow-y: auto;
+/* The dropdown keeps its own ivory panel, so it reads the same whether the bar is ivory or charcoal. */
+.site-switch-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: -6px;
+  z-index: 30;
+  min-width: 260px;
   display: flex;
   flex-direction: column;
+  gap: 2px;
+  padding: 6px;
   background: var(--ivory);
   color: var(--charcoal);
-  box-shadow: inset 1px 0 0 var(--line);
-  animation: site-drawer-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px -12px rgba(0, 0, 0, 0.35);
+  transform-origin: top left;
+  animation: site-switch-in 160ms ease-out both;
 }
-.site-drawer-top {
-  flex: none;
-  height: 69px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 20px;
-  border-bottom: 1px solid var(--line);
-}
-.site-drawer-top .bv-mark .wm { height: 20px; }
-.site-drawer-nav { display: flex; flex-direction: column; gap: 4px; padding: 16px 12px 24px; }
-.site-drawer-row {
+.site-switch-row {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 60px;
-  padding: 0 14px;
-  border-radius: 14px;
+  min-height: 52px;
+  padding: 0 12px;
+  border-radius: 12px;
   color: var(--charcoal);
   text-decoration: none;
   font-size: 17px;
-  font-weight: 600;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease;
 }
-.site-drawer-row:hover { background-color: color-mix(in srgb, var(--charcoal) 6%, transparent); }
-.site-drawer-row[aria-current="page"] { background-color: color-mix(in srgb, var(--terracotta) 10%, transparent); }
-.site-drawer-row[aria-current="page"]::before {
+.site-switch-row:hover { background-color: color-mix(in srgb, var(--charcoal) 6%, transparent); }
+.site-switch-row:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+.site-switch-row[aria-current="page"] { background-color: color-mix(in srgb, var(--terracotta) 10%, transparent); }
+.site-switch-row[aria-current="page"]::before {
   content: "";
   position: absolute;
   left: 0;
-  top: 14px;
-  bottom: 14px;
+  top: 12px;
+  bottom: 12px;
   width: 3px;
   border-radius: 0 3px 3px 0;
   background: var(--terracotta);
 }
-.site-drawer-chev { flex: none; color: var(--muted); transition: transform 0.15s ease, color 0.15s ease; }
-.site-drawer-row:hover .site-drawer-chev { color: var(--terracotta); transform: translateX(2px); }
-.site-drawer-row[aria-current="page"] .site-drawer-chev { color: var(--terracotta); }
-.site-drawer-wm .wm { height: 22px; }
-.site-drawer-wm .lite-sup { font-size: 10px; margin-top: -0.1em; }
-.site-drawer-tag { font-size: var(--fs-small); color: var(--muted); }
-.site-drawer-foot { margin-top: auto; padding: 20px; border-top: 1px solid var(--line); }
-.site-drawer-back {
-  display: flex;
+.site-switch-wm .mod-badge { font-size: 17px; }
+.site-switch-wm .wm { height: 22px; }
+.site-switch-wm .lite-sup { font-size: 10px; margin-top: -0.1em; }
+.site-switch-chev { flex: none; color: var(--muted); }
+.site-switch-row[aria-current="page"] .site-switch-chev { color: var(--terracotta); }
+
+/* Back to the demos home. Demo pages only; terracotta outline like the other back controls. */
+.site-nav-back {
+  flex: none;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 48px;
-  border: 1px solid var(--line);
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--terracotta);
   border-radius: 999px;
-  font-size: var(--fs-small);
-  font-weight: 600;
-  color: var(--charcoal);
+  color: var(--terracotta);
+  background: transparent;
   text-decoration: none;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
-.site-drawer-back:hover { background-color: color-mix(in srgb, var(--charcoal) 6%, transparent); border-color: color-mix(in srgb, var(--charcoal) 35%, transparent); }
+.site-nav-back svg { transition: transform 0.15s ease; }
+.site-nav-back:hover { background-color: color-mix(in srgb, var(--terracotta) 10%, transparent); border-color: var(--terracotta-dark); color: var(--terracotta-dark); }
+.site-nav-back:hover svg { transform: translateX(-2px); }
+.site-nav-back:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+.site-nav[data-scrolled="true"] .site-nav-back { border-color: var(--nav-accent); color: var(--nav-accent); }
+.site-nav[data-scrolled="true"] .site-nav-back:hover { background-color: color-mix(in srgb, var(--nav-accent) 14%, transparent); }
+.site-nav[data-scrolled="true"] .site-nav-back:focus-visible { outline-color: var(--ivory); }
 
-@keyframes site-drawer-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
-@keyframes site-drawer-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes site-switch-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .site-nav { transition: none; }
-  .site-drawer-backdrop, .site-drawer { animation: none; }
-  .site-drawer-row, .site-drawer-chev { transition: none; }
+  .site-switch-menu { animation: none; }
+  .site-nav-switch-chev, .site-nav-back svg, .site-switch-row { transition: none; }
 }
 
-/* Footer: the same three columns as the drawer, under the router page. */
+/* Footer: under the router page. */
 .site-footer { background: var(--surface); border-top: 1px solid var(--line); color: var(--charcoal); }
 .site-footer-inner { max-width: 1080px; margin: 0 auto; padding: 40px 20px 32px; }
 .site-footer-brand .wm { height: 20px; }
@@ -230,11 +208,11 @@
 .site-footer li a .wm { height: 0.9em; }
 .site-footer-note { margin: 32px 0 0; padding-top: 20px; border-top: 1px solid var(--line); font-size: var(--fs-small); color: var(--muted); }
 
-/* Orbitron, bundled locally (SIL Open Font License). Used only for the LITE superscript. */
+/* Orbitron, bundled locally (SIL Open Font License). Used only for the DEMO superscript. */
 @font-face { font-family: "Orbitron"; src: url("./fonts/orbitron/orbitron-latin-500-normal.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
 @font-face { font-family: "Orbitron"; src: url("./fonts/orbitron/orbitron-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
 
-/* Module badge: wordmark with LITE as a superscript. */
+/* Module badge: wordmark with DEMO as a superscript. */
 .mod-badge { display: inline-flex; align-items: flex-start; gap: 0.2em; white-space: nowrap; color: inherit; }
 .mod-badge .wm { height: 0.8em; }
 .lite-sup {
@@ -251,8 +229,15 @@
 .site-nav-badge { display: inline-flex; align-items: center; font-size: 17px; color: var(--charcoal); }
 .site-nav-badge .wm-wrap { line-height: 1; }
 .site-nav-brand { gap: 0; }
-@media (max-width: 420px) { .site-nav-divider { margin: 0 10px; } .site-nav-badge { font-size: 15px; } }
-.site-drawer-wm .mod-badge { font-size: 17px; }
+@media (max-width: 420px) {
+  .site-nav-inner { padding: 0 14px; gap: 8px; }
+  .bv-mark .wm { height: 16px; }
+  .site-nav-divider { margin: 0 8px; }
+  .site-nav-badge { font-size: 15px; }
+  .site-nav-badge .lite-sup { font-size: 10px; }
+  .site-nav-switch-btn { gap: 3px; padding: 0 4px 0 4px; }
+  .site-nav-back { width: 40px; height: 40px; }
+}
 .dh-name .mod-badge { font-size: 28px; }
 .dh-name .mod-badge .wm { height: 0.85em; }
 

@@ -1,0 +1,68 @@
+{
+  "_meta": {
+    "domain": "homes",
+    "description": "HOMES portfolio scoring, land-search, and funding-simulation tuning constants."
+  },
+  "ranking": {
+    "lowConfidenceThreshold": 2,
+    "lowConfidencePenalty": 0.7,
+    "proxyRentYieldOfSalePrice": 0.08
+  },
+  "portfolioScoring": {
+    "riskAversionMultipliers": {
+      "aggressive": 0.5,
+      "balanced": 3,
+      "conservative": 15
+    },
+    "tierMaxDistricts": {
+      "aggressive": 1,
+      "balanced": 3,
+      "conservative": 5
+    },
+    "tierMinTailWeight": {
+      "balanced": 0.05,
+      "conservative": 0.05
+    },
+    "clusterSizeRange": {
+      "balanced": [
+        2,
+        3
+      ],
+      "conservative": [
+        4,
+        5
+      ]
+    },
+    "clusterMinOptions": 4,
+    "clusterCandidatePool": 6,
+    "minSearchSqm": 300,
+    "searchIterations": 150,
+    "minLandSizeSqmByDistrict": {
+      "maitama": 1000,
+      "asokoro": 1000,
+      "ikoyi": 1000,
+      "vi": 1000,
+      "guzape": 700,
+      "gra_ph": 700,
+      "kado": 500,
+      "wuye": 500,
+      "jabi": 500
+    },
+    "softLandShareCap": 0.45,
+    "landSharePenaltyWeight": 0.4,
+    "softOverrunCap": 0.15,
+    "overrunPenaltyWeight": 0.3,
+    "landAppetiteWeight": 0.15,
+    "capitalAppetiteRampLoUsd": 250000,
+    "capitalAppetiteRampHiUsd": 400000
+  },
+  "fundingSimulation": {
+    "capitalInflowMonth1Share": 0.3,
+    "boqAllocation": {
+      "building": 0.8,
+      "professionalFees": 0.05,
+      "externalWorks": 0.1,
+      "contingency": 0.05
+    }
+  }
+}

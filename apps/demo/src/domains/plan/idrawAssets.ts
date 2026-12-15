@@ -3,5 +3,5 @@
 // The editor's JS and CSS are fingerprinted and cached for a year; the HTML page is revalidated every visit.
 export const IDRAW_FRAME_SRC = "/idraw/dist/index.html";
 export const IDRAW_MOBILE_FRAME_SRC = "/idraw/dist/index.html?embed=mobile";
-export const IDRAW_JS = "/idraw/dist/idraw.c4ea9ce35c.js";
+export const IDRAW_JS = "/idraw/dist/idraw.c1fae48c4e.js";
 export const IDRAW_CSS = "/idraw/dist/idraw.ab98d0dc62.css";

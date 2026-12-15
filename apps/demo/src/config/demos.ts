@@ -1,4 +1,4 @@
-// The demo registry. The router page (src/app/page.tsx) renders one card per entry, and the shared navbar's drawer lists them too.
+// The demo registry. The router page (src/app/page.tsx) renders one card per entry, and the shared navbar's demo dropdown lists them too.
 // Add a demo here and it appears on both.
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.beavle.com").replace(/\/$/, "");
 
@@ -19,7 +19,7 @@ export type DemoDef = {
 export const DEMOS: DemoDef[] = [
   {
     slug: "idraw",
-    name: "iDRAW Lite",
+    name: "iDRAW Demo",
     wordmark: "iDRAW",
     code: "01 // DESIGN & DRAFTING",
     blurb: "Shape a 2-bedroom bungalow in a few taps.",
@@ -29,7 +29,7 @@ export const DEMOS: DemoDef[] = [
   },
   {
     slug: "estimos",
-    name: "EstimOS Lite",
+    name: "EstimOS Demo",
     wordmark: "EstimOS",
     code: "02 // BOQ & ESTIMATION",
     blurb: "See what a bungalow, duplex or fence costs to build in Abuja or Lagos.",
@@ -39,7 +39,7 @@ export const DEMOS: DemoDef[] = [
   },
   {
     slug: "loc8d",
-    name: "LOC8d Lite",
+    name: "LOC8d Demo",
     wordmark: "LOC8d",
     code: "03 // CORRIDOR & DISTRICT",
     blurb: "Enter a budget and see how far it builds in Abuja or Lagos.",

@@ -29,12 +29,12 @@ export function BeavleMark() {
   );
 }
 
-// A module's wordmark with the LITE superscript in Orbitron. Used wherever a module is named: the navbar, cards, drawer and headings.
+// A module's wordmark with the DEMO superscript in Orbitron. Used wherever a module is named: the navbar, cards, dropdown and headings.
 export function ModuleBadge({ name }: { name: WordmarkName }) {
   return (
     <span className="mod-badge">
       <ModuleWordmark name={name} />
-      <sup className="lite-sup" aria-hidden="true">LITE</sup>
+      <sup className="lite-sup" aria-hidden="true">DEMO</sup>
     </span>
   );
 }

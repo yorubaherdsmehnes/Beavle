@@ -4,7 +4,7 @@ import { NCID_DATA, NCID_INDICATORS } from "./data";
 // Land fraction anchors and percentile interpolation, as in Homes' deriveLandCost.
 const ANCHORS = { Abuja: { low: 0.158, high: 0.35 }, Lagos: { low: 0.069, high: 0.35 } };
 const SKIP = ["banana_island", "lugbe_airport_road"];
-const STAGES = [["Foundation", 0.16], ["Walls and frame", 0.24], ["Roof", 0.18], ["Plumbing and wiring", 0.17], ["Finishes", 0.25]] as const;
+const STAGES = [["Foundation", 0.16], ["Walls & frame", 0.24], ["Roof", 0.18], ["Plumbing & wiring", 0.17], ["Finishes", 0.25]] as const;
 const ind = (id: string): number | undefined => NCID_INDICATORS.find((i) => i.id === id)?.nigeria;
 
 function landFor(city: LiteCity) {

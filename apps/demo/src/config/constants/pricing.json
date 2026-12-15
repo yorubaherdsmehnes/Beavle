@@ -1,0 +1,74 @@
+{
+  "_meta": {
+    "domain": "pricing",
+    "description": "Subscription tiers (Starter, Enthusiast, Pro, WaVES) and checkout prices."
+  },
+  "rankedTiers": [
+    {
+      "id": "starter",
+      "rank": 0,
+      "priceNaira": 0,
+      "displayName": "Starter"
+    },
+    {
+      "id": "enthusiast",
+      "rank": 1,
+      "priceNaira": 25000,
+      "displayName": "Enthusiast"
+    },
+    {
+      "id": "pro",
+      "rank": 2,
+      "priceNaira": 40000,
+      "displayName": "Pro"
+    },
+    {
+      "id": "waves_basic",
+      "rank": 3,
+      "priceNaira": 75000,
+      "displayName": "WaVES Basic"
+    },
+    {
+      "id": "waves_team",
+      "rank": 4,
+      "priceNaira": 150000,
+      "displayName": "WaVES Team"
+    },
+    {
+      "id": "waves_enterprise",
+      "rank": 5,
+      "priceNaira": null,
+      "displayName": "WaVES Enterprise"
+    }
+  ],
+  "bundles": {
+    "marketerCommissionRate": 0.4,
+    "list": [
+      {
+        "id": "200",
+        "priceNaira": 200,
+        "games": 1
+      },
+      {
+        "id": "500",
+        "priceNaira": 500,
+        "games": 3
+      },
+      {
+        "id": "1000",
+        "priceNaira": 1000,
+        "games": 10
+      },
+      {
+        "id": "2000",
+        "priceNaira": 2000,
+        "games": 25
+      }
+    ]
+  },
+  "billing": {
+    "freeAllowancePerMonth": 3,
+    "unlimitedPlaysRank": 2,
+    "studentCreditAmount": 10
+  }
+}

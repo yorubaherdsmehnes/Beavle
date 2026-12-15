@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import "./estimos.css";
 
 export const metadata: Metadata = {
-  title: "EstimOS Lite",
+  title: "EstimOS Demo",
   description: "Pick a building, set its size, state and finish, and get a materials and labour estimate. A scaled-down EstimOS.",
   robots: { index: false, follow: false },
 };

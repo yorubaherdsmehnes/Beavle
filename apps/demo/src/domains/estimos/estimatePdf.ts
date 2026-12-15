@@ -3,37 +3,37 @@ import type { EstimateData } from "@/domains/estimos/estimateData";
 
 export type PdfFact = [string, string];
 
-type RGB = [number, number, number];
+export type RGB = [number, number, number];
 
-const CHARCOAL: RGB = [48, 52, 56];
-const MUTED: RGB = [98, 103, 108];
-const SOFT: RGB = [150, 154, 158];
-const TEAL: RGB = [30, 106, 102];
-const TEAL_LIGHT: RGB = [196, 226, 222];
-const TERRACOTTA: RGB = [176, 83, 58];
-const ROSE: RGB = [226, 149, 125];
-const LINE: RGB = [230, 222, 208];
-const IVORY: RGB = [250, 246, 236];
-const WHITE: RGB = [255, 255, 255];
+export const CHARCOAL: RGB = [48, 52, 56];
+export const MUTED: RGB = [98, 103, 108];
+export const SOFT: RGB = [150, 154, 158];
+export const TEAL: RGB = [30, 106, 102];
+export const TEAL_LIGHT: RGB = [196, 226, 222];
+export const TERRACOTTA: RGB = [176, 83, 58];
+export const ROSE: RGB = [226, 149, 125];
+export const LINE: RGB = [230, 222, 208];
+export const IVORY: RGB = [250, 246, 236];
+export const WHITE: RGB = [255, 255, 255];
 
 // A4 portrait, millimetres.
-const W = 210;
-const M = 18;
-const R = W - M;
-const BAND_H = 26;
-const FOOT_Y = 282;
+export const W = 210;
+export const M = 18;
+export const R = W - M;
+export const BAND_H = 26;
+export const FOOT_Y = 282;
 const PAGES = 4; // the summary, then three blurred pages that tease the full report
 
 const money = (cur: string, n: number) => `${cur} ${Math.round(n).toLocaleString("en-US")}`;
 const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 100) : 0);
-const rgbCss = (c: RGB) => `rgb(${c[0]},${c[1]},${c[2]})`;
-const hex = (c: RGB) => "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
+export const rgbCss = (c: RGB) => `rgb(${c[0]},${c[1]},${c[2]})`;
+export const hex = (c: RGB) => "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
 
 /**
  * Draws an SVG file from /public into the PDF, rasterised at about 600 dpi on a transparent canvas (an <img> of the SVG,
  * recoloured). Returns false if it could not, and the caller then draws plain text instead.
  */
-async function drawSvg(doc: jsPDF, url: string, color: RGB, x: number, y: number, w: number, h: number): Promise<boolean> {
+export async function drawSvg(doc: jsPDF, url: string, color: RGB, x: number, y: number, w: number, h: number): Promise<boolean> {
   try {
     const res = await fetch(url);
     if (!res.ok) return false;
@@ -125,9 +125,9 @@ function drawFooter(doc: jsPDF, page: number) {
 
 /* ---------- Blurred teaser pages ---------- */
 
-const PX_PER_MM = 5;
+export const PX_PER_MM = 5;
 
-function rng(seed: number) {
+export function rng(seed: number) {
   let s = seed >>> 0;
   return () => {
     s = (s * 1664525 + 1013904223) >>> 0;
@@ -136,7 +136,7 @@ function rng(seed: number) {
 }
 
 /** Separable box blur, three passes (close to a gaussian). Pure JS so it looks the same in every browser. */
-function blur(ctx: CanvasRenderingContext2D, w: number, h: number, radius: number) {
+export function blur(ctx: CanvasRenderingContext2D, w: number, h: number, radius: number) {
   const img = ctx.getImageData(0, 0, w, h);
   const src = img.data;
   const tmp = new Uint8ClampedArray(src.length);
