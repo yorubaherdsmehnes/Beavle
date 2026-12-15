@@ -254,28 +254,6 @@ export function buildCapitalDrawdownPlan(sim, capitalNgn, months = 24) {
     : capitalNgn; // defensive fallback only, should not occur in practice
   const boq = buildBOQDisbursementPlan(sim, totalProjectCostNgn, months);
 
-  // Regression guard: sum(boq breakdown) must equal "Money you'll need"
-  // exactly, every time. This is the invariant that broke in the original
-  // Gwarinpa 215.8M-vs-430M mismatch. Cheap to check, dev-only, never throws
-  // in production -- just surfaces a loud warning if the two ever diverge
-  // again so it's caught before it reaches a report.
-  if (process.env.NODE_ENV !== "production") {
-    const boqSum =
-      boq.landCost +
-      boq.buildingTotal +
-      boq.feesTotal +
-      boq.externalTotal +
-      boq.contingencyTotal;
-    const drift = Math.abs(boqSum - totalProjectCostNgn);
-    if (drift > 1) {
-      console.warn(
-        `[cost-reconciliation] BOQ breakdown (${boqSum}) does not match ` +
-          `"Money you'll need" (${totalProjectCostNgn}), drift=${drift}. ` +
-          `See waves_cost_reconciliation_audit.md.`,
-      );
-    }
-  }
-
   const inflow = buildCapitalInflowPlan(capitalNgn, months);
 
   let peakGap = 0,

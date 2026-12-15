@@ -1,3 +1,4 @@
+import { publicError } from "@/lib/errors/client";
 import { formatKobo } from "@/domains/siteos/money";
 
 export type DemoStatusChipLabel =
@@ -464,7 +465,7 @@ export function adaptWorkspace(raw: RawDemoWorkspaceResponse): AdaptedWorkspace 
     nextStep,
     allStagesCertifiedAndPaid,
     scriptStep: raw.demo?.scriptStep ?? 0,
-    runnerError: raw.demo?.runnerError ?? null,
+    runnerError: raw.demo?.runnerError ? publicError(raw.demo.runnerError, "siteos/runner") : null,
     expiresAt: raw.demo?.expiresAt ?? "",
   };
 }

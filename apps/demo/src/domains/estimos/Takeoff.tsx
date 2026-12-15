@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Minus, Plus } from "lucide-react";
-import { fmt, practicalRoundStep, type LabourRow, type MaterialRow } from "@/domains/estimos/engine/boqEngine";
+import type { LabourRow, MaterialRow } from "@/lib/engine/boqTypes";
+import { fmt, practicalRoundStep } from "@/lib/engine/units";
 
 // The Materials and Labour takeoffs on the Quantities step. The step itself only shows one summary card for each
 // (TakeoffCard); tapping a card opens that takeoff on its own (TakeoffView) so the main page stays short.
@@ -241,7 +242,7 @@ export function labourPages(
         extra={n === LABOUR_PAGES.length - 1 && sup && (
           <li className="est-line">
             <span className="n">{shortName(sup.id, sup.name)}<small>5% of build cost</small></span>
-            <strong className="est-line-cost">{fmt(sup.cost)}</strong>
+            <strong className="est-line-cost">{fmt(sup.cost ?? 0)}</strong>
           </li>
         )}
       />

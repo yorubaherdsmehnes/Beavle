@@ -4,6 +4,7 @@
 // expanded detail: capital drawdown chart, BOQ donut, funding strategy
 // notes, and the PDF/share action buttons. Fed via the `cardCtx` bag
 // built in DistrictCard.tsx.
+import { publicError } from "@/lib/errors/client";
 import { useState, useRef, useEffect } from "react";
 import { AlertTriangle } from "lucide-react";
 import { ChartBuildingLoader } from "../engine/HomesEngine.Skeletons";
@@ -830,14 +831,14 @@ export default function DistrictCardDetailBottom({ ctx }) {
                       });
                       exportRatingPrompt.notifyExport("homes");
                     } catch (err) {
-                      console.error(err);
+                      const errorText = publicError(err, "homes/DistrictCardDetailBottom:pdf");
                       if (pushToast) {
                         pushToast(
-                          "Couldn't generate the PDF, please try again.",
+                          errorText,
                           "warn",
                         );
                       } else {
-                        alert("Couldn't generate the PDF, please try again.");
+                        alert(errorText);
                       }
                     } finally {
                       setPdfGenerating(false);

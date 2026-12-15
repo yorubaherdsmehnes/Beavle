@@ -38,10 +38,6 @@ export function getBrowserSupabaseClient(): SupabaseClient {
   if (MOCK_MODE) {
     if (!cachedMockClient) {
       cachedMockClient = createMockSupabaseClient();
-      console.info(
-        "%c[demo mode] Using the offline mock Supabase client, no network calls, no real accounts.",
-        "color: #b87333; font-weight: bold;",
-      );
     }
     // Shape-compatible with SupabaseClient for every call site in this app;
     // cast because it isn't the *real* class the real client is.

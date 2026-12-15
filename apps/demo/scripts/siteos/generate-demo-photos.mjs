@@ -102,4 +102,4 @@ export const DEMO_PHOTO_MANIFEST: Record<string, DemoPhotoManifestItem> = ${JSON
 `;
 
 fs.writeFileSync(MANIFEST_PATH, manifestSource, "utf8");
-console.log(`Generated ${entries.length} demo photos and manifest at ${MANIFEST_PATH}`);
+process.stdout.write(`Generated ${entries.length} demo photos and manifest at ${MANIFEST_PATH}\n`);

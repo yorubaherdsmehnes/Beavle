@@ -35,6 +35,7 @@
 // context) immediately instead of waiting for the token's natural
 // refresh (up to an hour later).
 
+import { publicError, reportError } from "@/lib/errors/client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getBrowserSupabaseClient } from "@/lib/supabase/client";
 import { useUser } from "./useUser";
@@ -157,10 +158,7 @@ export function useUserRole(): UseUserRoleResult {
           .then(async ({ error: upsertError }) => {
             if (!isMounted) return;
             if (upsertError) {
-              console.error(
-                "useUserRole: failed to migrate session role:",
-                upsertError.message,
-              );
+              reportError(upsertError, "hooks/useUserHooks:failed to migrate session role");
               setRoleState(null);
               setProfileLoaded(true);
               return;
@@ -174,10 +172,7 @@ export function useUserRole(): UseUserRoleResult {
             const { error: refreshError } =
               await supabase.auth.refreshSession();
             if (refreshError) {
-              console.error(
-                "useUserRole: refreshSession() after migration failed:",
-                refreshError.message,
-              );
+              reportError(refreshError, "hooks/useUserHooks:refreshSession() after migration failed");
             }
           });
         return () => {
@@ -198,10 +193,7 @@ export function useUserRole(): UseUserRoleResult {
         .then(({ data, error: selectError }) => {
           if (!isMounted) return;
           if (selectError) {
-            console.error(
-              "useUserRole: fallback profiles.role read failed:",
-              selectError.message,
-            );
+            reportError(selectError, "hooks/useUserHooks:fallback profiles.role read failed");
             setRoleState(null);
             setProfileLoaded(true);
             return;
@@ -251,7 +243,7 @@ export function useUserRole(): UseUserRoleResult {
         .upsert({ id: user.id, role: next }, { onConflict: "id" })
         .then(async ({ error }) => {
           if (error) {
-            console.error("useUserRole: failed to persist role:", error.message);
+            reportError(error, "hooks/useUserHooks:failed to persist role");
             // The write never went through, so there's nothing for the
             // sync effect to wait on, clear the pending flag rather than
             // leaving it stuck holding an optimistic value that the
@@ -265,10 +257,7 @@ export function useUserRole(): UseUserRoleResult {
           // to an hour later.
           const { error: refreshError } = await supabase.auth.refreshSession();
           if (refreshError) {
-            console.error(
-              "useUserRole: refreshSession() after role change failed:",
-              refreshError.message,
-            );
+            reportError(refreshError, "hooks/useUserHooks:refreshSession() after role change failed");
           }
         });
     },
@@ -343,8 +332,7 @@ export function useOnboardingStatus(): UseOnboardingStatusResult {
       .then(({ data, error: selectError }) => {
         if (!isMounted) return;
         if (selectError) {
-          console.error("useOnboardingStatus: failed to read onboarded_at:", selectError.message);
-          setError(selectError.message);
+          setError(publicError(selectError, "hooks/useUserHooks:onboarded_at read"));
           setProfileLoaded(true);
           return;
         }
@@ -381,7 +369,7 @@ export function useOnboardingStatus(): UseOnboardingStatusResult {
           { onConflict: "user_id" },
         );
         if (intakeError) {
-          console.error("useOnboardingStatus: failed to save intake:", intakeError.message);
+          reportError(intakeError, "hooks/useUserHooks:failed to save intake");
         }
       }
 
@@ -390,8 +378,7 @@ export function useOnboardingStatus(): UseOnboardingStatusResult {
         .upsert({ id: user.id, onboarded_at: new Date().toISOString() }, { onConflict: "id" });
 
       if (upsertError) {
-        console.error("useOnboardingStatus: failed to stamp onboarded_at:", upsertError.message);
-        setError(upsertError.message);
+        setError(publicError(upsertError, "hooks/useUserHooks:onboarded_at write"));
         return false;
       }
       setHasOnboarded(true);

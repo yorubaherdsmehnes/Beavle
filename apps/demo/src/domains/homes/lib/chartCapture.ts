@@ -13,6 +13,7 @@
 // in which case its bytes come back as undefined and
 // generateHomesCardReportPdf.ts falls back to its own vector-drawn version.
 
+import { reportError } from "@/lib/errors/client";
 const CAPTURE_SCALE = 2; // render at 2x CSS size for a crisp embed, not a blurry upscale
 
 async function captureSvgElementAsPng(
@@ -62,7 +63,7 @@ async function captureSvgElementAsPng(
     // Capture is a best-effort enhancement -- on any failure, return
     // undefined so the caller falls back to the hand-drawn vector chart
     // rather than blocking the whole PDF export.
-    console.warn("chartCapture: failed to capture chart, falling back to vector render", err);
+    reportError(err, "homes/chartCapture");
     return undefined;
   }
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { publicError } from "@/lib/errors/client";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { demoFetch } from "@/lib/siteos/demoApi";
 import Link from "next/link";
@@ -93,14 +94,14 @@ export default function TryProjectHomePage() {
       const res = await demoFetch("/api/try/workspace", { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrorMsg(data.error || "Could not load your demo project.");
+        setErrorMsg(publicError(data.error ?? `HTTP ${res.status}`, "siteos/project"));
         setLoading(false);
         return;
       }
       setWorkspace(adaptWorkspace(data as RawDemoWorkspaceResponse));
       setLoading(false);
-    } catch {
-      setErrorMsg("Weak signal or network issue while loading. Tap Retry.");
+    } catch (err) {
+      setErrorMsg(publicError(err, "siteos/project"));
       setLoading(false);
     }
   }, []);
@@ -135,9 +136,9 @@ export default function TryProjectHomePage() {
         body: JSON.stringify({ projectId: workspace?.projectId }),
       });
       router.push("/siteos");
-    } catch {
+    } catch (err) {
       setResetting(false);
-      setErrorMsg("Could not reset the demo right now. Please try again.");
+      setErrorMsg(publicError(err, "siteos/project"));
     }
   }
 

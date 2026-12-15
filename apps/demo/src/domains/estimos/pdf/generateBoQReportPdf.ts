@@ -35,6 +35,7 @@
 //      (or, absent an ad, the bottom-line text itself) closes out the
 //      last page instead.
 
+import { reportError } from "@/lib/errors/client";
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
 import {
   drawHeaderBand,
@@ -514,7 +515,7 @@ export async function generateBoQReportPdf(
       cursor = await drawSingleSponsoredAd(doc, cursor, regular, adCreative);
       adDrawnOnLastPage = true;
     } catch (err) {
-      console.error("Sponsored ad failed to render, skipping:", err);
+      reportError(err, "estimos/generateBoQReportPdf:ad");
     }
   }
 

@@ -22,6 +22,7 @@
 // only ever exist inside the encoded access_token string. Reading them
 // off `user.app_metadata` will silently and permanently return nothing,
 // even when the hook is enabled and running successfully.
+import { publicError, reportError } from "@/lib/errors/client";
 import {
   createContext,
   useContext,
@@ -62,36 +63,9 @@ export interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
-// Only warn once per page load, not once per getUser()/onAuthStateChange
-// firing, this is expected during rollout (hook not enabled yet in this
-// project, or a user's token predates the hook and hasn't refreshed) and
-// shouldn't spam the console every time auth state resolves.
-let hasWarnedMissingClaims = false;
-
-/** Client-side wrapper around the shared readClaims(): same decode, plus
- *  the dev-facing console warning, which only makes sense to log from the
- *  browser (AuthHydrator.tsx's server-side call doesn't need or want it). */
+/** Decodes the claims the sign-in hook put on the session; missing claims fall back to the free tier. */
 function readClaimsWithWarning(session: Session | null): DecodedClaims {
-  const claims = readClaims(session);
-  if (session && !hasWarnedMissingClaims) {
-    // readClaims() already defaults missing claims to isPro:false/tier:
-    // "free"/role:null, so there's no separate "hasIsPro" flag to check
-    // here, if this ever fires spuriously for a real pro/enterprise
-    // user, that means the hook itself isn't attaching claims, which is
-    // the scenario this warning exists to surface.
-    if (claims.tier === "free" && claims.role === null) {
-      hasWarnedMissingClaims = true;
-      console.warn(
-        "AuthProvider: JWT may be missing is_pro/tier/role app_metadata " +
-          "claims (or this user genuinely is free-tier with no role). " +
-          "Falling back to isPro: false, tier: 'free', role: null. " +
-          "Expected if the custom_access_token_hook isn't enabled yet in " +
-          "Supabase Dashboard → Authentication → Hooks, or if this " +
-          "session's token predates the hook and hasn't refreshed.",
-      );
-    }
-  }
-  return claims;
+  return readClaims(session);
 }
 
 export function AuthProvider({
@@ -130,7 +104,7 @@ export function AuthProvider({
     try {
       supabase = getBrowserSupabaseClient();
     } catch (err) {
-      console.warn("AuthProvider: Supabase not configured, continuing signed out.", err);
+      reportError(err, "core/auth/AuthProvider:supabase not configured");
       setUser(null);
       setClaims({ isPro: false, tier: "free", role: null });
       setLoading(false);
@@ -148,8 +122,7 @@ export function AuthProvider({
         // URL/key, revoked/orphaned session, etc.) should surface as
         // authError so the UI doesn't show a false "something went wrong".
         if (error && error.message !== "Auth session missing!") {
-          console.error("AuthProvider: getUser() failed:", error.message);
-          setAuthError(error.message);
+          setAuthError(publicError(error, "core/auth/AuthProvider:getUser"));
         }
         setUser(data.user ?? null);
         setLoading(false);
@@ -159,10 +132,7 @@ export function AuthProvider({
         // rather than resolving with {error}, without this it's an
         // unhandled rejection.
         if (!isMounted) return;
-        const message =
-          err instanceof Error ? err.message : "Failed to reach Supabase.";
-        console.error("AuthProvider: getUser() threw:", err);
-        setAuthError(message);
+        setAuthError(publicError(err, "core/auth/AuthProvider:getUser threw"));
         setUser(null);
         setClaims({ isPro: false, tier: "free", role: null });
         setLoading(false);

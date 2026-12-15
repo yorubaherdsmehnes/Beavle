@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 
 const MESSAGES: Record<string, string> = {
-  not_configured: "The market data service isn't configured for this deployment (set HOMES_WAVES_API_URL on the server).",
+  not_configured: "The market data service isn't configured for this deployment.",
   unreachable: "We couldn't reach the market data service just now.",
   invalid: "The market data service returned something we couldn't use.",
 };

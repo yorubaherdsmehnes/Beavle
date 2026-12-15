@@ -22,7 +22,7 @@ const srcHtmlPath = join(pub, "idraw", "idraw.html");
 const dist = join(pub, "idraw", "dist");
 const THREE_CDN = /^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js$/;
 
-if (!existsSync(srcHtmlPath)) { console.error("build-idraw: public/idraw/idraw.html not found, run from the project root."); process.exit(1); }
+if (!existsSync(srcHtmlPath)) { process.stderr.write("build-idraw: public/idraw/idraw.html not found, run from the project root.\n"); process.exit(1); }
 
 let esbuild = null;
 try { esbuild = await import("esbuild"); } catch { /* optional */ }
@@ -95,5 +95,5 @@ export const IDRAW_CSS = "/idraw/dist/${cssName}";
 writeFileSync(join(root, "src", "domains", "plan", "idrawAssets.ts"), ts);
 
 const kb = (s) => (Buffer.byteLength(s) / 1024).toFixed(0);
-console.log(`build-idraw: ${scripts.length} scripts -> ${jsName} (${kb(js)} KB), ${sheets.length} stylesheets -> ${cssName} (${kb(css)} KB)${esbuild ? ", minified" : ", not minified (npm i -D esbuild to enable)"}`);
-console.log(`build-idraw: ${readdirSync(dist).length} files in public/idraw/dist`);
+process.stdout.write(`build-idraw: ${scripts.length} scripts -> ${jsName} (${kb(js)} KB), ${sheets.length} stylesheets -> ${cssName} (${kb(css)} KB)${esbuild ? ", minified" : ", not minified (npm i -D esbuild to enable)"}` + "\n");
+process.stdout.write(`build-idraw: ${readdirSync(dist).length} files in public/idraw/dist` + "\n");

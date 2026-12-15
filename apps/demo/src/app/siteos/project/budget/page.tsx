@@ -1,5 +1,6 @@
 "use client";
 
+import { publicError } from "@/lib/errors/client";
 import React, { useCallback, useEffect, useState } from "react";
 import { demoFetch } from "@/lib/siteos/demoApi";
 import Link from "next/link";
@@ -32,14 +33,14 @@ export default function TryBudgetPage() {
       const res = await demoFetch("/api/try/workspace", { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrorMsg(data.error || "Could not load budget.");
+        setErrorMsg(publicError(data.error ?? `HTTP ${res.status}`, "siteos/project/budget"));
         setLoading(false);
         return;
       }
       setWorkspace(adaptWorkspace(data as RawDemoWorkspaceResponse));
       setLoading(false);
-    } catch {
-      setErrorMsg("Weak signal while loading budget. Tap Retry.");
+    } catch (err) {
+      setErrorMsg(publicError(err, "siteos/project/budget"));
       setLoading(false);
     }
   }, []);

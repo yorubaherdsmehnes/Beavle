@@ -1,64 +1,8 @@
+import { reportError } from "@/lib/errors/client";
 import { getBrowserSupabaseClient } from "@/lib/supabase/client";
 import type { EngineKey, SavedSessionRow, SavedSessionSummary } from "./types";
 import type { RunHistoryEntry } from "@/domains/reports/runHistoryLog";
 
-// ─── Error logging helper ───────────────────────────────────────────────
-//
-// Every fire-and-forget write in this file used to log
-// `{ message: error.message, code: error.code, details: error.details }`.
-// That assumes `error` is always a Supabase PostgrestError. When it isn't
-// -- a network-level fetch failure, a thrown DOMException, an aborted
-// request, anything supabase-js didn't wrap in that exact shape -- all
-// three properties come back `undefined`, and `console.error` (via
-// Next's overlay, which drops undefined keys when it renders the object)
-// prints an empty `{}` with the real cause thrown away. That's what
-// produced "Failed to log report export: {}" with no way to tell what
-// actually went wrong.
-//
-// describeSupabaseError() captures the PostgrestError fields when present
-// AND always falls back to the error's own message/name/stack (or a raw
-// JSON dump for anything stranger), so there's never a silent `{}` again.
-function describeSupabaseError(error: unknown): Record<string, unknown> {
-  const shaped = error as { message?: unknown; code?: unknown; details?: unknown; hint?: unknown } | null;
-
-  const known: Record<string, unknown> = {};
-  if (shaped && typeof shaped === "object") {
-    if (shaped.message !== undefined) known.message = shaped.message;
-    if (shaped.code !== undefined) known.code = shaped.code;
-    if (shaped.details !== undefined) known.details = shaped.details;
-    if (shaped.hint !== undefined) known.hint = shaped.hint;
-  }
-
-  // If none of the expected PostgrestError fields were present, this
-  // isn't the shape we assumed -- fall back to whatever the error
-  // actually is so the log line is never an empty object.
-  if (Object.keys(known).length === 0) {
-    if (error instanceof Error) {
-      known.name = error.name;
-      known.message = error.message;
-      if (error.stack) known.stack = error.stack;
-    } else if (error === null || error === undefined) {
-      known.raw = String(error);
-    } else {
-      let parsed: unknown;
-      try {
-        parsed = JSON.parse(JSON.stringify(error));
-      } catch {
-        parsed = undefined;
-      }
-      if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
-        known.raw = parsed;
-      } else {
-        // Nothing serializable came through (e.g. a plain object with only
-        // non-enumerable/symbol properties) -- say so explicitly rather
-        // than printing an uninformative "[object Object]".
-        known.raw = `non-serializable error (typeof ${typeof error}): ${String(error)}`;
-      }
-    }
-  }
-
-  return known;
-}
 
 export async function fetchEngineState(
   userId: string,
@@ -73,7 +17,7 @@ export async function fetchEngineState(
     .maybeSingle();
  
   if (error) {
-    console.error(`Failed to load persisted state for ${engineKey}:`, describeSupabaseError(error));
+    reportError(error, "engine-session:load persisted state for");
     return null;
   }
  
@@ -97,7 +41,7 @@ export async function writeEngineState(
   );
  
   if (error) {
-    console.error(`Failed to persist state for ${engineKey}:`, describeSupabaseError(error));
+    reportError(error, "engine-session:persist state for");
   }
 }
  
@@ -113,7 +57,7 @@ export async function deleteEngineState(
     .eq("engine_key", engineKey);
  
   if (error) {
-    console.error(`Failed to clear persisted state for ${engineKey}:`, describeSupabaseError(error));
+    reportError(error, "engine-session:clear persisted state for");
   }
 }
 
@@ -152,7 +96,7 @@ export async function listSavedSessions(
   const { data, error } = await query;
 
   if (error) {
-    console.error("Failed to list saved sessions:", describeSupabaseError(error));
+    reportError(error, "engine-session:list saved sessions");
     return [];
   }
 
@@ -170,7 +114,7 @@ export async function fetchSavedSession(id: string): Promise<SavedSessionRow | n
     .maybeSingle();
 
   if (error) {
-    console.error(`Failed to load saved session ${id}:`, describeSupabaseError(error));
+    reportError(error, "engine-session:load saved session");
     return null;
   }
 
@@ -194,7 +138,7 @@ export async function createSavedSession(
     .single();
 
   if (error) {
-    console.error(`Failed to save session for ${engineKey}:`, describeSupabaseError(error));
+    reportError(error, "engine-session:save session for");
     return null;
   }
 
@@ -216,7 +160,7 @@ export async function renameSavedSession(id: string, label: string): Promise<boo
     .eq("id", id);
 
   if (error) {
-    console.error(`Failed to rename saved session ${id}:`, describeSupabaseError(error));
+    reportError(error, "engine-session:rename saved session");
     return false;
   }
 
@@ -228,7 +172,7 @@ export async function deleteSavedSession(id: string): Promise<boolean> {
   const { error } = await supabase.from(SAVED_SESSIONS_TABLE).delete().eq("id", id);
 
   if (error) {
-    console.error(`Failed to delete saved session ${id}:`, describeSupabaseError(error));
+    reportError(error, "engine-session:delete saved session");
     return false;
   }
 
@@ -289,12 +233,7 @@ export async function logReportExport(
     .insert({ user_id: userId, kind, file_name: fileName, payload });
 
   if (error) {
-    console.error("Failed to log report export:", {
-      ...describeSupabaseError(error),
-      userId,
-      kind,
-      fileName,
-    });
+    reportError(error, "engine-session:log report export");
     return false;
   }
 
@@ -327,7 +266,7 @@ export async function persistEngineRun(
   });
 
   if (error) {
-    console.error(`Failed to persist run history for ${entry.engine}:`, describeSupabaseError(error));
+    reportError(error, "engine-session:persist run history for");
     return false;
   }
 
@@ -359,7 +298,7 @@ export async function logDataExport(
     .insert({ user_id: userId, format, file_name: fileName, row_count: rowCount ?? null });
 
   if (error) {
-    console.error("Failed to log data export:", describeSupabaseError(error));
+    reportError(error, "engine-session:log data export");
     return false;
   }
 
@@ -407,7 +346,7 @@ export async function logExportRating(
   });
 
   if (error) {
-    console.error("Failed to log export rating:", describeSupabaseError(error));
+    reportError(error, "engine-session:log export rating");
     return false;
   }
 
@@ -437,7 +376,7 @@ export async function getOwnAppRating(userId: string): Promise<AppRatingRow | nu
     .maybeSingle();
 
   if (error) {
-    console.error("Failed to load app rating:", describeSupabaseError(error));
+    reportError(error, "engine-session:load app rating");
     return null;
   }
 
@@ -457,7 +396,7 @@ export async function upsertAppRating(userId: string, rating: number, message: s
   );
 
   if (error) {
-    console.error("Failed to save app rating:", describeSupabaseError(error));
+    reportError(error, "engine-session:save app rating");
     return false;
   }
 
@@ -495,7 +434,7 @@ export async function logHomesShare(
   });
 
   if (error) {
-    console.error("Failed to log HOMES share:", describeSupabaseError(error));
+    reportError(error, "engine-session:log HOMES share");
     return false;
   }
 

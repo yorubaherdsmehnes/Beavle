@@ -17,6 +17,7 @@
 // already uses for the other PDF ad slots) — this function always
 // fetches if called, it doesn't know about tiers.
 
+import { reportError } from "@/lib/errors/client";
 import type { PdfAdCreative } from "./generateDistrictCardPdf";
 
 export async function fetchHomesPdfAd(): Promise<PdfAdCreative | null> {
@@ -50,7 +51,7 @@ export async function fetchHomesPdfAd(): Promise<PdfAdCreative | null> {
   } catch (err) {
     // A broken ad fetch should never block a report download — same
     // fail-open posture AdUnit uses (collapse to nothing, not an error).
-    console.error("fetchHomesPdfAd failed:", err);
+    reportError(err, "homes/fetchHomesPdfAd");
     return null;
   }
 }

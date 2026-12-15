@@ -72,11 +72,8 @@ function notify(event: string) {
   listeners.forEach((cb) => cb(event, session));
 }
 
-function unsupported(label: string) {
-  console.warn(
-    `[mockSupabaseClient] "${label}" isn't implemented in the offline mock yet. ` +
-      `Add it to mockSupabaseClient.ts if a component actually needs it.`,
-  );
+function unsupported(_label: string) {
+  // Not implemented in the offline mock; intentionally silent.
 }
 
 // ── Generic table storage ────────────────────────────────────────────────

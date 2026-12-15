@@ -3,6 +3,7 @@
 // Part of the HomesEngine module split. Section of the main HomesEngine
 // component's results view, fed via the `engineCtx` bag built in
 // HomesEngine.tsx.
+import { publicError } from "@/lib/errors/client";
 import { useState, useMemo, useEffect, useRef, useContext } from "react";
 import {
   MapPin, TrendingUp, ShieldCheck, AlertTriangle, ChevronDown, Info, Sun, Moon, ArrowRight,
@@ -215,14 +216,14 @@ export default function HomesEnginePortfolioSection({ ctx }) {
                               });
                             }
                           } catch (err) {
-                            console.error(err);
+                            const errorText = publicError(err, "homes/HomesEnginePortfolioSection:portfolio pdf");
                             if (pushToast) {
                               pushToast(
-                                "Couldn't generate the portfolio report, please try again.",
+                                errorText,
                                 "warn",
                               );
                             } else {
-                              alert("Couldn't generate the portfolio report, please try again.");
+                              alert(errorText);
                             }
                           } finally {
                             setPortfolioPdfGenerating(false);

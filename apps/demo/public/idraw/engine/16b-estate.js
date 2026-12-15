@@ -61,7 +61,7 @@
       CAR = grp; carState = 2;
       planKey = "";
       try { if (typeof draw === "function") draw(); } catch (e) {}
-    }).catch((e) => { carState = 3; console.error("car", e); });
+    }).catch((e) => { carState = 3; /* car model failed to load */ });
   }
   function build(T, o) {
     const { sc, M, b, cx, cz, ent, sun } = o;
@@ -474,7 +474,7 @@
         box: [tx0 - m, ty0 - m, tx1 + m, ty1 + m],
       };
     } catch (err) {
-      console.error("estate plan", err);
+      /* estate plan overlay skipped */
     }
     return planOut;
   }

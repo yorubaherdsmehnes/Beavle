@@ -1,5 +1,6 @@
 "use client";
 
+import { publicError } from "@/lib/errors/client";
 import React, { useCallback, useEffect, useState } from "react";
 import { demoFetch } from "@/lib/siteos/demoApi";
 import Link from "next/link";
@@ -40,14 +41,14 @@ export default function TryRecordPage() {
       const res = await demoFetch("/api/try/workspace", { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrorMsg(data.error || "Could not load the project record.");
+        setErrorMsg(publicError(data.error ?? `HTTP ${res.status}`, "siteos/project/record"));
         setLoading(false);
         return;
       }
       setWorkspace(adaptWorkspace(data as RawDemoWorkspaceResponse));
       setLoading(false);
-    } catch {
-      setErrorMsg("Weak signal while loading record. Tap Retry.");
+    } catch (err) {
+      setErrorMsg(publicError(err, "siteos/project/record"));
       setLoading(false);
     }
   }, []);
@@ -68,7 +69,7 @@ export default function TryRecordPage() {
       });
       const data = (await res.json().catch(() => ({}))) as TamperResponse & { error?: string };
       if (!res.ok) {
-        setErrorMsg(data.error || "Could not verify the record.");
+        setErrorMsg(publicError(data.error ?? `HTTP ${res.status}`, "siteos/project/record"));
         setChecking(false);
         return;
       }
@@ -80,8 +81,8 @@ export default function TryRecordPage() {
         );
       }
       setChecking(false);
-    } catch {
-      setErrorMsg("Network issue while verifying record.");
+    } catch (err) {
+      setErrorMsg(publicError(err, "siteos/project/record"));
       setChecking(false);
     }
   }
@@ -105,15 +106,13 @@ export default function TryRecordPage() {
       });
       const data = (await res.json().catch(() => ({}))) as TamperResponse & { error?: string };
       if (!res.ok) {
-        setErrorMsg(data.error || "Could not run the tamper demonstration.");
+        setErrorMsg(publicError(data.error ?? `HTTP ${res.status}`, "siteos/project/record"));
         setChecking(false);
         return;
       }
 
       if (!data.controlPassed) {
-        setErrorMsg(
-          "The control check on an untouched copy did not pass first, so the tamper demonstration was stopped.",
-        );
+        setErrorMsg(publicError("tamper control check did not pass", "siteos/project/record"));
         setChecking(false);
         return;
       }
@@ -127,8 +126,8 @@ export default function TryRecordPage() {
         `We changed one entry in a copy of the record. Verifying the copy fails at entry ${brokenSeq}. The real record is untouched. ${realStillOk}`,
       );
       setChecking(false);
-    } catch {
-      setErrorMsg("Network issue while running tamper demonstration.");
+    } catch (err) {
+      setErrorMsg(publicError(err, "siteos/project/record"));
       setChecking(false);
     }
   }

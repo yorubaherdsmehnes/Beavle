@@ -16,6 +16,7 @@
 // placement (see adTypes.ts's IMAGE_PLACEMENTS comment), and
 // share-card/route.tsx keeps drawing its own text credit for that slot.
 
+import { reportError } from "@/lib/errors/client";
 export interface PdfAdCreative {
   id: string;
   imageBytes: ArrayBuffer;
@@ -67,7 +68,7 @@ export async function fetchPdfAdCreative(
   } catch (err) {
     // A broken ad fetch should never block a report download — same
     // fail-open posture AdUnit/fetchHomesPdfAd use (collapse to nothing).
-    console.error(`fetchPdfAdCreative(${placement}) failed:`, err);
+    reportError(err, `shared/pdf/fetchPdfAdCreative:${placement}`);
     return null;
   }
 }

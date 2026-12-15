@@ -16,6 +16,7 @@
 // and Student are reached directly via /marketer/profile and
 // /student/profile now, not via this role/routing gate.
 
+import { reportError } from "@/lib/errors/client";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   getHighestLiveTier,
@@ -39,7 +40,7 @@ export async function getUserRole(
   const { data, error } = await supabase.from("entitlements").select("*").eq("user_id", userId);
 
   if (error) {
-    console.error("getUserRole: entitlements lookup failed:", error.message);
+    reportError(error, "core/access/getUserRole");
   }
 
   const rows = (data as EntitlementRow[] | null) ?? [];

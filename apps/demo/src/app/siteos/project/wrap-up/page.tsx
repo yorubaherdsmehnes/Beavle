@@ -1,5 +1,6 @@
 "use client";
 
+import { publicError } from "@/lib/errors/client";
 import React, { useCallback, useEffect, useState } from "react";
 import { demoFetch } from "@/lib/siteos/demoApi";
 import Link from "next/link";
@@ -27,14 +28,14 @@ export default function TryWrapUpPage() {
       const res = await demoFetch("/api/try/workspace", { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrorMsg(data.error || "Could not load wrap-up summary.");
+        setErrorMsg(publicError(data.error ?? `HTTP ${res.status}`, "siteos/project/wrap-up"));
         setLoading(false);
         return;
       }
       setWorkspace(adaptWorkspace(data as RawDemoWorkspaceResponse));
       setLoading(false);
-    } catch {
-      setErrorMsg("Weak signal while loading summary. Tap Retry.");
+    } catch (err) {
+      setErrorMsg(publicError(err, "siteos/project/wrap-up"));
       setLoading(false);
     }
   }, []);
@@ -52,9 +53,9 @@ export default function TryWrapUpPage() {
         body: JSON.stringify({ projectId: workspace?.projectId }),
       });
       router.push("/siteos/setup");
-    } catch {
+    } catch (err) {
       setResetting(false);
-      setErrorMsg("Could not start over right now.");
+      setErrorMsg(publicError(err, "siteos/project/wrap-up"));
     }
   }
 

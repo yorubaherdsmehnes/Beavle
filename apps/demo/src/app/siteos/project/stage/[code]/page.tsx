@@ -1,5 +1,6 @@
 "use client";
 
+import { publicError } from "@/lib/errors/client";
 import React, { useCallback, useEffect, useState } from "react";
 import { demoFetch } from "@/lib/siteos/demoApi";
 import Link from "next/link";
@@ -40,7 +41,7 @@ export default function TryStagePage() {
       const res = await demoFetch("/api/try/workspace", { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrorMsg(data.error || "Could not load stage details.");
+        setErrorMsg(publicError(data.error ?? `HTTP ${res.status}`, "siteos/project/stage/[code]"));
         setLoading(false);
         return;
       }
@@ -51,8 +52,8 @@ export default function TryStagePage() {
         setRaiseNairaInput(String(Math.round(st.stageTotalKobo / 100)));
       }
       setLoading(false);
-    } catch {
-      setErrorMsg("Weak signal while loading stage. Tap Retry.");
+    } catch (err) {
+      setErrorMsg(publicError(err, "siteos/project/stage/[code]"));
       setLoading(false);
     }
   }, [stageCode]);
@@ -77,14 +78,14 @@ export default function TryStagePage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrorMsg(data.error || "Action could not be completed.");
+        setErrorMsg(publicError(data.error ?? `HTTP ${res.status}`, "siteos/project/stage/[code]"));
         setBusy(false);
         return;
       }
       setFeedback(successMsg);
       router.push("/siteos/project");
-    } catch {
-      setErrorMsg("Network issue while saving. Tap to retry.");
+    } catch (err) {
+      setErrorMsg(publicError(err, "siteos/project/stage/[code]"));
       setBusy(false);
     }
   }

@@ -1,5 +1,6 @@
 "use client";
 
+import { publicError } from "@/lib/errors/client";
 import React, { useMemo, useState } from "react";
 import { demoFetch } from "@/lib/siteos/demoApi";
 import { useRouter } from "next/navigation";
@@ -69,13 +70,13 @@ export default function TrySetupPage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrorMsg(data.error || "Could not create your demo project. Please try again.");
+        setErrorMsg(publicError(data.error ?? `HTTP ${res.status}`, "siteos/setup"));
         setSubmitting(false);
         return;
       }
       router.push("/siteos/project");
-    } catch {
-      setErrorMsg("Network trouble while creating your project. Tap Create my project to retry.");
+    } catch (err) {
+      setErrorMsg(publicError(err, "siteos/setup"));
       setSubmitting(false);
     }
   }

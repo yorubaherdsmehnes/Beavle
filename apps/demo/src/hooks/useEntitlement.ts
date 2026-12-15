@@ -32,6 +32,7 @@
 // mount-time resume check) that a pending verification has been
 // decided.
 
+import { reportError } from "@/lib/errors/client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { getBrowserSupabaseClient } from "@/lib/supabase/client";
 import { useUser, refreshUserSession } from "./useUser";
@@ -81,11 +82,7 @@ export function useEntitlement(): UseEntitlementResult {
         .eq("status", "active");
 
       if (error) {
-        console.error("Failed to load entitlement detail:", {
-          message: error.message,
-          code: error.code,
-          details: error.details,
-        });
+        reportError(error, "hooks/useEntitlement:detail");
         return null;
       }
 
@@ -103,7 +100,7 @@ export function useEntitlement(): UseEntitlementResult {
       // Claim refresh failed (network blip, expired refresh token,
       // etc.), still worth trying the detail-row refetch below in
       // case the JWT was already current and only the row was stale.
-      console.error("useEntitlement: refreshEntitlement() session refresh failed:", error);
+      reportError(error, "hooks/useEntitlement:refresh");
     }
     if (user?.id) {
       await queryClient.invalidateQueries({ queryKey: ["entitlement-detail", user.id] });

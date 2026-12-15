@@ -39,6 +39,7 @@
 // rendered when the caller supplies `narrative` (see HomesEngine.tsx's
 // exportAssessmentPDF).
 
+import { reportError } from "@/lib/errors/client";
 import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
 import { buildPdfNarrative, NARRATIVE_HIGHLIGHT_MARKER } from "../lib/districtNarrator";
 import type { BuildAiPromptArgs } from "../lib/shareTextBuilders";
@@ -821,7 +822,7 @@ export async function generateHomesCardReportPdf(
     try {
       await drawPdfImageAd(doc, pages[pages.length - 1], fonts, args.adCreative);
     } catch (err) {
-      console.error("Homes PDF ad failed to render, skipping:", err);
+      reportError(err, "homes/generateDistrictCardPdf:ad");
     }
   }
 
@@ -858,7 +859,7 @@ export async function generateHomesClusterReportPdf(
     try {
       await drawPdfImageAd(doc, pages[pages.length - 1], fonts, adCreative);
     } catch (err) {
-      console.error("Homes PDF ad failed to render, skipping:", err);
+      reportError(err, "homes/generateDistrictCardPdf:ad");
     }
   }
 

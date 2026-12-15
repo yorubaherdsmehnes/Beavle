@@ -1,5 +1,6 @@
 "use client";
 
+import { publicError } from "@/lib/errors/client";
 import React, { useCallback, useEffect, useState } from "react";
 import { demoFetch } from "@/lib/siteos/demoApi";
 import Link from "next/link";
@@ -25,14 +26,14 @@ export default function TrySchedulePage() {
       const res = await demoFetch("/api/try/workspace", { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrorMsg(data.error || "Could not load schedule.");
+        setErrorMsg(publicError(data.error ?? `HTTP ${res.status}`, "siteos/project/schedule"));
         setLoading(false);
         return;
       }
       setWorkspace(adaptWorkspace(data as RawDemoWorkspaceResponse));
       setLoading(false);
-    } catch {
-      setErrorMsg("Weak signal while loading schedule. Tap Retry.");
+    } catch (err) {
+      setErrorMsg(publicError(err, "siteos/project/schedule"));
       setLoading(false);
     }
   }, []);
@@ -59,7 +60,7 @@ export default function TrySchedulePage() {
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setErrorMsg(data.error || "Could not add that holiday date.");
+        setErrorMsg(publicError(data.error ?? `HTTP ${res.status}`, "siteos/project/schedule"));
         setSaving(false);
         return;
       }
@@ -67,8 +68,8 @@ export default function TrySchedulePage() {
       setStatusMsg(`Holiday added (${data.holidayDate ?? "saved"}). Dates updated.`);
       await loadSchedule();
       setSaving(false);
-    } catch {
-      setErrorMsg("Network issue while saving holiday. Tap to retry.");
+    } catch (err) {
+      setErrorMsg(publicError(err, "siteos/project/schedule"));
       setSaving(false);
     }
   }

@@ -259,7 +259,7 @@
   const D0 = draw;
   window.draw = draw = function () {
     const out = D0.apply(this, arguments);
-    try { overlay(); sync(); } catch (err) { console.error('free-edit', err); }
+    try { overlay(); sync(); } catch (err) { /* overlay skipped */ }
     return out;
   };
 
