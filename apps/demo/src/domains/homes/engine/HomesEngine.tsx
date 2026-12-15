@@ -206,13 +206,10 @@ export default function HomesEngine() {
   const SKELETON_PHASE_MS_FULL = 4500;
   const SKELETON_PHASE_MS_LIGHT = 3200;
 
-  const runNow = (light) => {
+  // Animated status loader only (rotating phrases); no skeleton phase. Results appear as soon as the phrases finish.
+  const runNow = (light?: boolean) => {
     clearPhaseTimers();
     setInputsDirty(false);
-    // Roll fresh weighted + jittered per-phrase durations for this run, and
-    // drive the phase-transition timer off their actual sum, so "heavier"
-    // stages (Monte Carlo, scoring) really do hold the status screen longer
-    // than light ones, and no two runs tick at an identical cadence.
     const allPhrases = buildProcessingPhrases(city, districtCountForCity);
     const phrases = light ? allPhrases.slice(0, 4) : allPhrases;
     const durations = rollPhraseDurations(
@@ -221,22 +218,14 @@ export default function HomesEngine() {
     );
     setPhraseDurations(durations);
     const statusPhaseMs = durations.reduce((a, b) => a + b, 0);
-    const skeletonPhaseMs = light
-      ? SKELETON_PHASE_MS_LIGHT
-      : SKELETON_PHASE_MS_FULL;
     setProcessingPhase("status");
     phaseTimersRef.current.push(
       setTimeout(() => {
-        setProcessingPhase("skeleton");
-        phaseTimersRef.current.push(
-          setTimeout(() => {
-            setRan(true);
-            setExpandedIds([]);
-            setSelectedDistrictId(null);
-            setProcessingPhase("done");
-            setHasRunBefore(true);
-          }, skeletonPhaseMs),
-        );
+        setRan(true);
+        setExpandedIds([]);
+        setSelectedDistrictId(null);
+        setProcessingPhase("done");
+        setHasRunBefore(true);
       }, statusPhaseMs),
     );
   };

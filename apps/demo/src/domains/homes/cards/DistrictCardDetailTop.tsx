@@ -140,13 +140,15 @@ export default function DistrictCardDetailTop({ ctx }) {
                               position: "relative",
                               zIndex: 1,
                               display: "flex",
+                              flexDirection: "column",
                               alignItems: "center",
                               justifyContent: "center",
-                              gap: 6,
-                              fontSize: 14,
+                              gap: 1,
+                              fontSize: 15,
                               fontWeight: 600,
+                              lineHeight: 1.2,
                               fontFamily: "inherit",
-                              minHeight: 40,
+                              minHeight: 52,
                               padding: isMobile ? "8px 10px" : "8px 22px",
                               borderRadius: T.radius.pill,
                               cursor: "pointer",
@@ -163,14 +165,13 @@ export default function DistrictCardDetailTop({ ctx }) {
                               <span
                                 style={{
                                   fontSize: 14,
-                                  fontWeight: 700,
-                                  letterSpacing: 0.6,
-                                  textTransform: "uppercase",
-                                  opacity: isActive ? 0.75 : 0.55,
+                                  fontWeight: 400,
+                                  lineHeight: 1.2,
+                                  opacity: isActive ? 0.85 : 0.6,
                                   transition: "opacity 0.24s ease",
                                 }}
                               >
-                                Base
+                                Base case
                               </span>
                             )}
                           </button>

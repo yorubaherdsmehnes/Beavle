@@ -81,12 +81,7 @@ function DistrictCard({
     detailTimersRef.current.forEach(clearTimeout);
     detailTimersRef.current = [];
     if (expanded) {
-      // Short skeleton beat only (just enough for the Recharts mount to
-      // land off the animation's critical path), no artificial status text.
-      setDetailPhase("skeleton");
-      detailTimersRef.current.push(
-        setTimeout(() => setDetailPhase("done"), 380),
-      );
+      setDetailPhase("done");
     } else {
       setDetailPhase("idle");
     }

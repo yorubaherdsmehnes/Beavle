@@ -140,7 +140,10 @@
   top: calc(100% + 8px);
   left: -6px;
   z-index: 30;
-  min-width: 260px;
+  width: max-content;
+  min-width: 240px;
+  max-width: calc(100vw - 28px);
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -217,6 +220,11 @@
 .site-nav[data-scrolled="true"] .site-nav-back { border-color: var(--nav-accent); color: var(--nav-accent); }
 .site-nav[data-scrolled="true"] .site-nav-back:hover { background-color: color-mix(in srgb, var(--nav-accent) 14%, transparent); }
 .site-nav[data-scrolled="true"] .site-nav-back:focus-visible { outline-color: var(--ivory); }
+
+/* Phones: the menu becomes a full-width sheet under the bar, so it always lines up with the screen edges and never spills off the side. */
+@media (max-width: 639px) {
+  .site-switch-menu { position: fixed; top: 72px; left: 14px; right: 14px; width: auto; max-width: none; min-width: 0; transform-origin: top center; }
+}
 
 @keyframes site-switch-in { from { opacity: 0; transform: translateY(-4px) scale(0.98); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {

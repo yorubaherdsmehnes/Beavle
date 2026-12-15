@@ -8,16 +8,15 @@
 .dh-lede{margin:6px 0 0;font-size:var(--fs-body);color:var(--muted);max-width:32em}
 .dh-grid{display:grid;grid-template-columns:1fr;gap:20px}
 @media (min-width:760px){.dh-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}}
-/* Card: rounded, terracotta hairline, short accent tab on the top edge (the reference card). */
-.dh-card{--accent:var(--terracotta);min-width:0;position:relative;display:flex;flex-direction:column;padding:32px 28px 28px;background:color-mix(in srgb,var(--accent) 4%,var(--surface));border:1px solid var(--accent);border-radius:16px;box-shadow:0 1px 3px rgba(20,20,15,.05),0 10px 28px -14px rgba(20,20,15,.14);transition:transform .2s,box-shadow .2s}
-.dh-card::before{content:"";position:absolute;top:-1px;left:24px;width:56px;height:4px;border-radius:0 0 3px 3px;background:var(--accent)}
-.dh-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px -14px rgba(20,20,15,.22)}
+/* Card: flat and squared with a thick accent stripe down the left edge, so it reads as a demo ticket, not a module card. */
+.dh-card{--accent:var(--terracotta);min-width:0;position:relative;display:flex;flex-direction:column;padding:24px 24px 24px 28px;background:var(--surface);border:1px solid var(--line-strong);border-left:6px solid var(--accent);border-radius:4px;box-shadow:none;transition:transform .2s,box-shadow .2s}
+.dh-card:hover{transform:translateY(-2px);box-shadow:4px 4px 0 color-mix(in srgb,var(--accent) 28%,transparent)}
 .dh-name{margin:0;font-size:28px;line-height:1;color:var(--charcoal)}
 .dh-name .mod-badge{font-size:28px}
 .dh-name .mod-badge .wm{height:0.8em}
-.dh-blurb{margin:18px 0 0;font-size:var(--fs-body);line-height:1.45;color:var(--charcoal);min-height:2.9em}
-.dh-open{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:52px;margin-top:28px;border:2px solid var(--accent);border-radius:999px;background:transparent;color:var(--accent);font-weight:600;font-size:var(--fs-body);text-decoration:none;transition:background-color .2s,color .2s}
-.dh-open:hover{background:var(--accent);color:#fff}
+.dh-blurb{margin:16px 0 0;font-size:var(--fs-body);line-height:1.45;color:var(--charcoal);min-height:2.9em}
+.dh-open{display:flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:48px;margin-top:24px;padding:0 18px;border:2px solid var(--accent);border-radius:4px;background:var(--accent);color:#fff;font-weight:600;font-size:var(--fs-body);text-decoration:none;transition:background-color .2s,color .2s}
+.dh-open:hover{background:transparent;color:var(--accent)}
 /* Each module gets its own accent from the demo palette; the card tint, tab, border and button all follow it. */
 .dh-card[data-demo=idraw]{--accent:var(--teal)}
 .dh-card[data-demo=estimos]{--accent:var(--terracotta)}

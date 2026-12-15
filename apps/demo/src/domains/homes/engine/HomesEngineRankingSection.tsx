@@ -430,9 +430,9 @@ export default function HomesEngineRankingSection({ ctx }) {
                           }
                           style={{
                             display: "flex",
-                            alignItems: isMobile ? "center" : "flex-start",
-                            gap: 14,
-                            padding: isMobile ? "16px 0" : "13px 12px",
+                            alignItems: "center",
+                            gap: 16,
+                            padding: isMobile ? "18px 0" : "16px 16px",
                             borderRadius: T.radius.sm,
                             background: isMobile ? "transparent" : T.raised,
                             borderTop: `1px solid ${T.borderCard}`,
@@ -451,18 +451,18 @@ export default function HomesEngineRankingSection({ ctx }) {
                         >
                           <div
                             style={{
-                              width: 24,
-                              height: 24,
+                              width: 34,
+                              height: 34,
                               borderRadius: "50%",
-                              background: `${T.accent}14`,
+                              background: T.accent,
                               display: "flex",
                               alignItems: "center",
                               justifyContent: "center",
                               flexShrink: 0,
                               fontFamily: T.display,
                               fontWeight: 700,
-                              color: T.accent,
-                              fontSize: 14,
+                              color: T.accentOn || "#fff",
+                              fontSize: 16,
                             }}
                           >
                             {i + 1}
@@ -475,104 +475,41 @@ export default function HomesEngineRankingSection({ ctx }) {
                                 gap: 8,
                               }}
                             >
-                              <ConfidenceDot derived={entry.derived} />
                               <div
                                 style={{
-                                  fontSize: 17,
+                                  fontSize: 19,
                                   fontWeight: 700,
                                   color: T.pri,
                                   fontFamily: T.display,
-                                  letterSpacing: "-0.005em",
+                                  letterSpacing: "-0.01em",
                                 }}
                               >
                                 {entry.district.name}
                               </div>
+                              <ConfidenceDot derived={entry.derived} />
                             </div>
                             <div
                               style={{
                                 display: "flex",
                                 flexWrap: "wrap",
-                                gap: 8,
+                                gap: 10,
+                                alignItems: "center",
                                 marginTop: 6,
                                 minHeight: 18,
                               }}
                             >
-                              {entry.appearances.map((a) => {
-                                const tooltipKey = `${entry.id}:${a.mode}`;
-                                const isOpen = openBadgeTooltip === tooltipKey;
+                              {(() => {
+                                const ranks = entry.appearances.map((a) => a.rank);
+                                const best = Math.min(...ranks);
+                                const n = ranks.length;
                                 return (
-                                  <span
-                                    key={a.mode}
-                                    style={{
-                                      position: "relative",
-                                      display: "inline-flex",
-                                    }}
-                                  >
-                                    <span
-                                      onClick={
-                                        isMobile
-                                          ? (e) => {
-                                              e.stopPropagation();
-                                              setOpenBadgeTooltip(
-                                                isOpen ? null : tooltipKey,
-                                              );
-                                            }
-                                          : undefined
-                                      }
-                                      style={{
-                                        fontSize: isMobile ? 14 : 14,
-                                        fontFamily: T.display,
-                                        fontWeight: 600,
-                                        color: a.color,
-                                        background: "transparent",
-                                        display: "inline-flex",
-                                        alignItems: "center",
-                                        justifyContent: "center",
-                                        gap: 5,
-                                        minHeight: 18,
-                                      }}
-                                    >
-                                      <span
-                                        style={{
-                                          width: 4,
-                                          height: 4,
-                                          borderRadius: "50%",
-                                          background: a.color,
-                                          flexShrink: 0,
-                                        }}
-                                      />
-                                      {isMobile ? (
-                                        <>#{a.rank}</>
-                                      ) : (
-                                        <>
-                                          {a.label} · #{a.rank}
-                                        </>
-                                      )}
+                                  <>
+                                    <span style={{ fontSize: 14, fontFamily: T.display, fontWeight: 500, color: T.sec }}>
+                                      {`${best === Math.max(...ranks) ? "" : "Best "}#${best} in ${n} ${n === 1 ? "strategy" : "strategies"}`}
                                     </span>
-                                    {isMobile && isOpen && (
-                                      <span
-                                        style={{
-                                          position: "absolute",
-                                          bottom: "calc(100% + 6px)",
-                                          left: 0,
-                                          zIndex: 5,
-                                          background: T.raised,
-                                          borderRadius: 8,
-                                          padding: "6px 10px",
-                                          fontSize: 14,
-                                          fontFamily: T.display,
-                                          fontWeight: 600,
-                                          color: T.pri,
-                                          whiteSpace: "nowrap",
-                                          boxShadow: T.shadowFloatFocus,
-                                        }}
-                                      >
-                                        {a.label} · #{a.rank}
-                                      </span>
-                                    )}
-                                  </span>
+                                  </>
                                 );
-                              })}
+                              })()}
                             </div>
                           </div>
 

@@ -31,6 +31,9 @@
   transition: background-color 0.2s ease;
 }
 
+.sx-wm { display: inline-flex; align-items: flex-start; gap: 0.15em; white-space: nowrap; }
+.sx-lite { font-size: max(0.42em, 9px); font-weight: 700; line-height: 1; letter-spacing: 0.1em; margin-top: 0.05em; color: rgb(var(--c)); }
+
 .sx-tile:hover { background-color: color-mix(in srgb, rgb(var(--c)) 7%, transparent); }
 .sx-tile:focus-visible { outline: 3px solid rgb(var(--c)); outline-offset: 3px; }
 
@@ -55,10 +58,9 @@
   margin-right: 6px;
 }
 
-/* Upcoming suites: the box is softened, the label more so. */
-.sx-card-upcoming { opacity: 0.72; }
-.sx-card-upcoming .sx-price { margin-bottom: 0; }
-.sx-price-upcoming strong { opacity: 0.6; font-weight: 600; letter-spacing: 0.02em; }
+/* Contact Us suites. */
+.sx-contact { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 16px; border-radius: 999px; background: var(--c-ink); color: #fff; font-weight: 600; text-decoration: none; }
+.sx-contact:hover { opacity: 0.9; }
 
 .sx .form-input {
   border-radius: 10px;

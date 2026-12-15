@@ -27,7 +27,7 @@ export const SLIDES: Slide[] = [
 ];
 export const SLIDE_TABS = ["01 Rollout", "02 Corridor & Viability", "03 Suite Stack"];
 
-export const COMING_SOON = "Upcoming...";
+export const COMING_SOON = "Contact Us";
 export const isComingSoon = (price: string) => price === COMING_SOON;
 
 export type SuiteName = "EazyBuild" | "JV Desk" | "PD Viability";
