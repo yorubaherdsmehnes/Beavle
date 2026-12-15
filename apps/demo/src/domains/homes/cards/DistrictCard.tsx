@@ -333,7 +333,7 @@ function DistrictCard({
         <div
           style={
             embedded
-              ? { padding: "0 2px 4px" }
+              ? { padding: 0 }
               : {
                   padding: `0 ${isMobile ? 20 : 28}px ${isMobile ? 20 : 24}px`,
                   borderTop: `1px solid ${T.border}`,

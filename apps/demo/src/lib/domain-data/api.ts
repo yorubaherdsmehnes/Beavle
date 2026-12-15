@@ -17,7 +17,7 @@ const nonEmptyArr = (v: any, w: string) => (Array.isArray(v) && v.length > 0 ? v
 async function getData(base: string, path: string, o: FetchOptions): Promise<unknown> {
   const f = o.fetchImpl ?? fetch;
   const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), o.timeoutMs ?? 4000);
+  const timer = setTimeout(() => ctl.abort(), o.timeoutMs ?? 12000); // generous: a sleeping API can take several seconds to wake
   try {
     const res = await f(`${base.replace(/\/$/, "")}${path}`, {
       ...o.init, signal: ctl.signal,
@@ -70,7 +70,7 @@ export function parseDomainData(raw: { reference: any; dci: any; ncid: any }, no
 }
 
 export async function fetchDomainData(o: FetchOptions): Promise<DomainData> {
-  if (!o.baseUrl) throw new DomainDataError("not_configured", "HOMES_WAVES_API_URL is not set");
+  if (!o.baseUrl) throw new DomainDataError("not_configured", "HOMES_WAVES_API_URL (or BEAVLE_API_URL) is not set");
   const [reference, dci, ncid] = await Promise.all([
     getData(o.baseUrl, "/viability/reference", o), getData(o.baseUrl, "/dci/rules", o), getData(o.baseUrl, "/ncid/indicators", o),
   ]);

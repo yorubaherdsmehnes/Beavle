@@ -1,6 +1,7 @@
 // Server-side loader: reads the API location from env, fetches (cached 10 min), keeps the last good copy in memory so a
 // short API outage doesn't take the app down. Used by the route-group layouts (server components).
-//   HOMES_WAVES_API_URL   e.g. http://localhost:4000/api/v1   (required)
+//   HOMES_WAVES_API_URL   e.g. http://localhost:4000/api/v1   (required; BEAVLE_API_URL is accepted too, as the
+//                         /api/engine proxy route already does, so one variable is enough for both)
 //   HOMES_WAVES_API_KEY   optional; only if the API has DOMAIN_API_KEY set. Server-side only.
 //
 // Perf notes (why this file looks the way it does):
@@ -20,14 +21,31 @@ interface DomainCacheState { lastGood: { at: number; data: DomainData } | null; 
 const g = globalThis as unknown as { __hwDomainDataCache?: DomainCacheState };
 const state: DomainCacheState = (g.__hwDomainDataCache ??= { lastGood: null, inflight: null });
 
+/** The API base URL: HOMES_WAVES_API_URL, or BEAVLE_API_URL (what the /api/engine proxy also reads). Blank counts as unset. */
+function apiBaseUrl(env: NodeJS.ProcessEnv): string {
+  return (env.HOMES_WAVES_API_URL?.trim() || env.BEAVLE_API_URL?.trim() || "");
+}
+
+/** One try, plus one more if the API was merely unreachable or slow (a cold start often answers on the second call).
+ *  Misconfiguration and malformed data are not retried: asking again cannot fix them. */
+async function fetchWithRetry(env: NodeJS.ProcessEnv, opts: LoadOptions): Promise<DomainData> {
+  const attempt = () => fetchDomainData({
+    baseUrl: apiBaseUrl(env), apiKey: env.HOMES_WAVES_API_KEY || undefined,
+    fetchImpl: opts.fetchImpl, init: { next: { revalidate: TTL_MS / 1000 } },
+  });
+  try {
+    return await attempt();
+  } catch (e) {
+    if (e instanceof DomainDataError && e.code !== "unreachable") throw e;
+    return await attempt();
+  }
+}
+
 function refresh(env: NodeJS.ProcessEnv, opts: LoadOptions, now: number): Promise<LoadResult> {
   let self: Promise<LoadResult> | undefined;
   self = (async (): Promise<LoadResult> => {
     try {
-      const data = await fetchDomainData({
-        baseUrl: env.HOMES_WAVES_API_URL ?? "", apiKey: env.HOMES_WAVES_API_KEY || undefined,
-        fetchImpl: opts.fetchImpl, init: { next: { revalidate: TTL_MS / 1000 } },
-      });
+      const data = await fetchWithRetry(env, opts);
       state.lastGood = { at: now, data };
       return { ok: true, data, stale: false };
     } catch (e) {

@@ -113,12 +113,13 @@ export function SiteNav({ module }: { module?: WordmarkName }) {
           </a>
         </nav>
 
-        {/* Demo pages only, phones and tablets: back to the demos home. Desktop has the "All demos" button instead. */}
+        {/* Demo pages only, phones and tablets: "← Demos" goes back to the demos home (label hidden on the very narrowest phones). Desktop has the "All demos" button instead. */}
         {module && (
           <Link href="/" className="site-nav-back" aria-label="Back to all demos">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M19 12H5M11 6l-6 6 6 6" />
             </svg>
+            <span className="site-nav-back-label">Demos</span>
           </Link>
         )}
       </div>

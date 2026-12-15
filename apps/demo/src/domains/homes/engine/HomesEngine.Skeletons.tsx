@@ -733,10 +733,8 @@ export function DistrictDetailSkeleton() {
       <div
         style={{
           marginTop: 20,
-          padding: 20,
-          borderRadius: T.radius.md,
-          background: T.raised,
-          boxShadow: T.shadowFloat,
+          padding: "20px 0",
+          borderTop: `1px solid ${T.borderCard}`,
           animation: "blockIn 0.32s ease-out both",
           animationDelay: "120ms",
         }}
@@ -761,11 +759,8 @@ export function DistrictDetailSkeleton() {
       {/* Money-needed panel: primary stat + two secondary stats */}
       <div
         style={{
-          marginTop: 16,
-          padding: 20,
-          borderRadius: T.radius.md,
-          background: T.raised,
-          boxShadow: T.shadowFloat,
+          padding: "20px 0",
+          borderTop: `1px solid ${T.borderCard}`,
           display: "flex",
           flexDirection: "column",
           gap: 18,
@@ -795,9 +790,8 @@ export function DistrictDetailSkeleton() {
 
       <div
         style={{
-          marginTop: 16,
-          paddingTop: 12,
-          borderTop: `1px solid ${T.border}`,
+          paddingTop: 20,
+          borderTop: `1px solid ${T.borderCard}`,
         }}
       >
         <SkeletonLine w="46%" h={9} delay={700} />

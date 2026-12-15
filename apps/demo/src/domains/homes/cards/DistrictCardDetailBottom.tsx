@@ -23,7 +23,6 @@ import {
 import { fmtMoney, exportAssessmentPDF, shareSummary } from "../lib/exportOrchestration";
 import { useAccessUser } from "@/hooks/useEntitlement";
 import { isPdfAdFree } from "@/shared/HideIfAdFree";
-import { SQUIRCLE, useSquircle } from "../lib/sharedUi";
 import { captureExpandedHomesCharts } from "../lib/chartCapture";
 import { shareText, buildAiPrompt } from "../lib/shareTextBuilders";
 import { buildWhatsAppNarrative } from "../lib/districtNarrator";
@@ -42,12 +41,6 @@ export default function DistrictCardDetailBottom({ ctx }) {
   // (logHomesShare/logReportExport), never notifyExport, and so never
   // had a chance to trigger the rating gate.
   const exportRatingPrompt = useExportRatingPrompt();
-  const panelRef = useRef(null);
-  const shareBtnRef = useRef(null);
-  const pdfBtnRef = useRef(null);
-  const panelClip = useSquircle(panelRef, 18);
-  const shareBtnClip = useSquircle(shareBtnRef, 16);
-  const pdfBtnClip = useSquircle(pdfBtnRef, 16);
   // The chart panel briefly shows a purpose-built loader instead of
   // popping in dead space -- this used to be a plain fadeUp with a
   // multi-second animationDelay (up to 5s), which just left a blank gap
@@ -225,7 +218,7 @@ export default function DistrictCardDetailBottom({ ctx }) {
                     name="Spend"
                     stroke={T.red}
                     fill="none"
-                    strokeWidth={1.5}
+                    strokeWidth={2}
                     dot={false}
                   />
                   <Area
@@ -234,7 +227,7 @@ export default function DistrictCardDetailBottom({ ctx }) {
                     name="Cash"
                     stroke={T.green}
                     fill="none"
-                    strokeWidth={1.5}
+                    strokeWidth={2}
                     dot={false}
                   />
                 </AreaChart>
@@ -280,14 +273,9 @@ export default function DistrictCardDetailBottom({ ctx }) {
           </div> */}
 
               <div
-                ref={panelRef}
                 style={{
-                  marginTop: isMobile ? 12 : 24,
-                  padding: isMobile ? 16 : 20,
-                  borderRadius: T.radius.md,
-                  clipPath: panelClip || SQUIRCLE,
-                  background: T.raised,
-                  boxShadow: T.shadowFloat,
+                  padding: isMobile ? "20px 0" : "24px 0",
+                  borderTop: `1px solid ${T.borderCard}`,
                 }}
               >
               {!chartsReady && <ChartBuildingLoader />}
@@ -314,11 +302,12 @@ export default function DistrictCardDetailBottom({ ctx }) {
                 <div
                   style={{
                     fontSize: 14,
-                    color: T.dim,
+                    color: T.sec,
                     textTransform: "uppercase",
-                    fontWeight: 600,
-                    letterSpacing: 0.4,
-                    marginBottom: isMobile ? 8 : 14,
+                    fontWeight: 700,
+                    letterSpacing: 0.6,
+                    lineHeight: 1.25,
+                    marginBottom: isMobile ? 14 : 14,
                   }}
                 >
                   Capital drawdown vs. inflow ({currencySymbol}
@@ -335,7 +324,7 @@ export default function DistrictCardDetailBottom({ ctx }) {
                   })()}
                   )
                 </div>
-                <div ref={drawdownChartBoxRef} style={{ height: isMobile ? 150 : 200 }}>
+                <div ref={drawdownChartBoxRef} style={{ height: isMobile ? 170 : 210 }}>
                   <ResponsiveContainer width="100%" height="100%">
                     {(() => {
                       const {
@@ -368,6 +357,13 @@ export default function DistrictCardDetailBottom({ ctx }) {
                           ? `${currencySymbol}${(v * 1000).toFixed(0)}K`
                           : `${currencySymbol}${v.toFixed(drawdownDecimals)}M`;
                       const niceMax = Math.ceil(rawMax * 1.05 * 10 ** drawdownDecimals) / 10 ** drawdownDecimals || 1;
+                      // Month labels: the first month, then every 3rd (short plans) or 6th, and always the last.
+                      const months = drawdownChartData.map((r) => r.month);
+                      const lastMonth = months[months.length - 1];
+                      const xStep = months.length <= 12 ? 3 : 6;
+                      const xTicks = months.filter(
+                        (m, i) => i === 0 || i === months.length - 1 || (m % xStep === 0 && lastMonth - m >= xStep / 2),
+                      );
                       const tickValues = [0, niceMax / 3, (niceMax / 3) * 2, niceMax];
                       return (
                         <AreaChart
@@ -394,12 +390,15 @@ export default function DistrictCardDetailBottom({ ctx }) {
                               />
                             </linearGradient>
                           </defs>
+                          <CartesianGrid vertical={false} stroke={T.borderCard} strokeDasharray="3 4" />
                           <XAxis
                             dataKey="month"
                             tick={{ fill: T.dim, fontSize: 14 }}
                             tickLine={false}
                             axisLine={false}
-                            interval="preserveStartEnd"
+                            ticks={xTicks}
+                            padding={{ left: 4, right: 4 }}
+                            tickMargin={6}
                           />
                           <YAxis
                             tick={{ fill: T.dim, fontSize: 14 }}
@@ -435,7 +434,7 @@ export default function DistrictCardDetailBottom({ ctx }) {
                             name="BOQ disbursement"
                             stroke={T.red}
                             fill="none"
-                            strokeWidth={1.5}
+                            strokeWidth={2}
                             strokeLinecap="round"
                             strokeLinejoin="round"
                             dot={false}
@@ -446,7 +445,7 @@ export default function DistrictCardDetailBottom({ ctx }) {
                             name="Capital inflow"
                             stroke={T.green}
                             fill="none"
-                            strokeWidth={1.5}
+                            strokeWidth={2}
                             strokeLinecap="round"
                             strokeLinejoin="round"
                             dot={false}
@@ -456,24 +455,38 @@ export default function DistrictCardDetailBottom({ ctx }) {
                     })()}
                   </ResponsiveContainer>
                 </div>
-                {/* Plain-text legend, no swatch boxes -- matches the way
-                Apple Health/Stocks caption a multi-series chart: a colored
-                word instead of a colored icon + neutral word. */}
+                {/* Legend: a small line swatch per series, left-aligned so it wraps cleanly on a phone. */}
                 <div
                   style={{
                     display: "flex",
                     flexWrap: "wrap",
-                    justifyContent: "center",
-                    gap: "2px 14px",
-                    marginTop: 6,
+                    gap: "6px 16px",
+                    marginTop: 12,
                     fontSize: 14,
-                    fontFamily: T.display,
+                    lineHeight: 1.25,
                     fontWeight: 600,
+                    color: T.sec,
                   }}
                 >
-                  <span style={{ color: T.red }}>BOQ disbursement</span>
-                  <span style={{ color: T.green }}>Capital inflow</span>
-                  <span style={{ color: T.amber }}>Funding gap</span>
+                  {[
+                    ["BOQ disbursement", T.red, false],
+                    ["Capital inflow", T.green, false],
+                    ["Funding gap", T.amber, true],
+                  ].map(([name, color, fill]) => (
+                    <span key={name} style={{ display: "inline-flex", alignItems: "center", gap: 7, whiteSpace: "nowrap" }}>
+                      <span
+                        aria-hidden
+                        style={{
+                          width: 14,
+                          height: fill ? 8 : 3,
+                          borderRadius: 2,
+                          background: fill ? `${color}59` : color,
+                          flexShrink: 0,
+                        }}
+                      />
+                      {name}
+                    </span>
+                  ))}
                 </div>
                 </div>
                 {/* <div
@@ -563,66 +576,71 @@ export default function DistrictCardDetailBottom({ ctx }) {
             </div> */}
 
                 {/* Donut chart, "where does my money go" is much easier to read
-                as a proportion of a circle than as five separate numbers. */}
+                as a proportion of a circle than as five separate numbers.
+                Mobile stacks the donut above a full-width list so no label gets cut off. */}
+                <div
+                  style={{
+                    marginTop: isMobile ? 20 : 0,
+                    paddingTop: isMobile ? 20 : 0,
+                    borderTop: isMobile ? `1px solid ${T.borderCard}` : "none",
+                  }}
+                >
+                <div
+                  style={{
+                    fontSize: 14,
+                    color: T.sec,
+                    textTransform: "uppercase",
+                    fontWeight: 700,
+                    letterSpacing: 0.6,
+                    lineHeight: 1.25,
+                    marginBottom: 14,
+                  }}
+                >
+                  Where the money goes
+                </div>
                 <div
                   style={{
                     display: "flex",
-                    alignItems: "center",
-                    gap: isMobile ? 14 : 24,
-                    // On desktop this is the grid's right column, sitting
-                    // beside the chart rather than below it -- no need for
-                    // the divider/spacing that separated it when stacked.
-                    marginTop: isMobile ? 12 : 0,
-                    paddingTop: isMobile ? 12 : 0,
-                    borderTop: isMobile ? `1px solid ${T.borderLight}` : "none",
-                    // Mobile keeps donut + legend side by side (small donut)
-                    // instead of wrapping the legend underneath it.
+                    flexDirection: isMobile ? "column" : "row",
+                    alignItems: isMobile ? "stretch" : "center",
+                    gap: isMobile ? 16 : 24,
                     flexWrap: isMobile ? "nowrap" : "wrap",
                   }}
                 >
-                  <div ref={boqDonutBoxRef} style={{ width: isMobile ? 96 : 190, height: isMobile ? 96 : 190, flexShrink: 0 }}>
+                  <div ref={boqDonutBoxRef} style={{ width: isMobile ? 150 : 190, height: isMobile ? 150 : 190, flexShrink: 0, alignSelf: "center" }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie
                           data={[
-                            {
-                              name: "Land",
-                              value: drawdownPlan.boq.landCost,
-                              color: T.blue,
-                            },
-                            {
-                              name: "Building",
-                              value: drawdownPlan.boq.buildingTotal,
-                              color: T.accent,
-                            },
-                            {
-                              name: "Prof. fees",
-                              value: drawdownPlan.boq.feesTotal,
-                              color: T.purple,
-                            },
-                            {
-                              name: "External works",
-                              value: drawdownPlan.boq.externalTotal,
-                              color: T.green,
-                            },
-                            {
-                              name: "Contingency",
-                              value: drawdownPlan.boq.contingencyTotal,
-                              color: T.amber,
-                            },
-                          ]}
+                            { name: "Land", value: drawdownPlan.boq.landCost, color: T.blue },
+                            { name: "Building", value: drawdownPlan.boq.buildingTotal, color: T.accent },
+                            { name: "Prof. fees", value: drawdownPlan.boq.feesTotal, color: T.purple },
+                            { name: "External works", value: drawdownPlan.boq.externalTotal, color: T.green },
+                            { name: "Contingency", value: drawdownPlan.boq.contingencyTotal, color: T.amber },
+                          ]
+                            .filter((d) => d.value > 0)
+                            .sort((x, y) => y.value - x.value)}
                           dataKey="value"
                           nameKey="name"
-                          innerRadius="60%"
-                          outerRadius="95%"
-                          paddingAngle={2}
+                          innerRadius="64%"
+                          outerRadius="98%"
+                          startAngle={90}
+                          endAngle={-270}
+                          paddingAngle={3}
+                          cornerRadius={3}
                           stroke="none"
                         >
-                          {[T.blue, T.accent, T.purple, T.green, T.amber].map(
-                            (c, i) => (
-                              <Cell key={i} fill={c} />
-                            ),
-                          )}
+                          {[...[
+                            { value: drawdownPlan.boq.landCost, color: T.blue },
+                            { value: drawdownPlan.boq.buildingTotal, color: T.accent },
+                            { value: drawdownPlan.boq.feesTotal, color: T.purple },
+                            { value: drawdownPlan.boq.externalTotal, color: T.green },
+                            { value: drawdownPlan.boq.contingencyTotal, color: T.amber },
+                          ]
+                            .filter((d) => d.value > 0)
+                            .sort((x, y) => y.value - x.value)].map((d, i) => (
+                            <Cell key={i} fill={d.color} />
+                          ))}
                         </Pie>
                         <Tooltip
                           contentStyle={{
@@ -641,23 +659,11 @@ export default function DistrictCardDetailBottom({ ctx }) {
                     style={{
                       display: "flex",
                       flexDirection: "column",
-                      gap: isMobile ? 0 : 6,
+                      gap: 0,
                       flex: 1,
                       minWidth: isMobile ? 0 : 140,
                     }}
                   >
-                    <div
-                      style={{
-                        fontSize: 14,
-                        color: T.dim,
-                        textTransform: "uppercase",
-                        fontWeight: 600,
-                        letterSpacing: 0.4,
-                        marginBottom: isMobile ? 4 : 8,
-                      }}
-                    >
-                      Where the money goes
-                    </div>
                     {(() => {
                       const total =
                         drawdownPlan.boq.landCost + drawdownPlan.boq.remaining;
@@ -666,17 +672,13 @@ export default function DistrictCardDetailBottom({ ctx }) {
                       const rows = [
                         ["Land", drawdownPlan.boq.landCost, T.blue],
                         ["Building", drawdownPlan.boq.buildingTotal, T.accent],
-                        [
-                          isMobile ? "Prof. fees" : "Professional fees",
-                          drawdownPlan.boq.feesTotal,
-                          T.purple,
-                        ],
+                        ["Professional fees", drawdownPlan.boq.feesTotal, T.purple],
                         ["External works", drawdownPlan.boq.externalTotal, T.green],
                         ["Contingency", drawdownPlan.boq.contingencyTotal, T.amber],
                       ]
                         .filter(([, v]) => v > 0)
                         .sort((x, y) => y[1] - x[1]);
-                      return rows.map(([k, v, c]) => {
+                      return rows.map(([k, v, c], ri) => {
                         const pct = total > 0 ? Math.round((v / total) * 100) : 0;
                         return (
                           <div
@@ -685,14 +687,15 @@ export default function DistrictCardDetailBottom({ ctx }) {
                               display: "flex",
                               alignItems: "baseline",
                               gap: 8,
-                              fontSize: isMobile ? 14 : 14,
-                              padding: isMobile ? "3px 0" : "5px 0",
+                              fontSize: 14,
+                              padding: "9px 0",
+                              borderBottom: ri < rows.length - 1 ? `1px solid ${T.borderCard}` : "none",
                             }}
                           >
                             <span
                               style={{
-                                width: 6,
-                                height: 6,
+                                width: 8,
+                                height: 8,
                                 borderRadius: "50%",
                                 background: c,
                                 flexShrink: 0,
@@ -704,9 +707,6 @@ export default function DistrictCardDetailBottom({ ctx }) {
                                 color: T.sec,
                                 flex: 1,
                                 minWidth: 0,
-                                whiteSpace: "nowrap",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
                               }}
                             >
                               {k}
@@ -726,7 +726,7 @@ export default function DistrictCardDetailBottom({ ctx }) {
                                 color: T.dim,
                                 fontFamily: T.mono,
                                 fontSize: 14,
-                                width: 28,
+                                width: 36,
                                 textAlign: "right",
                                 flexShrink: 0,
                               }}
@@ -740,14 +740,22 @@ export default function DistrictCardDetailBottom({ ctx }) {
                   </div>
                 </div>
                 </div>
+                </div>
               </div>
               )}
               </div>
 
               {!hideActions && (
-                <div style={{ display: "flex", gap: 12, marginTop: isMobile ? 14 : 24 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: isMobile ? "column-reverse" : "row",
+                    gap: 12,
+                    paddingTop: isMobile ? 20 : 24,
+                    borderTop: `1px solid ${T.borderCard}`,
+                  }}
+                >
                 <button
-                  ref={shareBtnRef}
                   onClick={async (e) => {
                     await shareSummary(
                       {
@@ -768,15 +776,16 @@ export default function DistrictCardDetailBottom({ ctx }) {
                   }}
                   style={{
                     flex: 1,
-                    padding: "13px",
-                    borderRadius: T.radius.sm,
-                    clipPath: shareBtnClip || SQUIRCLE,
-                    border: "none",
-                    background: T.raised,
-                    boxShadow: T.shadowFloat,
-                    color: T.pri,
-                    fontSize: 14,
+                    minHeight: 52,
+                    padding: "0 20px",
+                    borderRadius: T.radius.pill,
+                    border: `1.5px solid ${T.blue}`,
+                    background: "transparent",
+                    color: T.blue,
+                    fontSize: 15,
                     fontWeight: 600,
+                    fontFamily: "inherit",
+                    whiteSpace: "nowrap",
                     cursor: "pointer",
                     display: "flex",
                     alignItems: "center",
@@ -787,7 +796,6 @@ export default function DistrictCardDetailBottom({ ctx }) {
                   Share summary
                 </button>
                 <button
-                  ref={pdfBtnRef}
                   onClick={async () => {
                     setPdfGenerating(true);
                     try {
@@ -838,15 +846,17 @@ export default function DistrictCardDetailBottom({ ctx }) {
                   disabled={pdfGenerating}
                   style={{
                     flex: 1,
-                    padding: "13px",
-                    borderRadius: T.radius.sm,
-                    clipPath: pdfBtnClip || SQUIRCLE,
+                    minHeight: 52,
+                    padding: "0 20px",
+                    borderRadius: T.radius.pill,
                     border: "none",
                     background: T.accent,
                     boxShadow: T.shadowButton,
                     color: T.accentOn,
-                    fontSize: 14,
+                    fontSize: 15,
                     fontWeight: 600,
+                    fontFamily: "inherit",
+                    whiteSpace: "nowrap",
                     cursor: pdfGenerating ? "default" : "pointer",
                     opacity: pdfGenerating ? 0.7 : 1,
                     display: "flex",

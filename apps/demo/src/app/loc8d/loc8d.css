@@ -248,10 +248,10 @@
 
 /* ---- Results page: the step header from EstimOS, in an iDRAW-style framed panel ---- */
 .hm-results { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 0 40px; }
-.hm-results-head { padding: 20px 20px 8px; }
+.hm-results-head { padding: 20px 20px 0; }
 .hm-results-head h1 { margin: 16px 0 0; font: 700 var(--fs-title) / 1.2 Georgia, "Times New Roman", serif; color: var(--charcoal); }
 .hm-results-head p { margin: 6px 0 0; font-size: var(--fs-body); line-height: 1.4; color: var(--muted); }
-.hm-results-body { display: flex; flex-direction: column; padding-top: 12px; }
+.hm-results-body { display: flex; flex-direction: column; padding: 20px 20px 0; }
 @media (min-width: 600px) {
   .hm-shell[data-view="results"] { background-color: color-mix(in srgb, var(--ivory) 82%, var(--charcoal)) !important; }
   .hm-results { width: calc(100% - 32px); margin: 24px auto 40px; padding-bottom: 24px; background: var(--ivory);

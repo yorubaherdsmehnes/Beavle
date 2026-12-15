@@ -35,7 +35,28 @@
   border-bottom-color: color-mix(in srgb, var(--ivory) 14%, transparent);
   box-shadow: 0 8px 24px -14px rgba(0, 0, 0, 0.55);
 }
-.site-nav[data-scrolled="true"] .site-nav-brand { display: flex; align-items: center; }
+.site-nav[data-scrolled="true"] .site-nav-sub,
+.site-nav[data-scrolled="true"] .lite-sup { color: var(--nav-accent); }
+.site-nav[data-scrolled="true"] .site-nav-divider { background: color-mix(in srgb, var(--ivory) 22%, transparent); }
+.site-nav[data-scrolled="true"] .site-nav-badge { color: var(--ivory); }
+.site-nav[data-scrolled="true"] .site-nav-link { color: var(--ivory); }
+.site-nav[data-scrolled="true"] .site-nav-link:hover { background-color: color-mix(in srgb, var(--ivory) 12%, transparent); }
+.site-nav[data-scrolled="true"] .site-nav-link[aria-current="page"] { background-color: color-mix(in srgb, var(--nav-accent) 22%, transparent); color: var(--nav-accent); }
+.site-nav[data-scrolled="true"] .site-nav-ext { border-color: var(--nav-accent); color: var(--nav-accent); background: transparent; }
+.site-nav[data-scrolled="true"] .site-nav-ext:hover { background-color: color-mix(in srgb, var(--nav-accent) 14%, transparent); border-color: var(--nav-accent); color: var(--nav-accent); }
+.site-nav[data-scrolled="true"] :is(.site-nav-logo, .site-nav-link):focus-visible { outline-color: var(--ivory); }
+.site-nav-inner {
+  max-width: 1080px;
+  height: 68px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: nowrap;
+}
+.site-nav-brand { display: flex; align-items: center; min-width: 0; }
 .site-nav-logo { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; }
 .bv-mark .wm { height: 20px; }
 /* "DEMOS" sits as a superscript beside the Beavle logo: Orbitron, terracotta, same look as the DEMO badge. */
@@ -54,7 +75,7 @@
 }
 @media (min-width: 640px) { .site-nav-sub:not(.is-module) { display: inline-block; } }
 
-/* Desktop nav buttons. Hidden on phones and tablets, where the demo dropdown and back arrow do the same job. */
+/* Desktop nav buttons. Hidden on phones and tablets, where the demo dropdown and back button do the same job. */
 .site-nav-links { display: none; align-items: center; gap: 4px; margin-left: auto; }
 .site-nav-link {
   display: inline-flex;
@@ -165,20 +186,29 @@
 .site-switch-chev { flex: none; color: var(--muted); }
 .site-switch-row[aria-current="page"] .site-switch-chev { color: var(--terracotta); }
 
-/* Back to the demos home. Demo pages only; terracotta outline like the other back controls. */
+/* Back to the demos home: a "← Demos" pill on every demo page, so it reads as a button and says where it goes.
+   Phones narrower than 380px get the arrow alone. Always sits on the same line as the logo. */
 .site-nav-back {
   flex: none;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 44px;
+  gap: 6px;
   height: 44px;
+  min-width: 44px;
+  padding: 0 16px 0 12px;
   border: 1.5px solid var(--terracotta);
   border-radius: 999px;
   color: var(--terracotta);
   background: transparent;
+  font: 600 var(--fs-small)/1 var(--font-inter), system-ui, sans-serif;
+  white-space: nowrap;
   text-decoration: none;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+@media (max-width: 379px) {
+  .site-nav-back { width: 40px; min-width: 40px; height: 40px; padding: 0; }
+  .site-nav-back-label { display: none; }
 }
 .site-nav-back svg { transition: transform 0.15s ease; }
 .site-nav-back:hover { background-color: color-mix(in srgb, var(--terracotta) 10%, transparent); border-color: var(--terracotta-dark); color: var(--terracotta-dark); }
@@ -229,14 +259,13 @@
 .site-nav-badge { display: inline-flex; align-items: center; font-size: 17px; color: var(--charcoal); }
 .site-nav-badge .wm-wrap { line-height: 1; }
 .site-nav-brand { gap: 0; }
-@media (max-width: 420px) {
+@media (max-width: 479px) {
   .site-nav-inner { padding: 0 14px; gap: 8px; }
   .bv-mark .wm { height: 16px; }
   .site-nav-divider { margin: 0 8px; }
   .site-nav-badge { font-size: 15px; }
   .site-nav-badge .lite-sup { font-size: 10px; }
   .site-nav-switch-btn { gap: 3px; padding: 0 4px 0 4px; }
-  .site-nav-back { width: 40px; height: 40px; }
 }
 .dh-name .mod-badge { font-size: 28px; }
 .dh-name .mod-badge .wm { height: 0.85em; }
@@ -264,13 +293,13 @@
 .mod-step { margin: 0; font-size: var(--fs-body); font-weight: 500; line-height: 1.2; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 /* Narrow containers (embeds, small phones): the three controls must never touch. Back drops to arrow-only, then the word
    "Step" goes, so it reads "2 of 3" between two buttons. Sized by the row's own width, not the screen's. */
-@container (max-width: 359px) {
+@container (max-width: 299px) {
   .mod-eyebrow { gap: 8px; }
   .mod-eyebrow .mod-nav { padding: 0 12px; gap: 6px; }
   .mod-eyebrow .mod-nav-back { width: 44px; padding: 0; justify-content: center; }
   .mod-eyebrow .mod-nav-back .mod-nav-label { display: none; }
 }
-@container (max-width: 289px) {
+@container (max-width: 259px) {
   .mod-eyebrow .mod-step-word { display: none; }
 }
 .mod-step b { font-weight: 700; color: var(--teal); }

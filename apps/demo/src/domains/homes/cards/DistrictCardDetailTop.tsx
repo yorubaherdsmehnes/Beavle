@@ -8,34 +8,43 @@
 import { useRef } from "react";
 import { AlertTriangle } from "lucide-react";
 import { fmtMoney, scoreLight } from "../lib/exportOrchestration";
-import { formatLandSize, SQUIRCLE, useSquircle } from "../lib/sharedUi";
+import { formatLandSize } from "../lib/sharedUi";
 
 export default function DistrictCardDetailTop({ ctx }) {
-  const panelRef = useRef(null);
-  const alertRef = useRef(null);
-  const statsPanelRef = useRef(null);
-  const moneyPanelRef = useRef(null);
-  const panelClip = useSquircle(panelRef, 18);
-  const alertClip = useSquircle(alertRef, 14);
-  const statsPanelClip = useSquircle(statsPanelRef, 18);
-  const moneyPanelClip = useSquircle(moneyPanelRef, 18);
   const {
     rank, label, districtId, district, derived, sim, score, unitMix, funding, fundingStrategy, drawdownPlan, capitalNgn, displayCurrency, recommendedLandSizeSqm, displayLandUnit, expanded, onToggle, registerChartEl, globalScenario, revealBaseDelay, pushToast, hideActions, T, user, scenario, setScenario, manualOverride, setManualOverride, pdfGenerating, setPdfGenerating, detailPhase, drawdownChartBoxRef, boqDonutBoxRef, setChartRef, currencyDivisor, currencySymbol, scaleChartData, effective, isMobile,
   } = ctx;
+  // Flat sections, not cards: each block sits on the page and is separated from the next by a hairline.
+  const section = (extra) => ({
+    padding: isMobile ? "20px 0" : "24px 0",
+    borderTop: `1px solid ${T.borderCard}`,
+    ...extra,
+  });
+  // Section eyebrow (Sales pace scenario): small caps, bold, so it reads as a heading.
+  const labelStyle = {
+    fontSize: 14,
+    lineHeight: 1.25,
+    color: T.sec,
+    textTransform: "uppercase",
+    fontWeight: 700,
+    letterSpacing: 0.6,
+  };
+  // Label for a figure: quiet sentence case, so the number is what you read first.
+  const statLabel = {
+    fontSize: 14,
+    lineHeight: 1.3,
+    color: T.dim,
+    fontWeight: 500,
+  };
+
   return (
     <>
               <div
-                ref={panelRef}
-                style={{
-                  marginTop: isMobile ? 14 : 20,
-                  padding: isMobile ? 16 : 20,
-                  borderRadius: T.radius.md,
-                  clipPath: panelClip || SQUIRCLE,
-                  background: T.raised,
-                  boxShadow: T.shadowFloat,
+                style={section({
+                  marginTop: isMobile ? 10 : 14,
                   animation: "fadeUp 0.32s ease-out both",
                   animationDelay: "0ms",
-                }}
+                })}
               >
                 <div
                   style={{
@@ -47,16 +56,7 @@ export default function DistrictCardDetailTop({ ctx }) {
                   }}
                 >
                   <div>
-                    <div
-                      style={{
-                        fontSize: 14,
-                        fontWeight: 600,
-                        color: T.sec,
-                        fontFamily: T.display,
-                      }}
-                    >
-                      Sales pace scenario
-                    </div>
+                    <div style={labelStyle}>Sales pace scenario</div>
                   </div>
                   {manualOverride && globalScenario && (
                     <button
@@ -99,11 +99,10 @@ export default function DistrictCardDetailTop({ ctx }) {
                         display: "grid",
                         gridTemplateColumns: "repeat(3, 1fr)",
                         width: isMobile ? "100%" : "fit-content",
-                        marginTop: 12,
+                        marginTop: 14,
                         padding: 4,
                         borderRadius: T.radius.pill,
-                        background: T.surf,
-                        boxShadow: T.shadowPanelInset,
+                        background: "color-mix(in srgb, #303438 7%, transparent)",
                       }}
                     >
                       {/* Sliding thumb: glides between options instead of
@@ -146,7 +145,8 @@ export default function DistrictCardDetailTop({ ctx }) {
                               gap: 6,
                               fontSize: 14,
                               fontWeight: 600,
-                              fontFamily: T.display,
+                              fontFamily: "inherit",
+                              minHeight: 40,
                               padding: isMobile ? "8px 10px" : "8px 22px",
                               borderRadius: T.radius.pill,
                               cursor: "pointer",
@@ -181,241 +181,168 @@ export default function DistrictCardDetailTop({ ctx }) {
                 })()}
               </div>
 
-              <div
-                ref={statsPanelRef}
-                style={{
-                  marginTop: isMobile ? 12 : 20,
-                  padding: isMobile ? 16 : 20,
-                  borderRadius: T.radius.md,
-                  clipPath: statsPanelClip || SQUIRCLE,
-                  background: T.raised,
-                  boxShadow: T.shadowFloat,
-                  // Desktop: these four stats read as a stack of tall rows
-                  // at full card width, each one mostly whitespace beside a
-                  // couple of big numbers. Laying them out as a 4-column
-                  // grid uses that width instead of scrolling past it.
-                  // Mobile keeps the stack -- there's no spare width for
-                  // columns there.
-                  // Mobile: 2x2 grid instead of four stacked rows -- cuts
-                  // this panel's height roughly in half.
-                  display: "grid",
-                  gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(4, 1fr)",
-                  gap: isMobile ? "14px 16px" : 20,
-                }}
-              >
-                {[
-                  [
-                    "Recommended land",
-                    formatLandSize(
-                      recommendedLandSizeSqm,
-                      displayLandUnit,
-                      district.city,
-                    ),
-                  ],
+              {/* Key figures. Phones: a quiet label-left, figure-right list, so a long value never wraps unevenly.
+                  Desktop: four columns with dividers. */}
+              {(() => {
+                const stats = [
+                  ["Recommended land", formatLandSize(recommendedLandSizeSqm, displayLandUnit, district.city)],
                   ["Building type", effective.unitMix.unitType.label],
-                  [
-                    "Size per unit",
-                    formatLandSize(effective.unitMix.unitType.sizeSqm, "m²"),
-                  ],
-                  [
-                    "Probable cost of land",
-                    fmtMoney(sim.landCost, displayCurrency),
-                  ],
-                ].map(([k, v], i) => (
+                  ["Size per unit", formatLandSize(effective.unitMix.unitType.sizeSqm, "m²")],
+                  ["Probable cost of land", fmtMoney(sim.landCost, displayCurrency)],
+                ];
+                const units = `${effective.unitMix.unitCount} unit${effective.unitMix.unitCount === 1 ? "" : "s"}`;
+                return (
                   <div
-                    key={k}
-                    style={{
-                      animation: "fadeUp 0.28s ease-out both",
-                      animationDelay: `${i * 40}ms`,
-                      // Desktop: dividers between the four columns. Mobile:
-                      // plain 2x2 cells, no dividers (gap does the spacing).
-                      minWidth: 0,
-                      paddingRight: !isMobile && i !== 3 ? 20 : 0,
-                      borderRight: !isMobile && i !== 3 ? `1px solid ${T.borderLight}` : "none",
-                    }}
+                    style={section(
+                      isMobile
+                        ? { padding: "8px 0" }
+                        : { display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 20 },
+                    )}
                   >
-                    <div
-                      style={{
-                        fontSize: 14,
-                        color: T.dim,
-                        textTransform: "uppercase",
-                        fontWeight: 600,
-                        letterSpacing: 0.4,
-                        marginBottom: 3,
-                      }}
-                    >
-                      {k}
-                    </div>
-                    <div
-                      style={{
-                        fontFamily: T.display,
-                        fontSize: isMobile ? 18 : 22,
-                        lineHeight: 1.15,
-                        color: T.pri,
-                        fontWeight: 700,
-                        letterSpacing: -0.2,
-                        fontVariantNumeric: "tabular-nums",
-                      }}
-                    >
-                      {v}
-                    </div>
-                    {k === "Building type" && (
+                    {stats.map(([k, v], i) =>
+                      isMobile ? (
+                        <div
+                          key={k}
+                          style={{
+                            display: "flex",
+                            justifyContent: "space-between",
+                            alignItems: "baseline",
+                            gap: 16,
+                            padding: "13px 0",
+                            borderBottom: i < stats.length - 1 ? `1px solid ${T.borderCard}` : "none",
+                            animation: "fadeUp 0.28s ease-out both",
+                            animationDelay: `${i * 40}ms`,
+                          }}
+                        >
+                          <div style={{ ...statLabel, flexShrink: 0 }}>{k}</div>
+                          <div style={{ textAlign: "right", minWidth: 0 }}>
+                            <div
+                              style={{
+                                fontFamily: T.display,
+                                fontSize: 18,
+                                lineHeight: 1.2,
+                                fontWeight: 700,
+                                color: T.pri,
+                                fontVariantNumeric: "tabular-nums",
+                              }}
+                            >
+                              {v}
+                            </div>
+                            {k === "Building type" && (
+                              <div style={{ fontSize: 14, color: T.dim, marginTop: 2 }}>{units}</div>
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <div
+                          key={k}
+                          style={{
+                            animation: "fadeUp 0.28s ease-out both",
+                            animationDelay: `${i * 40}ms`,
+                            minWidth: 0,
+                            paddingRight: i !== 3 ? 20 : 0,
+                            borderRight: i !== 3 ? `1px solid ${T.borderCard}` : "none",
+                          }}
+                        >
+                          <div style={{ ...statLabel, marginBottom: 6 }}>{k}</div>
+                          <div
+                            style={{
+                              fontFamily: T.display,
+                              fontSize: 22,
+                              lineHeight: 1.15,
+                              color: T.pri,
+                              fontWeight: 700,
+                              letterSpacing: -0.2,
+                              fontVariantNumeric: "tabular-nums",
+                            }}
+                          >
+                            {v}
+                          </div>
+                          {k === "Building type" && (
+                            <div style={{ fontSize: 14, color: T.dim, marginTop: 2 }}>{units}</div>
+                          )}
+                        </div>
+                      ),
+                    )}
+                  </div>
+                );
+              })()}
+
+              {/* The headline figure first and largest, the two risk figures under it. */}
+              {(() => {
+                const need = fmtMoney(sim.baselineCost, displayCurrency);
+                const secondary = [
+                  ["Rental income vs. cost", `${(sim.yieldOnCost * 100).toFixed(1)}%`],
+                  ["Chance of going over budget", `${(sim.overrunProbability * 100).toFixed(0)}%`],
+                ];
+                return (
+                  <div
+                    style={section(
+                      isMobile
+                        ? {}
+                        : { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 20, alignItems: "end" },
+                    )}
+                  >
+                    <div style={{ minWidth: 0, animation: "fadeUp 0.28s ease-out both", animationDelay: "80ms" }}>
+                      <div style={statLabel}>Money you'll need</div>
                       <div
                         style={{
                           fontFamily: T.display,
-                          fontSize: 14,
-                          color: T.sec,
-                          fontWeight: 500,
-                          marginTop: 1,
+                          fontSize: isMobile ? 34 : 30,
+                          lineHeight: 1.1,
+                          fontWeight: 700,
+                          letterSpacing: -0.5,
+                          color: T.accent,
+                          marginTop: 6,
+                          fontVariantNumeric: "tabular-nums",
                         }}
                       >
-                        {effective.unitMix.unitCount} unit
-                        {effective.unitMix.unitCount === 1 ? "" : "s"}
+                        {need}
                       </div>
+                    </div>
+                    {isMobile ? (
+                      <div style={{ marginTop: 14 }}>
+                        {secondary.map(([k, v]) => (
+                          <div
+                            key={k}
+                            style={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              alignItems: "baseline",
+                              gap: 16,
+                              padding: "13px 0 0",
+                              marginTop: 13,
+                              borderTop: `1px solid ${T.borderCard}`,
+                            }}
+                          >
+                            <div style={statLabel}>{k}</div>
+                            <div style={{ fontSize: 18, fontWeight: 700, color: T.pri, fontVariantNumeric: "tabular-nums" }}>{v}</div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      secondary.map(([k, v]) => (
+                        <div key={k} style={{ minWidth: 0 }}>
+                          <div style={statLabel}>{k}</div>
+                          <div style={{ fontSize: 22, fontWeight: 700, color: T.pri, marginTop: 6, fontVariantNumeric: "tabular-nums" }}>{v}</div>
+                        </div>
+                      ))
                     )}
                   </div>
-                ))}
-              </div>
-
-              <div
-                ref={moneyPanelRef}
-                style={{
-                  display: "grid",
-                  // Desktop has the width to show cost/funding figures
-                  // side-by-side instead of stacked; mobile keeps one
-                  // column since horizontal space is scarce there.
-                  // Mobile: the headline figure gets its own full-width row,
-                  // the two risk figures sit side by side beneath it.
-                  gridTemplateColumns: isMobile ? "1fr 1fr" : "repeat(3, 1fr)",
-                  gap: isMobile ? "12px 16px" : 18,
-                  marginTop: isMobile ? 12 : 16,
-                  padding: isMobile ? 16 : 20,
-                  borderRadius: T.radius.md,
-                  clipPath: moneyPanelClip || SQUIRCLE,
-                  background: T.raised,
-                  boxShadow: T.shadowFloat,
-                }}
-              >
-                {[
-                  // ["Likely profit", fmtMoney(sim.p50Npv, displayCurrency)],
-                  // [
-                  //   "Worst case / Best case profit",
-                  //   `${fmtMoney(sim.p10Npv, displayCurrency)} / ${fmtMoney(sim.p90Npv, displayCurrency)}`,
-                  // ],
-                  // ["Expected return", `${(sim.p50Roi * 100).toFixed(1)}%`],
-                  [
-                    "Money you'll need",
-                    fmtMoney(sim.baselineCost, displayCurrency),
-                  ],
-                  [
-                    "Rental income vs. cost",
-                    `${(sim.yieldOnCost * 100).toFixed(1)}%`,
-                  ],
-                  // [
-                  //   "Odds of turning a profit",
-                  //   `${(sim.positiveNpvProbability * 100).toFixed(0)}%`,
-                  // ],
-                  [
-                    "Chance of going over budget",
-                    `${(sim.overrunProbability * 100).toFixed(0)}%`,
-                  ],
-                  // [
-                  //   "Building size (of what's allowed)",
-                  //   `${sim.gfa.toFixed(0)} / ${sim.permittedGfa.toFixed(0)} m²`,
-                  // ],
-                  // [
-                  //   "Floors (funded / allowed)",
-                  //   `${unitMix.floorsUsed} / ${unitMix.maxFloors}`,
-                  // ],
-                ].map(([k, v], i) => {
-                  const isPrimary = k === "Money you'll need";
-                  return (
-                    <div
-                      key={k}
-                      style={{
-                        animation: "fadeUp 0.28s ease-out both",
-                        animationDelay: `${(i + 2) * 40}ms`,
-                        minWidth: 0,
-                        gridColumn: isMobile && isPrimary ? "1 / -1" : undefined,
-                      }}
-                    >
-                      <div
-                        style={{
-                          fontSize: 14,
-                          color: T.dim,
-                          textTransform: "uppercase",
-                          fontWeight: 600,
-                          letterSpacing: 0.4,
-                          marginBottom: 3,
-                        }}
-                      >
-                        {k}
-                      </div>
-                      <div
-                        style={{
-                          fontFamily: isPrimary ? T.display : T.mono,
-                          fontSize: isPrimary ? (isMobile ? 20 : 22) : 16,
-                          lineHeight: 1.15,
-                          color: isPrimary ? T.accent : T.pri,
-                          fontWeight: isPrimary ? 700 : 600,
-                          letterSpacing: -0.2,
-                          fontVariantNumeric: isPrimary ? "tabular-nums" : "normal",
-                        }}
-                      >
-                        {v}
-                      </div>
-                      {k === "Building size (of what's allowed)" && (
-                        <div
-                          style={{
-                            marginTop: 6,
-                            height: 4,
-                            borderRadius: 2,
-                            background: T.border,
-                            overflow: "hidden",
-                          }}
-                        >
-                          <div
-                            style={(() => {
-                              const hasAreaData =
-                                Number.isFinite(sim.gfa) &&
-                                Number.isFinite(sim.permittedGfa) &&
-                                sim.permittedGfa > 0;
-                              const utilPct = hasAreaData
-                                ? Math.min(100, (sim.gfa / sim.permittedGfa) * 100)
-                                : 0;
-                              const isNearFull =
-                                hasAreaData && sim.gfa / sim.permittedGfa >= 0.999;
-                              return {
-                                height: "100%",
-                                width: `${utilPct}%`,
-                                borderRadius: 2,
-                                background: isNearFull ? T.amber : T.accent,
-                              };
-                            })()}
-                          />
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+                );
+              })()}
 
               {/* Everything below fills in one section at a time as the card
               expands, instead of appearing as one static block. */}
               {sim.isCapitalConstrained && (
                 <div
-                  ref={alertRef}
                   style={{
                     display: "flex",
-                    alignItems: "center",
+                    alignItems: "flex-start",
                     gap: 10,
-                    padding: "10px 14px",
-                    background: `${T.amber}0D`,
-                    border: "none",
-                    borderRadius: T.radius.sm,
-                    clipPath: alertClip || SQUIRCLE,
-                    boxShadow: T.shadowFloat,
-                    marginTop: 12,
+                    padding: "2px 0 2px 12px",
+                    borderLeft: `3px solid ${T.amber}`,
+                    margin: isMobile ? "0 0 20px" : "0 0 24px",
                     animation: "fadeUp 0.3s ease-out both",
                     animationDelay: "160ms",
                   }}
@@ -423,7 +350,7 @@ export default function DistrictCardDetailTop({ ctx }) {
                   <AlertTriangle
                     size={14}
                     color={T.amber}
-                    style={{ flexShrink: 0 }}
+                    style={{ flexShrink: 0, marginTop: 3 }}
                   />
                   <div style={{ fontSize: 14, color: T.sec, lineHeight: 1.45 }}>
                     Budget builds{" "}

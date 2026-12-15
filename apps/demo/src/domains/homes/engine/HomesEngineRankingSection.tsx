@@ -260,11 +260,8 @@ export default function HomesEngineRankingSection({ ctx }) {
                   : allScenarioRanking.length > 0) && (
                   <div
                     style={{
-                      marginBottom: 28,
-                      background: T.surf,
-                      borderRadius: T.radius.lg,
-                      padding: 22,
-                      boxShadow: T.shadowCard,
+                      marginBottom: 24,
+                      padding: 0,
                       animation: "fadeUp 0.4s ease-out both",
                       animationDelay: "60ms",
                     }}
@@ -275,12 +272,13 @@ export default function HomesEngineRankingSection({ ctx }) {
                         alignItems: "baseline",
                         justifyContent: "space-between",
                         gap: 10,
-                        marginBottom: 16,
+                        marginBottom: 10,
                       }}
                     >
                       <div
                         style={{
-                          fontSize: 15,
+                          fontSize: 20,
+                          lineHeight: 1.2,
                           fontWeight: 700,
                           color: T.pri,
                           fontFamily: T.display,
@@ -331,13 +329,13 @@ export default function HomesEngineRankingSection({ ctx }) {
                                 display: "flex",
                                 alignItems: "center",
                                 gap: 14,
-                                padding: "13px 12px",
+                                padding: isMobile ? "16px 0" : "13px 12px",
                                 borderRadius: T.radius.sm,
                                 background: isMobile ? "transparent" : T.raised,
-                                borderTop: isMobile ? "none" : `1px solid ${T.borderCard}`,
+                                borderTop: `1px solid ${T.borderCard}`,
                                 borderRight: isMobile ? "none" : `1px solid ${T.borderCard}`,
                                 borderLeft: isMobile ? "none" : `1px solid ${T.borderCard}`,
-                                borderBottom: isMobile && i < effectiveLeaderboardEntries.length - 1 ? `1px solid ${T.borderCard}` : (isMobile ? "none" : `1px solid ${T.borderCard}`),
+                                borderBottom: isMobile && i < effectiveLeaderboardEntries.length - 1 ? "none" : `1px solid ${T.borderCard}`,
                                 cursor: "pointer",
                                 textAlign: "left",
                                 width: "100%",
@@ -377,8 +375,8 @@ export default function HomesEngineRankingSection({ ctx }) {
                                   <ConfidenceDot derived={entry.derived} />
                                   <div
                                     style={{
-                                      fontSize: 15,
-                                      fontWeight: 600,
+                                      fontSize: 17,
+                                      fontWeight: 700,
                                       color: T.pri,
                                       fontFamily: T.display,
                                       letterSpacing: "-0.005em",
@@ -434,13 +432,13 @@ export default function HomesEngineRankingSection({ ctx }) {
                             display: "flex",
                             alignItems: isMobile ? "center" : "flex-start",
                             gap: 14,
-                            padding: "13px 12px",
+                            padding: isMobile ? "16px 0" : "13px 12px",
                             borderRadius: T.radius.sm,
                             background: isMobile ? "transparent" : T.raised,
-                            borderTop: isMobile ? "none" : `1px solid ${T.borderCard}`,
+                            borderTop: `1px solid ${T.borderCard}`,
                             borderRight: isMobile ? "none" : `1px solid ${T.borderCard}`,
                             borderLeft: isMobile ? "none" : `1px solid ${T.borderCard}`,
-                            borderBottom: isMobile && i < allScenarioRanking.length - 1 ? `1px solid ${T.borderCard}` : (isMobile ? "none" : `1px solid ${T.borderCard}`),
+                            borderBottom: isMobile && i < allScenarioRanking.length - 1 ? "none" : `1px solid ${T.borderCard}`,
                             cursor: "pointer",
                             textAlign: "left",
                             width: "100%",
@@ -480,8 +478,8 @@ export default function HomesEngineRankingSection({ ctx }) {
                               <ConfidenceDot derived={entry.derived} />
                               <div
                                 style={{
-                                  fontSize: 15,
-                                  fontWeight: 600,
+                                  fontSize: 17,
+                                  fontWeight: 700,
                                   color: T.pri,
                                   fontFamily: T.display,
                                   letterSpacing: "-0.005em",
