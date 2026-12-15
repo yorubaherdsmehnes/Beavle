@@ -21,6 +21,7 @@
 .dh-card[data-demo=idraw]{--accent:var(--teal)}
 .dh-card[data-demo=estimos]{--accent:var(--terracotta)}
 .dh-card[data-demo=loc8d]{--accent:var(--color-wave-amber)}
+.dh-card[data-demo=siteos]{--accent:var(--color-wave-blue)}
 @media (prefers-reduced-motion:reduce){.dh-card{transition:none}.dh-card:hover{transform:none}}
 .dh a:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.dh-card{transition:none}.dh-card:hover{transform:none}}

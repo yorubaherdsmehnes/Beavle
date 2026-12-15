@@ -432,13 +432,10 @@ export default function HomesEngineRankingSection({ ctx }) {
                             display: "flex",
                             alignItems: "center",
                             gap: 16,
-                            padding: isMobile ? "18px 0" : "16px 16px",
-                            borderRadius: T.radius.sm,
-                            background: isMobile ? "transparent" : T.raised,
-                            borderTop: `1px solid ${T.borderCard}`,
-                            borderRight: isMobile ? "none" : `1px solid ${T.borderCard}`,
-                            borderLeft: isMobile ? "none" : `1px solid ${T.borderCard}`,
-                            borderBottom: isMobile && i < allScenarioRanking.length - 1 ? "none" : `1px solid ${T.borderCard}`,
+                            padding: "16px 0",
+                            background: "transparent",
+                            border: "none",
+                            borderBottom: `1px solid ${T.borderCard}`,
                             cursor: "pointer",
                             textAlign: "left",
                             width: "100%",
@@ -446,8 +443,7 @@ export default function HomesEngineRankingSection({ ctx }) {
                             animation: "fadeUp 0.35s ease-out both",
                             animationDelay: `${120 + Math.min(i, 8) * 35}ms`,
                           }}
-                          onMouseEnter={(e) => (e.currentTarget.style.background = T.raised)}
-                          onMouseLeave={(e) => (e.currentTarget.style.background = isMobile ? "transparent" : T.raised)}
+                          
                         >
                           <div
                             style={{

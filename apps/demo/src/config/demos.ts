@@ -3,10 +3,10 @@
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.beavle.com").replace(/\/$/, "");
 
 // The module wordmark shown for each demo. Keys match the SVGs in /public/wordmarks.
-export type WordmarkName = "iDRAW" | "EstimOS" | "LOC8d";
+export type WordmarkName = "iDRAW" | "EstimOS" | "LOC8d" | "SiteOS";
 
 export type DemoDef = {
-  slug: "idraw" | "estimos" | "loc8d";
+  slug: "idraw" | "estimos" | "loc8d" | "siteos";
   name: string;
   wordmark: WordmarkName;
   code: string;
@@ -46,5 +46,15 @@ export const DEMOS: DemoDef[] = [
     does: ["Check a district against your capital", "See land, build and funding timeline", "Switch between naira and dollars"],
     href: "/loc8d",
     fullAppUrl: process.env.NEXT_PUBLIC_LOC8D_URL ?? "https://loc8d.beavle.com",
+  },
+  {
+    slug: "siteos",
+    name: "SiteOS Demo",
+    wordmark: "SiteOS",
+    code: "04 // SITE EXECUTION",
+    blurb: "Run a bungalow build as the owner: review photos, approve payments, certify stages.",
+    does: ["Review site photos for each of six stages", "Approve or send back payment requests", "Certify finished stages and check the audit record"],
+    href: "/siteos",
+    fullAppUrl: process.env.NEXT_PUBLIC_SITEOS_URL ?? "https://siteos.beavle.com",
   },
 ];

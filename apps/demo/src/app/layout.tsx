@@ -6,8 +6,8 @@ import "./theme.css";
 import "./chrome.css";
 
 export const metadata: Metadata = {
-  title: { default: "Beavle Demo: Try iDRAW, EstimOS & LOC8d", template: "%s | Beavle Demo" },
-  description: "Try scaled-down versions of Beavle's modules: LOC8d, EstimOS and iDRAW.",
+  title: { default: "Beavle Demo: Try iDRAW, EstimOS, LOC8d & SiteOS", template: "%s | Beavle Demo" },
+  description: "Try scaled-down versions of Beavle's modules: LOC8d, EstimOS, iDRAW and SiteOS.",
   applicationName: "Beavle Demo",
 };
 

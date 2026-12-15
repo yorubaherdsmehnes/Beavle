@@ -14,7 +14,7 @@ export default function DemosRouter() {
         <section className="dh-hero">
           <p className="dh-kicker">Free demos</p>
           <h1>Try Beavle before you build.</h1>
-          <p className="dh-lede">Scaled-down versions of three modules. No sign-up. Pick one to start.</p>
+          <p className="dh-lede">Scaled-down versions of four modules. No sign-up. Pick one to start.</p>
         </section>
 
         <nav className="dh-grid" aria-label="Demos">

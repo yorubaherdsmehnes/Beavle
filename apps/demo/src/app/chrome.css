@@ -5,6 +5,8 @@
 
 /* Wordmarks: a CSS mask over the SVG, drawn in the current text colour (the TM mark is part of the SVG). */
 .wm-wrap { white-space: nowrap; }
+/* Inline-SVG wordmark (SiteOS): no mask, it fills with the text colour itself. */
+.wm.wm-svg { background: none; -webkit-mask: none; mask: none; width: auto; fill: currentColor; }
 .wm {
   display: inline-block;
   height: 0.8em;

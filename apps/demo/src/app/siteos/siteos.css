@@ -1,0 +1,81 @@
+/* SiteOS demo styles. The SiteOS screens are written with Tailwind classes; the rest of this app is not, so Tailwind is
+   kept to what this demo needs: no global reset (preflight), only the SiteOS source files are scanned, and everything sits
+   in cascade layers, which any unlayered rule in the other demos' CSS beats. The reset below is scoped to .siteos.
+   Tokens come from theme.css, so the screens match the ivory / charcoal / terracotta / teal look of iDRAW and EstimOS. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./";
+@source "../../lib/siteos";
+@source "../../components/LiveCameraFeeds.tsx";
+
+@theme inline {
+  --color-wave-bg: var(--ivory);
+  --color-wave-card: var(--surface);
+  --color-wave-line: var(--line);
+  --color-wave-line-strong: var(--line-strong);
+  --color-wave-ink: var(--charcoal);
+  --color-wave-muted: var(--muted);
+  --color-wave-accent: var(--terracotta);
+  --color-wave-accent-dark: var(--terracotta-dark);
+  --color-wave-teal: var(--teal);
+  --color-wave-teal-tint: var(--teal-tint);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --shadow-sm: var(--shadow-card);
+}
+
+@theme {
+  /* Type scale: the five sizes the other demos use, with 14px as the floor (so text-xs is 14px too). */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.4286;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.4286;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 1.75rem;
+
+  /* Radii: 14px controls and tiles, 16px cards. Buttons are pills (rounded-full). */
+  --radius-lg: 14px;
+  --radius-xl: 14px;
+  --radius-2xl: 16px;
+
+  /* Status colours, in the demo's muted palette instead of Tailwind's defaults. */
+  --color-red-50: #f8ebe7;
+  --color-red-300: #dfaea3;
+  --color-red-500: #b8503e;
+  --color-red-700: #a23b2a;
+  --color-red-900: #6e2518;
+  --color-amber-50: #f8f1e1;
+  --color-amber-100: #f1e4c4;
+  --color-amber-300: #dcc48f;
+  --color-amber-900: #5a4318;
+  --color-amber-950: #46330f;
+  --color-emerald-50: #e9f1ec;
+  --color-emerald-100: #d8e8df;
+  --color-emerald-300: #9fc6b2;
+  --color-emerald-800: #26543f;
+  --color-emerald-900: #1f4634;
+  --color-emerald-950: #17382a;
+  --color-sky-100: #e6efea;
+  --color-sky-900: #174f4c;
+}
+
+@layer base {
+/* A small stand-in for Tailwind's preflight, limited to .siteos and at zero specificity (:where), so utilities still win. */
+  .siteos { font-family: var(--font-inter), system-ui, sans-serif; background: var(--ivory); color: var(--charcoal); min-height: 100dvh; }
+  .siteos :where(*, ::before, ::after) { box-sizing: border-box; margin: 0; padding: 0; border: 0 solid; }
+  .siteos :where(h1, h2, h3, h4, h5, h6) { font-size: inherit; font-weight: inherit; font-family: Georgia, serif; }
+  .siteos :where(a) { color: inherit; text-decoration: inherit; }
+  .siteos :where(button, input, select, textarea) { font: inherit; color: inherit; letter-spacing: inherit; background: transparent; border-radius: 0; }
+  .siteos :where(button, [role="button"]) { cursor: pointer; }
+  .siteos :where(button:disabled) { cursor: default; }
+  .siteos :where(ol, ul, menu) { list-style: none; }
+  .siteos :where(img, svg, video, canvas) { display: block; vertical-align: middle; }
+  .siteos :where(img, video) { max-width: 100%; height: auto; }
+  .siteos :where(table) { border-collapse: collapse; text-indent: 0; border-color: inherit; }
+  .siteos :where(textarea) { resize: vertical; }
+  .siteos :focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .siteos ::selection { background: color-mix(in srgb, var(--terracotta) 25%, transparent); }
+}

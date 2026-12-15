@@ -551,7 +551,7 @@ export default function HomesEngineInputsSection({ ctx }) {
   return (
     <div className="hm-inputs">
           <style>{`
-            .hm-inputs { width: 100%; max-width: 640px; margin: auto; padding: 12px 24px calc(20px + env(safe-area-inset-bottom, 0px)); }
+            .hm-inputs { width: 100%; max-width: 640px; margin: 0 auto; padding: 12px 24px calc(20px + env(safe-area-inset-bottom, 0px)); }
             .hm-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-items: start; }
             .hm-fields > * { min-width: 0; }
             .hm-run { max-width: 520px; margin: 18px auto 0; }
