@@ -120,3 +120,6 @@ export const suiteSlug = (name: string) => slugify(name); // eazybuild, jv-desk,
 export const moduleSlug = (name: string) => slugify(name); // idraw, estimos, loc8d, waves, siteos, orbitos
 export const helpSlug = (t: HelpTopic) => t.toLowerCase(); // contact, support, report
 export const governanceSlug = (t: GovernanceTitle) => slugify(t); // privacy-policy, terms-of-use, data-security, data-governance
+
+// A suite is "coming soon" when its price isn't a real amount yet (e.g. "Upcoming" or "TBA"): no digits means no price.
+export const isComingSoon = (price: string) => !/\d/.test(price);
