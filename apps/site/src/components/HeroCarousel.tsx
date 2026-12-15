@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { Wordmark } from "./Logo";
 import Link from "next/link";
 import { ArtDusk } from "./hero/ArtDusk";
 import { ArtBridge } from "./hero/ArtBridge";
@@ -19,14 +18,6 @@ const BTN = "cta-primary inline-flex items-center gap-2 whitespace-nowrap min-h-
 const BODY = "bh-body text-[15px] sm:text-lg text-[var(--muted-dark)] leading-[1.55] line-clamp-3 mb-6 sm:mb-8";
 const ROW = "bh-actions flex flex-wrap items-center gap-3";
 
-
-function PreviewCard({ className }: { className: string }) {
-  return (
-    <div className={`bh-preview flex items-center justify-center overflow-hidden rounded-2xl ${className}`}>
-      <Wordmark className="h-auto w-[44%] text-[var(--ink-inverse)]" />
-    </div>
-  );
-}
 
 function Slide({ active, sky, glow, art, children }: { active: boolean; sky: string; glow: string; art: ReactNode; children: ReactNode }) {
   return (
@@ -210,16 +201,6 @@ export function HeroCarousel() {
             </div>
           </div>
         </div>
-
-        {/* Phones: fills the band under the pagination. Desktop: sits to the right of the copy, top-aligned with it */}
-        <div className="bh-preview-slot z-10">
-          <PreviewCard className="h-full w-full" />
-        </div>
-      </section>
-
-      {/* Small tablets only: preview sits below the full-height hero */}
-      <section className="wrap hidden sm:block md:hidden sm:pt-24 sm:pb-24">
-        <PreviewCard className="relative mx-auto aspect-[4/3] w-full max-w-[22rem]" />
       </section>
     </>
   );

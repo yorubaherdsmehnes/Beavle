@@ -345,7 +345,7 @@ html[data-nav="top"] .site-header button { color: var(--ink-primary); }
   /* The numbers bar above ends with 3rem of padding, so the preview starts at the hero's top edge (no header clearance
      needed here) and the same 3rem (--bh-gap) separates it from the headline: equal space above and below. */
   /* --bh-pv is the preview's height: the card is full width (viewport minus 1.25rem each side) at a 3:4 ratio, so the hero grows to fit it. */
-  .bh-hero { --bh-pv: calc((100vw - 2.5rem) * 4 / 3); --bh-gap: 3rem; height: auto; min-height: calc(var(--bh-pv) + var(--bh-gap) + 15.5rem + 4.5rem); }
+  .bh-hero { --bh-pv: 0px; --bh-gap: 0px; height: auto; min-height: calc(var(--bh-pv) + var(--bh-gap) + 15.5rem + 4.5rem); }
   .bh-slide-inner { height: auto !important; padding-bottom: 0; padding-top: calc(var(--bh-pv) + var(--bh-gap)); }
 
   /* One reading order, one rhythm: 12px title to body, 24px body to button */
@@ -396,7 +396,7 @@ html[data-nav="top"] .site-header button { color: var(--ink-primary); }
   }
 
   /* Two equal columns: preview centred in the left half, copy on the right half (2rem = half the column gap) */
-  .bh-slide .bh-copy { max-width: calc(50% - 2rem); margin-left: calc(50% + 2rem); }
+  .bh-slide .bh-copy { max-width: 40rem; margin-left: 0; }
   .bh-slide .bh-copy > p { max-width: 100%; }
 
   .bh-preview-slot {
@@ -425,7 +425,7 @@ html[data-nav="top"] .site-header button { color: var(--ink-primary); }
 
   /* Pagination follows the copy to the right column */
   .bh-hero > .bh-controls > div { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; align-items: center; }
-  .bh-hero .bh-pill { grid-column: 2; grid-row: 1; justify-self: start; }
+  .bh-hero .bh-pill { grid-column: 1; grid-row: 1; justify-self: start; }
 }
 
 /* ---------- Backdrop: dusk slide dulled with the UI navy ---------- */
