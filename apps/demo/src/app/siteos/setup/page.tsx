@@ -22,6 +22,62 @@ function getDefaultStartDate(): string {
   return d.toISOString().slice(0, 10);
 }
 
+type ChoiceOption<T extends string> = { value: T; label: string };
+
+// Three-way choice drawn as radio buttons: keyboard arrows work, and the selected one is shown by border, tint and ring.
+function ChoiceGroup<T extends string>({
+  legend,
+  name,
+  options,
+  value,
+  onChange,
+  hint,
+}: {
+  legend: string;
+  name: string;
+  options: ChoiceOption<T>[];
+  value: T;
+  onChange: (next: T) => void;
+  hint?: string;
+}) {
+  return (
+    <fieldset>
+      <legend className="text-base font-semibold text-wave-ink">{legend}</legend>
+      <div className="mt-2 grid grid-cols-3 gap-2">
+        {options.map((opt) => (
+          <label key={opt.value} className="block cursor-pointer">
+            <input
+              type="radio"
+              name={name}
+              value={opt.value}
+              checked={value === opt.value}
+              onChange={() => onChange(opt.value)}
+              className="peer sr-only"
+            />
+            <span className="flex min-h-11 items-center justify-center rounded-xl border border-wave-line-strong bg-wave-card px-2 py-2 text-center text-sm font-semibold leading-tight text-wave-ink transition-colors hover:border-wave-teal peer-checked:border-wave-accent peer-checked:bg-wave-accent/10 peer-checked:ring-1 peer-checked:ring-wave-accent peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-wave-teal">
+              {opt.label}
+            </span>
+          </label>
+        ))}
+      </div>
+      {hint ? <p className="mt-2 text-sm leading-snug text-wave-muted">{hint}</p> : null}
+    </fieldset>
+  );
+}
+
+// "2027-05-06" -> "6 May 2027". Anything that is not a plain date is shown as it came.
+function formatDay(iso: string): string {
+  const d = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+const FINISH_OPTIONS: ChoiceOption<DemoFinishLevel>[] = [
+  { value: "basic", label: "Basic" },
+  { value: "standard", label: "Standard" },
+  { value: "premium", label: "Premium" },
+];
+
 export default function TrySetupPage() {
   const router = useRouter();
   const [level, setLevel] = useState<DemoFinishLevel>("standard");
@@ -81,31 +137,29 @@ export default function TrySetupPage() {
     }
   }
 
+  const locationOptions: ChoiceOption<DemoLocationKey>[] = (["abuja", "lagos", "port_harcourt"] as DemoLocationKey[]).map(
+    (key) => ({ value: key, label: DEMO_LOCATIONS[key].locationLabel }),
+  );
+
   return (
-    <main className="mx-auto min-h-[calc(100dvh-69px)] w-full max-w-2xl bg-wave-bg px-4 py-6 text-wave-ink sm:px-6">
-      <div className="mb-4 flex items-center justify-between">
-        <Link
-          href="/siteos"
-          className="inline-flex min-h-12 items-center rounded-full px-2 text-sm font-semibold text-wave-muted hover:text-wave-ink"
-        >
-          ← Back
-        </Link>
-        <span className="text-xs font-medium text-wave-muted">Demo contractor (simulated)</span>
-      </div>
-
-      <form
-        onSubmit={handleCreate}
-        className="space-y-6 rounded-2xl border border-wave-line bg-wave-card p-5 shadow-sm sm:p-6"
+    <main className="mx-auto w-full max-w-2xl bg-wave-bg px-5 pb-10 pt-2 text-wave-ink sm:px-6 sm:pt-6">
+      <Link
+        href="/siteos"
+        className="-ml-2 inline-flex min-h-11 items-center rounded-full px-2 text-sm font-semibold text-wave-muted hover:text-wave-ink"
       >
-        <div>
-          <h1 className="text-xl font-bold text-wave-ink sm:text-2xl">
-            Set up your 2-bedroom bungalow
-          </h1>
-          <p className="mt-1 text-sm text-wave-muted">
-            Project title: <strong>{preview.est.title}</strong> · Six stages (SUB to EXT)
-          </p>
-        </div>
+        ← Back
+      </Link>
 
+      <header>
+        <h1 className="text-balance text-[1.5rem] font-bold leading-tight tracking-tight text-wave-ink sm:text-[2rem]">
+          Set up your <span className="whitespace-nowrap">2-bedroom</span> bungalow
+        </h1>
+        <p className="mt-1.5 text-base leading-snug text-wave-muted">
+          The estimate updates as you choose.
+        </p>
+      </header>
+
+      <form onSubmit={handleCreate} className="mt-5 space-y-5">
         <div className="hidden" aria-hidden="true">
           <label htmlFor="demo-website-field">Website</label>
           <input
@@ -118,80 +172,47 @@ export default function TrySetupPage() {
           />
         </div>
 
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-semibold text-wave-ink">1. Finish level</legend>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {(["basic", "standard", "premium"] as DemoFinishLevel[]).map((opt) => {
-              const selected = level === opt;
-              const label = opt === "basic" ? "Basic" : opt === "premium" ? "Premium" : "Standard";
-              return (
-                <button
-                  key={opt}
-                  type="button"
-                  onClick={() => setLevel(opt)}
-                  className={`min-h-12 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
-                    selected
-                      ? "border-wave-accent bg-wave-accent/10 text-wave-ink ring-1 ring-wave-accent"
-                      : "border-wave-line-strong bg-wave-card text-wave-ink hover:border-wave-teal"
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
+        <ChoiceGroup legend="Finish level" name="finish-level" options={FINISH_OPTIONS} value={level} onChange={setLevel} />
 
-        <fieldset className="space-y-2">
-          <legend className="text-sm font-semibold text-wave-ink">2. Location</legend>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-            {(["abuja", "lagos", "port_harcourt"] as DemoLocationKey[]).map((locKey) => {
-              const cfg = DEMO_LOCATIONS[locKey];
-              const selected = location === locKey;
-              return (
-                <button
-                  key={locKey}
-                  type="button"
-                  onClick={() => setLocation(locKey)}
-                  className={`min-h-12 rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
-                    selected
-                      ? "border-wave-accent bg-wave-accent/10 text-wave-ink ring-1 ring-wave-accent"
-                      : "border-wave-line-strong bg-wave-card text-wave-ink hover:border-wave-teal"
-                  }`}
-                >
-                  {cfg.locationLabel}
-                </button>
-              );
-            })}
-          </div>
-          <p className="text-xs text-wave-muted">
-            Demo assumption: {preview.est.location.holidayNote}
-          </p>
-        </fieldset>
+        <ChoiceGroup
+          legend="Location"
+          name="location"
+          options={locationOptions}
+          value={location}
+          onChange={setLocation}
+          hint={`Demo assumption: ${preview.est.location.holidayNote}`}
+        />
 
-        <div className="space-y-2">
-          <label htmlFor="try-start-date" className="block text-sm font-semibold text-wave-ink">
-            3. Work starts
+        <div>
+          <label htmlFor="try-start-date" className="block text-base font-semibold text-wave-ink">
+            Work starts
           </label>
           <input
             id="try-start-date"
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="min-h-12 w-full rounded-xl border border-wave-line-strong bg-wave-card px-3.5 py-2 text-sm text-wave-ink"
+            className="mt-2 min-h-11 w-full rounded-xl border border-wave-line-strong bg-wave-card px-3.5 py-2 text-base text-wave-ink sm:max-w-xs"
           />
         </div>
 
-        <div className="space-y-1.5 rounded-xl border border-wave-line bg-wave-bg p-4">
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-wave-muted">Estimated total (incl. 5% supervision)</span>
-            <span className="font-bold text-wave-ink">{formatKobo(preview.est.grandTotalKobo)}</span>
+        <dl className="divide-y divide-wave-line overflow-hidden rounded-2xl border border-wave-line bg-wave-card">
+          <div className="px-4 py-3">
+            <dt className="text-sm text-wave-muted">Estimated total</dt>
+            <dd className="text-[1.5rem] font-bold leading-tight text-wave-ink">
+              {formatKobo(preview.est.grandTotalKobo)}
+            </dd>
+            <dd className="text-sm text-wave-muted">Includes 5% supervision</dd>
           </div>
-          <div className="flex items-center justify-between text-sm">
-            <span className="text-wave-muted">Planned finish</span>
-            <span className="font-semibold text-wave-ink">{preview.sched.finish}</span>
+          <div className="flex items-baseline justify-between gap-4 px-4 py-2">
+            <dt className="text-sm text-wave-muted">Planned finish</dt>
+            <dd className="text-base font-semibold text-wave-ink">{formatDay(preview.sched.finish)}</dd>
           </div>
-        </div>
+          <div className="flex items-baseline justify-between gap-4 px-4 py-2">
+            <dt className="text-sm text-wave-muted">Project</dt>
+            <dd className="text-right text-base font-semibold text-wave-ink">{preview.est.title}</dd>
+          </div>
+        </dl>
 
         {errorMsg ? (
           <div
@@ -205,7 +226,7 @@ export default function TrySetupPage() {
         <button
           type="submit"
           disabled={submitting}
-          className="min-h-12 w-full rounded-full bg-wave-accent px-5 py-3 text-base font-semibold text-white transition hover:bg-wave-accent-dark disabled:opacity-60"
+          className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-wave-accent px-8 py-2.5 text-base font-semibold text-white transition-colors hover:bg-wave-accent-dark disabled:opacity-60 sm:w-auto"
         >
           {submitting ? "Working…" : "Create my project"}
         </button>

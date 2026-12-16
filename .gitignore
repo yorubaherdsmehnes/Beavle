@@ -1,8 +1,72 @@
+# Dependencies
 node_modules
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Next.js / build output
 .next
+out
+build
+dist
+.vercel
+next-env.d.ts
+
+# Turborepo
 .turbo
+
+# TypeScript
+*.tsbuildinfo
+
+# Environment files (keep the example)
 .env*
 !.env.example
-*.tsbuildinfo
-next-env.d.ts
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Testing and coverage
+coverage
+.nyc_output
+playwright-report
+test-results
+
+# Caches
+.cache
+.eslintcache
+.stylelintcache
+.parcel-cache
+
+# Editors and IDEs
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea
+*.swp
+*.swo
+
+# OS files
 .DS_Store
+Thumbs.db
+desktop.ini
+
+# Archives (project exports, site and demo bundles)
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+
+# Local scratch files
+*.local
+*.bak
+*.tmp

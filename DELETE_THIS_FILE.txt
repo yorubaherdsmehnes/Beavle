@@ -1,0 +1,1 @@
+Also delete apps/demo/public/homes-hero.webp. Nothing else in the demo app uses it after this change. The site has its own copy at apps/site/public/homes-hero.webp; it was not touched.

@@ -5,6 +5,41 @@ import { demoFetch } from "@/lib/siteos/demoApi";
 import Link from "next/link";
 import { WithTm } from "@/components/Tm";
 
+const WHAT_YOU_DO = [
+  "Review site photos",
+  "Approve or send back payment requests",
+  "Record bank references",
+  "Certify finished stages",
+];
+
+const ABOUT_THIS_DEMO: { label: string; value: string }[] = [
+  { label: "Account", value: "None needed" },
+  { label: "Currency", value: "Nigerian naira" },
+  { label: "Where it runs", value: "In this browser. Nothing is sent to a server." },
+  { label: "Saved for", value: "7 days, then cleared" },
+  { label: "Contractor", value: "Simulated updates, pre-packaged sample photos" },
+  { label: "Calendar", value: "Nigeria public calendar" },
+];
+
+function CheckIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      width="20"
+      height="20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="mt-0.5 shrink-0 text-wave-teal"
+    >
+      <path d="M4 10.5l4 4 8-9" />
+    </svg>
+  );
+}
+
 export default function TryLandingPage() {
   const [hasExistingSession, setHasExistingSession] = useState(false);
 
@@ -23,50 +58,65 @@ export default function TryLandingPage() {
   }, []);
 
   return (
-    <main className="mx-auto flex min-h-[calc(100dvh-69px)] w-full max-w-2xl flex-col justify-between bg-wave-bg px-4 py-8 text-wave-ink sm:px-6">
-      <div className="space-y-6">
-        <p className="text-sm font-semibold text-wave-accent">Free demo · Demo contractor (simulated)</p>
+    <main className="mx-auto w-full max-w-2xl bg-wave-bg px-5 pb-16 pt-10 text-wave-ink sm:px-6 sm:pt-16">
+      <header>
+        <h1 className="text-balance text-[2rem] font-bold leading-[1.15] tracking-tight text-wave-ink sm:text-[2.75rem]">
+          Run a building project against its estimate, with proof.
+        </h1>
+        <p className="mt-5 max-w-xl text-lg leading-relaxed text-wave-muted">
+          Step into the owner&apos;s seat for a <span className="whitespace-nowrap">2-bedroom</span> bungalow across six stages.
+        </p>
 
-        <section className="space-y-4 rounded-2xl border border-wave-line bg-wave-card p-6 shadow-sm">
-          <h1 className="text-2xl font-bold leading-snug text-wave-ink sm:text-3xl">
-            Run a building project against its estimate, with proof.
-          </h1>
-          <p className="text-sm leading-relaxed text-wave-muted">
-            Step into the owner&apos;s seat for a 2-bedroom bungalow across six stages. Review site
-            photos, approve or send back payment requests, record bank references, and certify
-            finished stages.
-          </p>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+          <Link
+            href="/siteos/setup"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-wave-accent px-6 py-3 text-base font-semibold text-white transition-colors hover:bg-wave-accent-dark sm:w-auto"
+          >
+            Start a demo project
+          </Link>
 
-          <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:items-center">
+          {hasExistingSession ? (
             <Link
-              href="/siteos/setup"
-              className="inline-flex min-h-12 w-full items-center justify-center rounded-full bg-wave-accent px-5 py-3 text-base font-semibold text-white transition hover:bg-wave-accent-dark sm:w-auto"
+              href="/siteos/project"
+              className="inline-flex min-h-12 w-full items-center justify-center rounded-full border border-wave-teal bg-transparent px-6 py-3 text-base font-semibold text-wave-teal transition-colors hover:bg-wave-teal-tint sm:w-auto"
             >
-              Start a demo project
+              Continue current demo
             </Link>
+          ) : null}
+        </div>
+      </header>
 
-            {hasExistingSession ? (
-              <Link
-                href="/siteos/project"
-                className="inline-flex min-h-12 w-full items-center justify-center rounded-full px-5 py-3 text-base font-semibold transition sm:w-auto border border-wave-teal bg-transparent text-wave-teal hover:bg-wave-teal-tint transition-colors"
-              >
-                Continue current demo
-              </Link>
-            ) : null}
-          </div>
+      <section aria-labelledby="demo-actions" className="mt-14">
+        <h2 id="demo-actions" className="text-lg font-bold text-wave-ink">
+          What you&apos;ll do
+        </h2>
+        <ul className="mt-3 divide-y divide-wave-line border-y border-wave-line">
+          {WHAT_YOU_DO.map((item) => (
+            <li key={item} className="flex items-start gap-3 py-3 text-base text-wave-ink">
+              <CheckIcon />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
 
-          <p className="pt-2 text-xs leading-relaxed text-wave-muted">
-            No account. Nigeria, naira. Everything runs in this browser and nothing is sent to a server. Your demo is cleared after 7 days.
-          </p>
-          <p className="text-xs leading-relaxed text-wave-muted">
-            <WithTm text="SiteOS never holds or moves money." />
-          </p>
-        </section>
-      </div>
+      <section aria-labelledby="demo-facts" className="mt-12">
+        <h2 id="demo-facts" className="text-lg font-bold text-wave-ink">
+          About this demo
+        </h2>
+        <dl className="mt-4 grid gap-x-8 gap-y-5 sm:grid-cols-2">
+          {ABOUT_THIS_DEMO.map(({ label, value }) => (
+            <div key={label}>
+              <dt className="text-sm text-wave-muted">{label}</dt>
+              <dd className="mt-0.5 text-base text-wave-ink">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
-      <footer className="mt-10 border-t border-wave-line pt-4 text-xs text-wave-muted">
-        Simulated contractor updates · Pre-packaged sample photos · Nigeria public calendar
-      </footer>
+      <p className="mt-12 border-l-2 border-wave-teal pl-4 text-base leading-relaxed text-wave-ink">
+        <WithTm text="SiteOS never holds or moves money." />
+      </p>
     </main>
   );
 }
