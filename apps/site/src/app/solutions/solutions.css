@@ -1,0 +1,139 @@
+/* The two solution dropdowns. DIY is white, Enterprise is dark.
+   Reading order: title, one line per suite, then how to get access. */
+.solution-set {
+  --rule: rgba(17, 20, 19, 0.1);
+  max-width: 640px;
+  margin-inline: auto;
+  border: 1px solid rgba(17, 20, 19, 0.08);
+  border-radius: var(--radius-card);
+  background-color: #fff;
+  --ink: #111413;
+  --link: #C2481A;
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(17, 20, 19, 0.06), 0 6px 18px rgba(17, 20, 19, 0.06);
+  overflow: hidden;
+  transition: box-shadow 0.2s ease;
+}
+.solution-set:hover { box-shadow: 0 2px 4px rgba(17, 20, 19, 0.08), 0 10px 24px rgba(17, 20, 19, 0.1); }
+.solution-set + .solution-set { margin-top: 14px; }
+.solution-set-dark {
+  --rule: rgba(249, 247, 242, 0.14);
+  --ink: #F9F7F2;
+  --link: #F59A6B;
+  background-color: #111413;
+  border-color: rgba(249, 247, 242, 0.14);
+  color: var(--ink);
+}
+
+.solution-set summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 16px 20px;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.solution-set summary::-webkit-details-marker { display: none; }
+/* Chevron sits in a round chip so it reads as a control and stays centred */
+.solution-set summary::after {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: rgba(17, 20, 19, 0.06);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none' stroke='%23111413' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.solution-set-dark summary::after {
+  background-color: rgba(249, 247, 242, 0.12);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none' stroke='%23F9F7F2' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E");
+}
+.solution-set[open] summary::after { transform: rotate(180deg); }
+.solution-set summary:focus-visible { outline: 3px solid var(--accent-terracotta); outline-offset: -3px; border-radius: var(--radius-card); }
+
+.solution-set h2 {
+  margin: 0;
+  font-family: var(--font-hero);
+  font-size: clamp(1.375rem, 5.5vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+/* One rule under the title; the lines below are separated by space alone */
+.solution-body { margin-inline: 20px; padding-block: 16px 20px; border-top: 1px solid var(--rule); font-size: 1.0625rem; line-height: 1.6; }
+/* Softer body text; suite names and links stay at full strength so they read as the things to tap */
+.solution-body > p { margin: 0; text-wrap: pretty; color: color-mix(in srgb, var(--ink) 74%, transparent); }
+.solution-body > p + p { margin-top: 8px; }
+.solution-body > p.solution-access { margin-top: 14px; font-size: 0.9375rem; color: color-mix(in srgb, var(--ink) 62%, transparent); }
+
+/* Less space around the cards than on other inner pages */
+.sub-page .intent-section:has(.solution-set) { padding-block: 16px; }
+/* No forced page height, so the footer follows the cards with no empty strip between */
+.sub-page:has(.solution-set) { min-height: 0; }
+.sub-page:has(.solution-set) .mh-inner { padding-block: 24px; }
+
+/* Links are marked by colour and weight alone: no underline, arrow or button shape */
+.suite-inline {
+  color: var(--link, currentColor);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.suite-inline:hover { color: color-mix(in srgb, var(--link, currentColor) 80%, var(--ink, #000)); }
+.suite-inline:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 3px; }
+
+/* ---------- Card look (matches the demo cards): thick colour bar on top, app card rounding (--radius-card), barely-there shadow, solid colours ---------- */
+.solution-set,
+.solution-set-dark {
+  --bar: var(--accent-terracotta);
+    background-image: none;
+  border: 1px solid rgba(17, 20, 19, 0.12);
+  position: relative;
+  border-radius: var(--radius-card);
+  box-shadow: 0 1px 3px rgba(17, 20, 19, 0.06);
+}
+.solution-set:hover,
+.solution-set-dark:hover { box-shadow: 0 1px 3px rgba(17, 20, 19, 0.06); }
+.solution-set summary:focus-visible { border-radius: var(--radius-card); }
+/* Thin colour bar across the first quarter of the top edge */
+.solution-set::before,
+.solution-set-dark::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 25%;
+  height: 3px;
+  background-color: var(--bar);
+}
+
+/* DIY card: ivory white, deep blue text, terracotta accents */
+.solution-set { --ink: #162B49; --link: #B5441C; background-color: #FFFDF8; }
+.solution-set summary::after { background-color: var(--accent-terracotta); }
+.solution-set summary:focus-visible { outline-color: var(--accent-terracotta); }
+
+/* Enterprise card: solid black, teal accents */
+.solution-set-dark {
+  --bar: var(--accent-teal);
+  --ink: #F9F7F2;
+  --link: #4FD1BC;
+  background-color: #111413;
+  border-color: rgba(249, 247, 242, 0.16);
+}
+.solution-set-dark summary::after { background-color: var(--accent-teal); }
+
+/* White chevron on the solid colour chips */
+.solution-set summary::after,
+.solution-set-dark summary::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 5l4 4 4-4'/%3E%3C/svg%3E");
+}

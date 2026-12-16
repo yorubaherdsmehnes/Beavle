@@ -3,7 +3,7 @@ import { SubPage } from "@/components/SubPage";
 import { AdvertsForm } from "@/components/forms";
 
 export const metadata = pageMeta({
-  title: "Advertising & Partner Rates",
+  title: "Advertising & Partnerships",
   description: "Beavle sponsorship tiers: workflow banner, intelligence sponsor and ecosystem partner.",
   path: "/adverts",
 });
@@ -13,8 +13,8 @@ export default function AdvertsPage() {
     <SubPage
       theme="dusk"
       variant="feature"
-      kicker="RATES & SPONSORSHIPS"
-      title="Advertising & Partner Rates"
+      kicker="ADS & SPONSORSHIPS"
+      title="Advertising & Partnerships"
       sub={<>Placements sit inside the workflows.</>}
     >
       <AdvertsForm />

@@ -21,14 +21,14 @@ export function Footer() {
 
           <div className="footer-grid">
             <div>
-              <div className="footer-col-title">Suites, Ads &amp; Sponsorship</div>
+              <div className="footer-col-title">Solutions, Ads &amp; Sponsorship</div>
               <ul className="footer-list">
                 {SUITES.map((s) => (
                   <li key={s.name}>
-                    <Link className={LINK} href={`/suites/${suiteSlug(s.name)}`}>{s.name}</Link>
+                    <Link className={LINK} href={`/solutions/${suiteSlug(s.name)}`}>{s.name}</Link>
                   </li>
                 ))}
-                <li><Link className={LINK} href="/modules">Modules &amp; Engines</Link></li>
+                <li><Link className={LINK} href="/modules">Suites &amp; Modules</Link></li>
                 <li><Link className={LINK} href="/adverts">Ads &amp; Sponsorship</Link></li>
                 <li><Link className={LINK} href="/news">News</Link></li>
                 <li><Link className={LINK} href="/careers">Careers</Link></li>
@@ -41,7 +41,7 @@ export function Footer() {
                 {HELP_TOPICS.map((t) => (
                   <li key={t}><Link className={LINK} href={`/help/${helpSlug(t)}`}>{HELP_LINK_LABELS[t]}</Link></li>
                 ))}
-                <li><Link className={LINK} href="/modules#engines">NCID, DCID &amp; BMED engines</Link></li>
+                <li><Link className={LINK} href="/engines">NCID, DCID &amp; BMED engines</Link></li>
                 <li><a className={LINK} href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>
               </ul>
             </div>

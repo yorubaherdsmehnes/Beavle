@@ -1,0 +1,56 @@
+/* Dark theme for the Enterprise solutions. */
+
+/* Enterprise cards, on /solutions and /news */
+.explore .intent-grid .intent-card.suite-card.suite-card-dark {
+  --ink-muted: #B9BFBD;
+  --border-subtle: rgba(249, 247, 242, 0.16);
+  background-color: #111413;
+  border-color: var(--border-subtle);
+}
+.explore .intent-grid .intent-card.suite-card.suite-card-dark:hover { border-color: var(--suite); }
+.explore .suite-card.suite-card-dark .intent-title { color: #F9F7F2; }
+.explore .suite-card.suite-card-dark .intent-desc { color: rgba(249, 247, 242, 0.78); }
+@media (hover: hover) {
+  .suite-card.suite-card-dark:hover .suite-btn { background-color: var(--suite); color: #111413; }
+}
+
+/* Enterprise pages: the whole page, with an ivory header and footer */
+body:has(.theme-dark) {
+  color-scheme: dark;
+  --ink-primary: #F9F7F2;
+  --ink: #F9F7F2;
+  --ink-muted: #B9BFBD;
+  --text-primary: #F9F7F2;
+  --text-secondary: #B9BFBD;
+  --surface: #1A1F1E;
+  --border-subtle: rgba(249, 247, 242, 0.16);
+  --bg-grey: #0B0D0C;
+  background-color: #0B0D0C;
+  color: #F9F7F2;
+}
+body:has(.theme-dark) .theme-dark .mh.on-charcoal { background-color: #111413; color: #F9F7F2; border-top-color: rgba(249, 247, 242, 0.12); }
+body:has(.theme-dark) .theme-dark .explore { background-color: #0B0D0C; }
+html:has(.theme-dark) { background-color: #0B0D0C; }
+/* Inverted navbar and footer: ivory around the dark page */
+html[data-nav] body:has(.theme-dark) .site-header { background-color: #F9F7F2 !important; color: #111413 !important; border-bottom-color: rgba(17, 20, 19, 0.14) !important; }
+html[data-nav] body:has(.theme-dark) .site-header img { filter: brightness(0); }
+html[data-nav] body:has(.theme-dark) .site-header button { color: #111413; }
+body:has(.theme-dark) .footer { --border-subtle: rgba(17, 20, 19, 0.14); --border-subtle-dark: rgba(17, 20, 19, 0.14); background-color: #F9F7F2; color: #4A4F4D; border-top: 1px solid rgba(17, 20, 19, 0.14); }
+body:has(.theme-dark) .footer :is(.footer-col-title, .footer-link-btn) { color: #111413; }
+body:has(.theme-dark) .footer .footer-bottom { color: #4A4F4D; border-color: rgba(17, 20, 19, 0.14); }
+body:has(.theme-dark) .footer .footer-bottom p { color: #4A4F4D; }
+body:has(.theme-dark) .footer img { filter: brightness(0); }
+.theme-dark .sx-card { background-color: #111413; }
+.theme-dark .sx-contact { color: #0B0D0C; }
+
+/* White outlines on everything Enterprise */
+.explore .intent-grid .intent-card.suite-card.suite-card-dark,
+.explore .intent-grid .intent-card.suite-card.suite-card-dark:hover,
+.suite-card-dark .suite-btn,
+.theme-dark .sx-tile,
+.theme-dark .sx-card { border-color: #fff; }
+@media (hover: hover) {
+  .suite-card.suite-card-dark:hover .suite-btn { background-color: #fff; color: #111413; }
+}
+.suite-card-dark .suite-btn { border-color: #fff; }
+.theme-dark .mh.on-charcoal .mh-back { border-color: #fff !important; }

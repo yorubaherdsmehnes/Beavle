@@ -17,8 +17,9 @@ export const SITE = {
 // Public pages. Used by the header, footer and sitemap.
 export const PAGES = [
   { path: "/", label: "Home", priority: 1.0, nav: false },
-  { path: "/suites", label: "Suites", priority: 0.9, nav: false },
-  { path: "/modules", label: "Modules & Engines", priority: 0.9, nav: false },
+  { path: "/solutions", label: "Solutions", priority: 0.9, nav: false },
+  { path: "/modules", label: "Suites & Modules", priority: 0.9, nav: false },
+  { path: "/engines", label: "Engines", priority: 0.7, nav: false },
   { path: "/news", label: "News", priority: 0.5, nav: false },
   { path: "/careers", label: "Careers", priority: 0.4, nav: false },
   { path: "/adverts", label: "Adverts", priority: 0.5, nav: false },

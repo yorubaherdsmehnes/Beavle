@@ -26,8 +26,9 @@ const syncNav = () => {
 
 // Desktop nav buttons (1024px and up). Below that the menu button opens the drawer, which lists the same pages plus the help topics.
 const NAV_LINKS = [
-  { href: "/suites", label: "Suites" },
-  { href: "/modules", label: "Modules" },
+  { href: "/solutions", label: "Solutions" },
+  { href: "/modules", label: "Suites & Modules" },
+  { href: "/engines", label: "Engines" },
   { href: "/news", label: "News" },
   { href: "/careers", label: "Careers" },
   { href: "/adverts", label: "Adverts" },
@@ -98,8 +99,9 @@ export function Header() {
 }
 
 const DRAWER_LINKS = [
-  { href: "/suites", label: "SUITES" },
-  { href: "/modules", label: "MODULES & ENGINES" },
+  { href: "/solutions", label: "SOLUTIONS" },
+  { href: "/modules", label: "SUITES & MODULES" },
+  { href: "/engines", label: "ENGINES" },
   { href: "/news", label: "NEWS" },
   { href: "/careers", label: "CAREERS" },
   { href: "/adverts", label: "ADVERTS" },

@@ -5,7 +5,7 @@ import { HELP_LABELS, HELP_TOPICS, helpSlug } from "@/config/landing";
 
 export const metadata = pageMeta({
   title: "Help Desk",
-  description: "Contact Beavle, get support with a suite or module, or report a bug, data accuracy issue or abuse.",
+  description: "Contact Beavle, get support with a solution or module, or report a bug, data accuracy issue or abuse.",
   path: "/help",
 });
 

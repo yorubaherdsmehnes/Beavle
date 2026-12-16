@@ -43,14 +43,14 @@ export default async function ModulePage({ params }: { params: Promise<{ slug: s
             <div className="mp-label">Available in</div>
             <ul className="mp-chips">
               {mod.plans.split(/,\s*|\s*&\s*/).map((plan) => (
-                <li key={plan}><Link href={`/suites/${suiteSlug(plan)}`} className="mp-chip">{plan}</Link></li>
+                <li key={plan}><Link href={`/solutions/${suiteSlug(plan)}`} className="mp-chip">{plan}</Link></li>
               ))}
             </ul>
           </div>
 
           <div className="mp-actions">
             {demo ? <a href={demo} className="mp-btn mp-btn-primary">Try the live demo</a> : null}
-            <Link href="/suites" className={demo ? "mp-btn mp-btn-secondary" : "mp-btn mp-btn-primary"}>View Suite Access</Link>
+            <Link href="/solutions" className={demo ? "mp-btn mp-btn-secondary" : "mp-btn mp-btn-primary"}>View Solutions</Link>
           </div>
         </div>
 

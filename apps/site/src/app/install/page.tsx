@@ -64,7 +64,7 @@ export default function InstallPage() {
             </li>
           ))}
         </ul>
-        <p className="inst-early">Want it first? <Link href="/suites">Join Priority Access</Link>.</p>
+        <p className="inst-early">Want it first? <Link href="/solutions">Join Priority Access</Link>.</p>
       </div>
 
       <footer className="inst-foot">

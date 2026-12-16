@@ -1,65 +1,52 @@
+import "./modules.css";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { pageMeta } from "@/lib/seo";
 import { SubPage } from "@/components/SubPage";
-import { MiniHero } from "@/components/MiniHero";
-import { WithTm } from "@/components/Tm";
-import { EngineCards } from "@/components/EngineCards";
-import { ENGINES, MODULES, NON_RELIANCE, moduleSlug } from "@/config/landing";
+import { ModuleWordmark, type ModuleName } from "@/components/ModuleWordmark";
+import { MODULES, SUITES, moduleSlug, suiteSlug } from "@/config/landing";
 
 export const metadata = pageMeta({
-  title: "Modules & Engines",
-  description: "Six Beavle modules (iDRAW, EstimOS, LOC8d, WaVES, SiteOS, OrbitOS) and the NCID, DCID and BMED engines that run behind them on Beavle's servers.",
+  title: "Suites & Modules",
+  description: "Beavle's three suites (EazyBuild, JV Desk and PD Viability) and the six modules inside them: iDRAW, EstimOS, LOC8d, WaVES, SiteOS and OrbitOS.",
   path: "/modules",
 });
 
+// Suite colours (bar and hover): EazyBuild terracotta, JV Desk teal, PD Viability blue. The last two are lighter so they read on black.
+const COLOR: Record<string, string> = {
+  "EazyBuild": "var(--accent-terracotta)",
+  "JV Desk": "#4FC3B0",
+  "PD Viability": "#7FA6F5",
+};
+
 export default function ModulesPage() {
   return (
-    <SubPage
-      theme="bridge"
-      variant="feature"
-      kicker="MODULES & ENGINES"
-      title="Modules & Engines"
-      sub={
-        <>
-          Six modules, one for each stage of the job, backed by three engines that run on our servers.
-          <span className="mh-note">Explore a module to see a preview.</span>
-        </>
-      }
-      actions={
-        <>
-          <a href="#modules" className="mh-btn mh-btn-primary">{MODULES.length} Modules</a>
-          <a href="#engines" className="mh-btn mh-btn-dark">{ENGINES.length} Engines</a>
-        </>
-      }
-    >
-      <MiniHero id="modules" size="section" theme="dusk" kicker="MODULES" title="Modules" />
-      <div className="cards-grid-3 mod-grid" style={{ marginTop: 16 }}>
-        {MODULES.map((m) => {
-          const slug = moduleSlug(m.name);
-          // The card itself is not a link: only the button is. It opens the module page (/modules/<slug>), which has the
-          // preview and the live demo.
-          return (
-            <article key={m.name} className="surface-card mod-card">
-              <h2 className="mod-name"><WithTm text={m.name} /></h2>
-              <p className="mod-desc">{m.desc}</p>
-              <Link href={`/modules/${slug}`} className="mod-cta" aria-label={`Explore the ${m.name} module`}>Explore module</Link>
-            </article>
-          );
-        })}
-      </div>
+    <SubPage theme="bridge" kicker="SUITES & MODULES" title="Suites & Modules">
+      <div className="ms">
+        {/* DIY suite is a white card, Enterprise suites are black. Each has an id so the Solutions page can link straight to it. Only the modules are links. */}
+        {SUITES.map((s) => (
+          <section key={s.name} id={suiteSlug(s.name)} className={`ms-suite${s.set === "Enterprise" ? " ms-suite-dark" : ""}`} style={{ "--c": COLOR[s.name] } as CSSProperties}>
+            <h2 className="ms-suite-name">{s.name}</h2>
+            <ul className="ms-list">
+              {s.modules.map((name) => (
+                <li key={name}>
+                  <Link href={`/modules/${moduleSlug(name)}`} className="ms-link" aria-label={`Open ${name}`}>
+                    <ModuleWordmark name={name as ModuleName} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
 
-      <div style={{ marginTop: 56 }}>
-        <MiniHero
-          id="engines"
-          size="section"
-          theme="skyline"
-          kicker="BACKEND ENGINES"
-          title="Internal engines"
-        />
-        <EngineCards />
-        <div className="disclaimer-banner">
-          <strong>Decision-Support &amp; Non-Reliance Notice</strong> {NON_RELIANCE}
-        </div>
+        {/* All six modules, outlined, in one line */}
+        <nav className="ms-all" aria-label="All modules">
+          {MODULES.map((m) => (
+            <Link key={m.name} href={`/modules/${moduleSlug(m.name)}`} className="ms-block" aria-label={`Open ${m.name}`}>
+              <ModuleWordmark name={m.name as ModuleName} />
+            </Link>
+          ))}
+        </nav>
       </div>
     </SubPage>
   );

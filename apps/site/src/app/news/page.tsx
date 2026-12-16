@@ -8,7 +8,7 @@ import { SUITES, ENGINES, ROLLOUT } from "@/config/landing";
 
 export const metadata = pageMeta({
   title: "News: Launch Brief",
-  description: `Beavle launch brief for ${ROLLOUT}: six modules, three suites and three engines from Eazybeavle & Questt Technologies Ltd. (EBQ Tech).`,
+  description: `Beavle launch brief for ${ROLLOUT}: six modules, three solutions and three engines from Eazybeavle & Questt Technologies Ltd. (EBQ Tech).`,
   path: "/news",
 });
 
@@ -22,7 +22,7 @@ export default function NewsPage() {
       title={
         <span className="mh-stack">
           <span>Six Modules.</span>
-          <span>Three Suites.</span>
+          <span>Three Solutions.</span>
           <span>Three Engines.</span>
         </span>
       }
@@ -36,7 +36,7 @@ export default function NewsPage() {
         {SUITES.map((s) => (
           <SuiteCard key={s.name} suite={s}><WithTm text={s.modules.join(" + ")} /></SuiteCard>
         ))}
-        <Link href="/modules#engines" className="intent-card">
+        <Link href="/engines" className="intent-card">
           <div>
             <div className="intent-tag">PROPRIETARY ENGINES</div>
             <div className="intent-title">
@@ -50,7 +50,7 @@ export default function NewsPage() {
         </Link>
       </div>
       <p className="tax-note" style={{ marginTop: 12 }}>
-        <Link href="/suites" className="underline underline-offset-4">Join Priority Access</Link> for the {ROLLOUT} rollout.
+        <Link href="/solutions" className="underline underline-offset-4">Join Priority Access</Link> for the {ROLLOUT} rollout.
       </p>
     </SubPage>
   );

@@ -30,7 +30,7 @@ export function SubscribeForm({ initial }: { initial?: SuiteName }) {
     const f = new FormData(e.currentTarget);
     trackEvent("lead_submit", { form: "subscribe", suite: suite.name });
     sendByEmail(`Subscription request: ${suite.name}`, [
-      `Suite: ${suite.name} (${suite.price})`,
+      `Solution: ${suite.name}`,
       `Name: ${String(f.get("name") ?? "")}`,
       `Email: ${String(f.get("email") ?? "")}`,
     ]);
@@ -73,7 +73,7 @@ export function AdvertsForm() {
     const f = new FormData(e.currentTarget);
     const interests = f.getAll("advTier").map(String);
     trackEvent("lead_submit", { form: "adverts", interests: interests.length });
-    sendByEmail("Sponsorship rate card request", [
+    sendByEmail("Sponsorship request", [
       `Interests: ${interests.join("; ") || "none selected"}`,
       `Organisation: ${String(f.get("org") ?? "")}`,
       `Email: ${String(f.get("email") ?? "")}`,
@@ -84,21 +84,17 @@ export function AdvertsForm() {
   return (
     <>
       <div className="ad-tiers">
-        {ADVERT_TIERS.map((t, i) => {
-          const [amount, period] = t.price.split(" / ");
-          return (
+        {ADVERT_TIERS.map((t, i) => (
             <article key={t.name} className="ad-tier" style={tierStyle(i)}>
               <h2 className="ad-tier-name">{t.name}</h2>
               <p className="ad-tier-desc"><WithTm text={t.desc} /></p>
-              <p className="ad-tier-price">{amount}<span> / {period}</span></p>
             </article>
-          );
-        })}
+        ))}
       </div>
       <p className="ad-note">Subject to availability and a Sponsorship Agreement.</p>
 
       <form onSubmit={submit} className="ad-form">
-        <h2 className="ad-form-title">Request the rate card</h2>
+        <h2 className="ad-form-title">Ask about sponsorship</h2>
 
         <fieldset className="ad-fieldset">
           <legend className="ad-legend">Interested in</legend>
@@ -128,7 +124,7 @@ export function AdvertsForm() {
           <input type="checkbox" required />
           <span>I agree to the <Link href="/terms" className="inline-policy-link">Terms</Link> and <Link href="/privacy" className="inline-policy-link">Privacy Policy</Link>.</span>
         </label>
-        <button type="submit" className="btn btn-primary w-full">Request rate card</button>
+        <button type="submit" className="btn btn-primary w-full">Send request</button>
         <Status text={status} />
       </form>
     </>

@@ -1,4 +1,4 @@
-// Content for the home page, lifted from the landing page design. Edit copy and prices here.
+// Content for the home page, lifted from the landing page design. Edit copy here.
 
 export const COMPANY = "Beavle";
 export const ROLLOUT = "Jan 1, 2027";
@@ -27,26 +27,25 @@ export const SLIDES: Slide[] = [
 ];
 export const SLIDE_TABS = ["01 Rollout", "02 Corridor & Viability", "03 Suite Stack"];
 
-export const COMING_SOON = "Contact Us";
-export const isComingSoon = (price: string) => price === COMING_SOON;
-
 export type SuiteName = "EazyBuild" | "JV Desk" | "PD Viability";
+// The two solution sets on /solutions. Enterprise solutions use the dark theme.
+export type SolutionSet = "DIY" | "Enterprise";
 
-export const SUITES: { name: SuiteName; code: string; price: string; modules: string[]; blurb: string; summary: string }[] = [
+export const SUITES: { name: SuiteName; code: string; set: SolutionSet; modules: string[]; blurb: string; summary: string }[] = [
   {
-    name: "EazyBuild", code: "SUITE 01", price: "₦10,000 / 2,000 tokens",
+    name: "EazyBuild", code: "SUITE 01", set: "DIY",
     modules: ["iDRAW", "EstimOS", "SiteOS"],
     blurb: "Drafting, cost estimates and site tracking.",
     summary: "Core drafting, BOQ estimation, and site tracking for builders and estimators.",
   },
   {
-    name: "JV Desk", code: "SUITE 02", price: COMING_SOON,
+    name: "JV Desk", code: "SUITE 02", set: "Enterprise",
     modules: ["EstimOS", "LOC8d", "WaVES"],
     blurb: "Remote cost checks, district comparison and risk testing.",
     summary: "Remote cost benchmarking, corridor screening, and feasibility and risk testing.",
   },
   {
-    name: "PD Viability", code: "SUITE 03", price: COMING_SOON,
+    name: "PD Viability", code: "SUITE 03", set: "Enterprise",
     modules: ["iDRAW", "EstimOS", "LOC8d", "WaVES", "SiteOS", "OrbitOS"],
     blurb: "All six modules.",
     summary: "Full six-module access for development teams and multi-project operators.",
@@ -87,16 +86,16 @@ export const NON_RELIANCE =
   "BEAVLE outputs, district comparisons, cost benchmarks, and documentation risk indicators are private decision-support tools. They do not constitute legal opinions, statutory land-registry searches, architectural or quantity-surveying sign-off, or guaranteed investment or development outcomes.";
 
 export const ADVERT_TIERS = [
-  { name: "Workflow Banner", price: "₦250,000 / month", desc: "A bottom strip in free-tier iDRAW, EstimOS and LOC8d." },
-  { name: "Intelligence Sponsor", price: "₦500,000 / month", desc: "Featured sponsor in LOC8d, WaVES and EstimOS dossiers." },
-  { name: "Ecosystem Partner", price: "₦1,200,000 / quarter", desc: "Headline partner for the Jan 1, 2027 rollout." },
+  { name: "Workflow Banner", desc: "A bottom strip in iDRAW, EstimOS and LOC8d." },
+  { name: "Intelligence Sponsor", desc: "Featured sponsor in LOC8d, WaVES and EstimOS dossiers." },
+  { name: "Ecosystem Partner", desc: "Headline partner for the Jan 1, 2027 rollout." },
 ];
 
 // What a sponsor can ask about on the form. Short names, so the email subject lines stay readable.
 export const ADVERT_INTERESTS = [
-  { value: "Workflow Banner (₦250k/month)", label: "Workflow Banner", checked: true },
-  { value: "Intelligence Sponsor (₦500k/month)", label: "Intelligence Sponsor", checked: false },
-  { value: "Ecosystem Partner (₦1.2M/quarter)", label: "Ecosystem Partner", checked: false },
+  { value: "Workflow Banner", label: "Workflow Banner", checked: true },
+  { value: "Intelligence Sponsor", label: "Intelligence Sponsor", checked: false },
+  { value: "Ecosystem Partner", label: "Ecosystem Partner", checked: false },
   { value: "Diaspora & briefing showcases", label: "Briefings & showcases", checked: false },
 ];
 
@@ -104,7 +103,7 @@ export const HELP_TOPICS = ["CONTACT", "SUPPORT", "REPORT"] as const;
 export type HelpTopic = (typeof HELP_TOPICS)[number];
 export const HELP_LABELS: Record<HelpTopic, string> = {
   CONTACT: "CONTACT — Partnerships & General Inquiries",
-  SUPPORT: "SUPPORT — Suite, Module & Account Assistance",
+  SUPPORT: "SUPPORT — Solution, Module & Account Assistance",
   REPORT: "REPORT — Bug, Data Accuracy or Abuse Report",
 };
 
@@ -117,7 +116,7 @@ export const GOVERNANCE_TEXTS: Record<GovernanceTitle, string> = {
   "Data Governance": "Proprietary backend engines (NCID, DCID, BMED) remain strictly internal to protect intellectual property and data integrity. Public and commercial outputs are scoped to authorized user workflows without exposing raw internal datasets.",
 };
 
-// URL slugs for the individual pages (/suites/[slug], /modules/[slug], /help/[topic]).
+// URL slugs for the individual pages (/solutions/[slug], /modules/[slug], /help/[topic]).
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 export const suiteSlug = (name: string) => slugify(name); // eazybuild, jv-desk, pd-viability
 export const moduleSlug = (name: string) => slugify(name); // idraw, estimos, loc8d, waves, siteos, orbitos

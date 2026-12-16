@@ -6,7 +6,7 @@ import { StatsBar } from "@/components/StatsBar";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { GlowZone } from "@/components/GlowZone";
 import { WithTm } from "@/components/Tm";
-import { ENGINES, MODULES, SUITES } from "@/config/landing";
+import { ENGINES, MODULES } from "@/config/landing";
 
 export const metadata = pageMeta({
   title: `${SITE.name}: ${SITE.tagline}`,
@@ -14,12 +14,12 @@ export const metadata = pageMeta({
   path: "/",
 });
 
-// The home page: main hero, numbers bar, the highlights carousel, then a way into each page. Suites, modules, engines,
+// The home page: main hero, numbers bar, the highlights carousel, then a way into each page. Solutions, modules, engines,
 // adverts and the help desk each have their own page.
 const EXPLORE = [
-  { href: "/suites", title: "Suites", desc: `Pick the suite that fits your role. ${SUITES.length} suites, from ${SUITES[0].price}.`, cta: "See suites" },
-  { href: "/modules", title: "Modules & Engines", desc: `${MODULES.length} modules, one for each stage of the job, backed by ${ENGINES.map((e) => e.name).join(", ")} on our servers. You see the results, not the raw data.`, cta: "See modules & engines" },
-  { href: "/adverts", title: "Adverts", desc: "Sponsorship tiers inside workflows, dossiers and rollout briefings.", cta: "See rates" },
+  { href: "/solutions", title: "Solutions", desc: "DIY and Enterprise solutions. Pick the one that fits your role.", cta: "See solutions" },
+  { href: "/modules", title: "Suites & Modules", desc: `Three suites and ${MODULES.length} modules, one for each stage of the job. Backed by ${ENGINES.map((e) => e.name).join(", ")} engines on our servers.`, cta: "See suites & modules" },
+  { href: "/adverts", title: "Adverts", desc: "Sponsorship tiers inside workflows, dossiers and rollout briefings.", cta: "See options" },
   { href: "/help", title: "Help", desc: "Contact the team, get support, or report a bug or a wrong number.", cta: "Get help" },
 ] as const;
 

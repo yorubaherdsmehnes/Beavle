@@ -1,7 +1,7 @@
 import { ModuleWordmark } from "./ModuleWordmark";
 import { ENGINES } from "@/config/landing";
 
-// The three engine cards, shared by /modules#engines and /engines. Same layout as the module cards (name, then what it
+// The three engine cards, used on /engines. Same layout as the module cards (name, then what it
 // does) but with no link or button: the engines are internal, so there is nothing to open.
 export function EngineCards({ marginTop = 16 }: { marginTop?: number }) {
   return (

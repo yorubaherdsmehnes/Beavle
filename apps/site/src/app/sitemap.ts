@@ -15,7 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   return [
     ...pages,
-    ...detail(SUITES.map((s) => `/suites/${suiteSlug(s.name)}`)),
+    ...detail(SUITES.map((s) => `/solutions/${suiteSlug(s.name)}`)),
     ...detail(MODULES.map((m) => `/modules/${moduleSlug(m.name)}`)),
     ...detail(HELP_TOPICS.map((t) => `/help/${helpSlug(t)}`)),
   ];

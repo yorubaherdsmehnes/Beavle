@@ -1,0 +1,95 @@
+/* Suites & Modules: each suite with its modules listed under it, then all six modules in outline blocks. */
+.ms { container-type: inline-size; max-width: 960px; margin-inline: auto; }
+
+/* Suite cards: solid white for the DIY suite, solid black for the Enterprise suites (same look as the Solutions cards) */
+.ms-suite {
+  --ink: #162B49;
+  --tile: color-mix(in srgb, var(--c) 9%, transparent);
+  --on-c: #fff;
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  max-width: 640px;
+  margin-inline: auto;
+  scroll-margin-top: 96px;       /* keeps the card clear of the fixed header when a link jumps to it */
+  padding: 22px 20px 20px;
+  overflow: hidden;                /* clips the colour bar to the rounded corner */
+  border-radius: var(--radius-card);
+  background-color: #FFFDF8;
+  color: var(--ink);
+  border: 1px solid rgba(17, 20, 19, 0.12);
+  box-shadow: 0 1px 3px rgba(17, 20, 19, 0.06);
+}
+.ms-suite + .ms-suite { margin-top: 14px; }
+.ms-suite-dark {
+  --ink: #F9F7F2;
+  --tile: rgba(249, 247, 242, 0.06);
+  --on-c: #111413;
+  background-color: #111413;
+  border-color: rgba(249, 247, 242, 0.16);
+}
+/* Thin colour bar across the first quarter of the top edge */
+.ms-suite::before { content: ""; position: absolute; top: 0; left: 0; width: 25%; height: 3px; background-color: var(--c); }
+.ms-suite:target { outline: 3px solid var(--c); outline-offset: 3px; }
+
+.ms-suite-name {
+  margin: 0 0 16px;
+  font-family: var(--font-hero);
+  font-size: clamp(1.375rem, 5.5vw, 1.875rem);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
+  color: var(--ink);
+}
+
+/* Modules: clickable cards, one full-width rectangle per row */
+.ms-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ms-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 1.5px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 12px;
+  background-color: var(--tile);
+  color: var(--ink);
+  font-size: 1.5rem;                 /* the wordmark is 0.8em tall */
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.ms-link:hover { background-color: var(--c); border-color: var(--c); color: var(--on-c); }
+.ms-link:focus-visible { outline: 3px solid var(--c); outline-offset: 3px; }
+
+/* All six modules in one line, as wide rectangles with large names. On a phone the line is wider than the screen, so it
+   scrolls sideways instead of shrinking the names until they cannot be read. */
+.ms-all {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border-subtle);
+}
+.ms-block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--ink-primary);
+  border-radius: 12px;
+  background-color: transparent;
+  color: var(--ink-primary);
+  font-size: 1.375rem;               /* the wordmark is 0.8em tall */
+  line-height: 1;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.ms-block:hover { background-color: var(--ink-primary); color: var(--ink-inverse); }
+.ms-block:focus-visible { outline: 3px solid var(--accent-terracotta); outline-offset: 3px; }
+@container (max-width: 760px) {
+  .ms-all { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 136px; overflow-x: auto; padding-bottom: 8px; }
+  .ms-block { font-size: 1.125rem; }
+}
