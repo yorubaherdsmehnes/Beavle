@@ -27,10 +27,10 @@ For every project:
 
 ## Environment variables
 Copy from the root `.env.example` and each `apps/<name>/.env.example`. Set them per project, or as team-level shared variables.
-- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`: every app (from Phase 3).
+- `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`: account, launcher and the six modules (same values).
 - `SUPABASE_SERVICE_ROLE_KEY`: server only; account app and server-side access checks. Never a `NEXT_PUBLIC_` variable.
-- `COOKIE_DOMAIN=.beavle.com` in production; empty locally.
-- Paystack and Flutterwave keys: account app only (Phase 3).
+- Cookie domain: nothing to set. It defaults to `.beavle.com` in production (override with `NEXT_PUBLIC_COOKIE_DOMAIN`). Vercel preview URLs get a host-only cookie. Full list: `docs/WIRING.md`.
+- Paystack, Flutterwave, Resend keys: account app only.
 
 ## DNS
 At your DNS provider, one record per host: `www`, `account`, `app`, `demo`, `idraw`, `estimos`, `loc8d`, `waves`, `siteos`, `orbitos` (CNAME to Vercel, or as Vercel's domain page instructs when you add each domain). The apex `beavle.com` should redirect to `www`.

@@ -26,10 +26,12 @@ Free = demo only. EazyBuild Suite (N25,000/mo) = iDRAW, EstimOS, SiteOS. Diaspor
 | Workspaces, Turborepo, TypeScript, ESLint | Working. Typecheck, lint, tests and build all pass. |
 | `packages/config`, `packages/types` | Working. Suites, modules, plans, app hosts and ports. |
 | `supabase/` | Working on Postgres 16 with a Supabase stub: 114 legacy migrations (cleaned) plus 5 new ones, RLS, access function, seed, rollbacks, SQL tests. Not yet run on a real Supabase project. |
-| `packages/auth`, `packages/access` | Placeholders. `can()` returns false for everyone until Phase 4. |
+| `packages/auth`, `packages/access` | Working. Session cookie, login redirects, `requireModule()` and `can()`, tested. Real Supabase/OAuth/payments not yet exercised. See `docs/WIRING.md`. |
 | `packages/ui`, `analytics`, `engines` | Placeholders. |
-| `apps/site` | The real marketing site (moved in from beavle_site). Typecheck, lint and tests pass and it builds. It still reads its own copy of the suites and modules, guarded by a test; no Sign up / Log in buttons yet. See `docs/reports/PHASE_9_SITE_REPORT.md`. |
-| Every other app | A home page that prints its own name, plus a placeholder manifest. No real module code has been moved in yet. |
+| `apps/site` | The real marketing site (moved in from beavle_site). Log in / Sign up buttons now link to the account app. It still reads its own copy of the suites and modules, guarded by a test (that test currently fails because the site's Solutions differ from the platform's Suites; see `docs/WIRING.md`). See `docs/reports/PHASE_9_SITE_REPORT.md`. |
+| `apps/account` | Real: sign up, login, plans, checkout, webhooks. Needs your keys to test end to end. |
+| `apps/app` (launcher), six modules | Wired to the shared login: signed-out users go to account login, users without the module go to plans. Module screens are still skeletons. |
+| `apps/demo` | Unchanged and anonymous. |
 
 ## Quick start
 
@@ -60,6 +62,8 @@ See `docs/DB_OPERATIONS.md` (apply and rollback), `docs/DB_NAMING.md` (table own
 - `docs/MILESTONES.md`: every milestone across all phases, with status.
 - `docs/reports/`: one report per finished phase.
 - `docs/ARCHITECTURE.md`: how the pieces fit.
+- `docs/WIRING.md`: how account, auth, access and every app connect; env vars; local cookie testing.
+- `npm run test:e2e`: real-browser test that one login works across subdomains (see docs/WIRING.md, Tests).
 - `docs/DEPLOY.md`: Vercel, DNS and Supabase settings, per app.
 - `docs/INVENTORY.md`: what was found in the three source zips (Phase 0).
 

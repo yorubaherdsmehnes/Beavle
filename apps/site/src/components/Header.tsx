@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Logo } from "./Logo";
 import { useDialog } from "@/hooks/useDialog";
 import { HELP_TOPICS, helpSlug } from "@/config/landing";
-import { DEMO_URL } from "@/config/site";
+import { DEMO_URL, LOGIN_URL, SIGNUP_URL } from "@/config/site";
 
 const CloseIcon = () => (
   <svg viewBox="0 0 24 24" className="h-8 w-8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
@@ -76,6 +76,8 @@ export function Header() {
                   </Link>
                 );
               })}
+              <a href={LOGIN_URL} className="header-link">Log in</a>
+              <a href={SIGNUP_URL} className="header-link">Sign up</a>
               <a href={DEMO_URL} className="header-cta">Try the demo</a>
             </nav>
             <button
@@ -152,6 +154,9 @@ function Drawer({ onClose }: { onClose: () => void }) {
               <span>{l.label}</span>
             </Link>
           ))}
+
+          <a href={LOGIN_URL} className="drawer-row"><span>LOG IN</span></a>
+          <a href={SIGNUP_URL} className="drawer-row"><span>SIGN UP</span></a>
 
           <button type="button" className="drawer-row" aria-expanded={help} aria-controls="help-accordion" onClick={() => setHelp((v) => !v)}>
             <span>HELP</span>

@@ -1,5 +1,0 @@
-Copy these files over your project, then delete the old files below (they moved to src/app/solutions):
-
-src/app/suites/[slug]/page.tsx
-src/app/suites/[slug]/suite.css
-src/app/suites/page.tsx

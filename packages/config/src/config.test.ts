@@ -44,5 +44,16 @@ describe("config references resolve", () => {
     expect(localHost("account")).toBe("account.localhost:3001");
     expect(() => prodHost("nope" as never)).toThrow();
   });
+  it("local hosts follow NEXT_PUBLIC_LOCAL_DOMAIN when set", async () => {
+    const { vi } = await import("vitest");
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_LOCAL_DOMAIN", "beavle.test");
+    const fresh = await import("./index");
+    expect(fresh.localHost("account")).toBe("account.beavle.test:3001");
+    expect(fresh.localHost("idraw")).toBe("idraw.beavle.test:3004");
+    expect(fresh.prodHost("idraw")).toBe("idraw.beavle.com");
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
   it("VAT is added on top", () => expect(priceWithVat(25000)).toBe(26875));
 });

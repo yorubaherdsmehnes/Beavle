@@ -64,7 +64,7 @@ export async function drawSvg(doc: jsPDF, url: string, color: RGB, x: number, y:
   }
 }
 
-/** The top banner, identical on every page: the Beavle wordmark on the left, EstimOS with its LITE tag on the right. */
+/** The top banner, identical on every page: the Beavle wordmark on the left, EstimOS with a DEMO superscript on the right. */
 async function drawBanner(doc: jsPDF) {
   doc.setFillColor(...CHARCOAL);
   doc.rect(0, 0, W, BAND_H, "F");
@@ -84,30 +84,66 @@ async function drawBanner(doc: jsPDF) {
     doc.text("BEAVLE", M, y + logoH, { charSpace: 0.8 });
   }
 
-  // EstimOS wordmark (2846 x 377 artwork) + LITE tag, right aligned
+  // EstimOS wordmark (2846 x 377 artwork) with DEMO as a superscript, right aligned
   const ew = logoH * (2846 / 377);
-  const tagW = 11.5;
-  const tagH = 4.6;
-  const gap = 3;
-  const ex = R - tagW - gap - ew;
+  const demoH = 2.1; // cap height of the superscript, mm
+  const gap = 1.2;
+  const demo = await demoSuperscript(demoH);
+  const demoW = demo ? demo.w : 0;
+  const ex = R - demoW - (demo ? gap : 0) - ew;
   const okE = await drawSvg(doc, "/wordmarks/estimos.svg", IVORY, ex, y, ew, logoH);
   if (!okE) {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(15);
     doc.setTextColor(...IVORY);
     const tw = doc.getTextWidth("EstimOS");
-    const tx = R - tagW - gap - tw;
+    const tx = ex + ew - tw;
     doc.text("Estim", tx, y + logoH);
     doc.setTextColor(...ROSE);
     doc.text("OS", tx + doc.getTextWidth("Estim"), y + logoH);
   }
-  doc.setDrawColor(...ROSE);
-  doc.setLineWidth(0.35);
-  doc.roundedRect(R - tagW, BAND_H / 2 - tagH / 2, tagW, tagH, 1.2, 1.2, "S");
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(6.5);
-  doc.setTextColor(...ROSE);
-  doc.text("LITE", R - tagW / 2, BAND_H / 2 + 0.9, { align: "center", charSpace: 0.7 });
+  // Superscript: top-aligned with the wordmark, like the DEMO badge on the site.
+  const dx = R - demoW;
+  if (demo) {
+    doc.addImage(demo.url, "PNG", dx, y - 0.2, demo.w, demo.h, undefined, "FAST");
+  } else {
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(6.5);
+    doc.setTextColor(...ROSE);
+    doc.text("DEMO", R, y + demoH, { align: "right", charSpace: 0.7 });
+  }
+}
+
+/** "DEMO" in Orbitron (the site's superscript face), drawn to a canvas because jsPDF has no Orbitron. Null if the font or canvas is unavailable. */
+async function demoSuperscript(capH: number): Promise<{ url: string; w: number; h: number } | null> {
+  try {
+    await document.fonts.load('700 40px "Orbitron"');
+    if (!document.fonts.check('700 40px "Orbitron"')) return null;
+    const px = 40; // render large, then place at capH mm
+    const spacing = px * 0.12;
+    const canvas = document.createElement("canvas");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.font = `700 ${px}px "Orbitron"`;
+    const text = "DEMO";
+    let textW = 0;
+    for (const ch of text) textW += ctx.measureText(ch).width + spacing;
+    textW -= spacing;
+    canvas.width = Math.ceil(textW) + 4;
+    canvas.height = Math.ceil(px * 1.1);
+    ctx.font = `700 ${px}px "Orbitron"`;
+    ctx.fillStyle = rgbCss(ROSE);
+    ctx.textBaseline = "alphabetic";
+    let cx = 2;
+    for (const ch of text) {
+      ctx.fillText(ch, cx, px * 0.8);
+      cx += ctx.measureText(ch).width + spacing;
+    }
+    const mmPerPx = capH / (px * 0.72); // Orbitron cap height is about 0.72em
+    return { url: canvas.toDataURL("image/png"), w: canvas.width * mmPerPx, h: canvas.height * mmPerPx };
+  } catch {
+    return null;
+  }
 }
 
 function drawFooter(doc: jsPDF, page: number) {
@@ -118,7 +154,7 @@ function drawFooter(doc: jsPDF, page: number) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
   doc.setTextColor(...MUTED);
-  doc.text("EstimOS Lite  |  estimos.beavle.com", M, FOOT_Y + 6);
+  doc.text("EstimOS Demo  |  estimos.beavle.com", M, FOOT_Y + 6);
   doc.text(`Page ${page} of ${PAGES}`, W / 2, FOOT_Y + 6, { align: "center" });
   doc.text(new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" }), R, FOOT_Y + 6, { align: "right" });
 }
@@ -290,7 +326,7 @@ function blurredPage(kind: PageKind, seed: number): { data: string; w: number; h
   return { data: canvas.toDataURL("image/jpeg", 0.82), w, h };
 }
 
-/** Builds the EstimOS Lite export: a one-page summary followed by three blurred pages. jsPDF is imported on demand so it stays out of the first page load. */
+/** Builds the EstimOS Demo export: a one-page summary followed by three blurred pages. jsPDF is imported on demand so it stays out of the first page load. */
 export async function buildEstimatePdf(data: EstimateData, facts: PdfFact[]) {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
@@ -424,7 +460,7 @@ export async function buildEstimatePdf(data: EstimateData, facts: PdfFact[]) {
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
   doc.setTextColor(...MUTED);
-  const note = `Rates as of ${data.ratesDate}. This is an early estimate from the EstimOS Lite demo, not a quotation. It excludes land, approvals and professional fees.`;
+  const note = `Rates as of ${data.ratesDate}. This is an early estimate from the EstimOS demo, not a quotation. It excludes land, approvals and professional fees.`;
   doc.text(doc.splitTextToSize(note, R - M), M, y);
 
   /* ---------- Pages 2 to 4: blurred teaser ---------- */
@@ -437,6 +473,6 @@ export async function buildEstimatePdf(data: EstimateData, facts: PdfFact[]) {
   }
 
   for (let p = 1; p <= PAGES; p++) drawFooter(doc, p);
-  doc.setProperties({ title: `EstimOS Lite estimate: ${data.house}`, creator: "EstimOS Lite" });
+  doc.setProperties({ title: `EstimOS Demo estimate: ${data.house}`, creator: "EstimOS Demo" });
   return doc;
 }

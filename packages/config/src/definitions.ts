@@ -8,6 +8,12 @@ export const VAT_NOTE = "7.5% VAT";
 export const COMPANY = "Beavle";
 export const ROLLOUT = "Jan 1, 2027";
 export const ROOT_DOMAIN = "beavle.com";
+/**
+ * Parent domain for local development hosts. Default "localhost" gives idraw.localhost:3004, but browsers refuse to
+ * share cookies across *.localhost, so the shared login only works locally when this is a real-looking parent domain
+ * (for example NEXT_PUBLIC_LOCAL_DOMAIN=beavle.test plus hosts-file entries; see docs/WIRING.md).
+ */
+export const LOCAL_DOMAIN = process.env.NEXT_PUBLIC_LOCAL_DOMAIN?.trim() || "localhost";
 
 export type ModuleDef = {
   slug: ModuleSlug; name: string; code: string; desc: string;
@@ -70,7 +76,7 @@ function findApp(slug: AppSlug): AppDef {
   return a;
 }
 export const prodHost = (slug: AppSlug) => `${findApp(slug).subdomain}.${ROOT_DOMAIN}`;
-export const localHost = (slug: AppSlug) => `${findApp(slug).subdomain}.localhost:${findApp(slug).port}`;
+export const localHost = (slug: AppSlug) => `${findApp(slug).subdomain}.${LOCAL_DOMAIN}:${findApp(slug).port}`;
 
 export const getModule = (slug: ModuleSlug) => MODULES.find((m) => m.slug === slug);
 export const getSuite = (slug: SuiteSlug) => SUITES.find((s) => s.slug === slug);

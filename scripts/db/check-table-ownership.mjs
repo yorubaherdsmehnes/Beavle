@@ -9,6 +9,7 @@ const SHARED_ALLOWLIST = new Set([
   "modules",
   "suite_modules",
   "subscriptions",
+  "checkout_attempts", // written only by the account app (service role)
 ]);
 
 const EXISTING_PUBLIC_TABLES_ALLOWLIST = new Set([

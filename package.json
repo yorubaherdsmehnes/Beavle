@@ -19,7 +19,9 @@
     "db:seed:generate": "node -e \"require('esbuild').buildSync({entryPoints:['scripts/db/generate-catalog-seed.ts'],bundle:true,platform:'node',outfile:'scripts/db/.generate-catalog-seed.cjs'})\" && node scripts/db/.generate-catalog-seed.cjs",
     "db:seed:check": "node -e \"require('esbuild').buildSync({entryPoints:['scripts/db/generate-catalog-seed.ts'],bundle:true,platform:'node',outfile:'scripts/db/.generate-catalog-seed.cjs'})\" && node scripts/db/.generate-catalog-seed.cjs --check",
     "db:lint:ownership": "node scripts/db/check-table-ownership.mjs",
-    "db:verify:phase2": "node scripts/db/verify-phase2.mjs"
+    "db:verify:phase2": "node scripts/db/verify-phase2.mjs",
+    "test:e2e": "node scripts/e2e/cross-subdomain.e2e.mjs",
+    "dev:shared-login": "node scripts/dev/shared-login.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

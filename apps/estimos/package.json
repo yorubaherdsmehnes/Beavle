@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@beavle/auth": "0.1.0",
     "exceljs": "^4.4.0",
     "lucide-react": "^0.545.0",
     "next": "16.5.1",
