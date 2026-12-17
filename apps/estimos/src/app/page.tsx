@@ -1,6 +1,13 @@
-import { APPS } from "@beavle/config";
-import { AppHome } from "@beavle/ui";
+import EstimateView from "@/domains/estimos/EstimateView";
+import { DEMOS } from "@/config/demos";
+import { SiteNav } from "@/components/SiteNav";
 
-export default function Home() {
-  return <AppHome app={APPS.find((a) => a.slug === "estimos")!} />;
+export default function EstimosPage() {
+  const full = DEMOS.find((d) => d.slug === "estimos")!.fullAppUrl;
+  return (
+    <>
+      <SiteNav module="EstimOS" />
+      <EstimateView fullAppUrl={full} />
+    </>
+  );
 }

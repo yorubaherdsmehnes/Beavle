@@ -1,0 +1,9 @@
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+.env*.local
+# Secrets: the engine API key lives only in the host's environment variables, never in a file in the repo.
+.env
+.env.*
+!.env.example
