@@ -54,7 +54,7 @@
           .querySelectorAll("#un button")
           .forEach((x) => x.classList.toggle("on", x.dataset.u == UNIT));
         $("sg").textContent =
-          `Target ~${isFt() ? Math.round(TARGET[S.beds] * FT2_M2) + " ft²" : TARGET[S.beds] + " m²"} · ${S.auto !== false ? "living " + uLen(solve(S.beds, S.shape), 1) + " wide" : "default living width " + uLen(DEFLW[S.beds], 1) + " (Suggest size is off)"}` +
+          `Target ~${isFt() ? Math.round(TARGET[S.beds] * FT2_M2) + " ft²" : TARGET[S.beds] + " m²"} · ${(() => { const lv = S.rooms.find((r) => r.type == "living"); return lv ? (S.auto !== false ? "living " : "living width ") + uLen(lv.w, 1) + (S.auto !== false ? " wide" : " (Suggest size is off)") : ""; })()}` +
           (S.beds == 3
             ? " · 3-bed: T or L only"
             : S.beds == 1

@@ -93,24 +93,7 @@
   }
 
   function generate() {
-    // first green layout: the current brief first, then the others
-    const order = [S.beds, 2, 1, 3].filter((b, i, a) => a.indexOf(b) == i);
-    for (const b of order) {
-      try {
-        const r = __strict.cands(b, null, false, 1);
-        if (r && r.best) return r.best.c;
-      } catch (e) {}
-    }
-    for (const b of order)
-      for (const s of ["R", "T", "L", "U"]) {
-        // legacy fallback
-        try {
-          const c = fresh(b, s);
-          __strict.placePlot(c);
-          if (!V(c).length) return c;
-        } catch (e) {}
-      }
-    return null;
+    return null; // new layouts come from the Beavle layout engine; the gate is off in free-edit mode
   }
 
    function gate() {

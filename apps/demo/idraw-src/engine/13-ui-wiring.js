@@ -268,16 +268,37 @@
         },
         true,
       );
+      /* A new starting layout comes from the Beavle layout engine; it replaces the plan only if the plan has not been touched meanwhile. */
+      const newPlan = (o, done) => {
+        const snap = JSON.stringify(S);
+        RemoteEngine.run(
+          "fresh",
+          { state: RemoteEngine.plan(S), sb: RemoteEngine.sb(), beds: o.beds, shape: o.shape },
+          (r) => {
+            if (JSON.stringify(S) !== snap) return;
+            ["mins", "porch", "land", "rates", "plot"].forEach((k) => (r[k] = clone(r[k])));
+            done(r);
+          },
+          "Could not build the layout just now. Your plan is unchanged.",
+          "plan",
+        );
+      };
       const go = (b, p) => {
         const av = avail(b);
         if (!av.includes(p)) p = av[0];
-        hist.push(clone(S));
-        S = fresh(b, p);
-        sel = null;
-        selO = null;
-        selWall = null;
-        selEdge = null;
-        draw();
+        const before = clone(S);
+        newPlan(
+          { beds: b, shape: p },
+          (r) => {
+            hist.push(before);
+            S = r;
+            sel = null;
+            selO = null;
+            selWall = null;
+            selEdge = null;
+            draw();
+          },
+        );
       };
       $("bd").onclick = (e) => {
         const b = +e.target.dataset.b;
@@ -294,10 +315,30 @@
         draw();
       };
       $("au").onclick = () => {
-        hist.push(clone(S));
-        S.auto = !S.auto;
-        S = fresh(S.beds, S.shape);
+        const before = clone(S),
+          probe = clone(S);
+        probe.auto = !S.auto;
+        S.auto = probe.auto;
         draw();
+        RemoteEngine.run(
+          "fresh",
+          { state: RemoteEngine.plan(probe), sb: RemoteEngine.sb(), beds: S.beds, shape: S.shape },
+          (r) => {
+            ["mins", "porch", "land", "rates", "plot"].forEach((k) => (r[k] = clone(r[k])));
+            hist.push(before);
+            S = r;
+            draw();
+          },
+          "Could not rebuild the layout just now. Suggest size is unchanged.",
+          "plan",
+          () => {
+            if (S.auto === probe.auto) {
+              S.auto = !probe.auto;
+              draw();
+            }
+          },
+        );
+        return;
       };
       $("ifc").onclick = async () => {
         const m = $("exm"),
@@ -362,13 +403,16 @@
         }
       };
       $("rs").onclick = () => {
-        hist.push(clone(S));
-        S = fresh(S.beds, S.shape);
-        sel = null;
-        selEdge = null;
-        selO = null;
-        selWall = null;
-        draw();
+        const before = clone(S);
+        newPlan({ beds: S.beds, shape: S.shape }, (r) => {
+          hist.push(before);
+          S = r;
+          sel = null;
+          selEdge = null;
+          selO = null;
+          selWall = null;
+          draw();
+        });
       };
       $("cp").onclick = () => {
         const t = $("js");
@@ -383,5 +427,22 @@
         $("cp").textContent = "Copied";
         setTimeout(() => ($("cp").textContent = "Copy layout JSON"), 1200);
       };
-      S = fresh(2, "R");
+      S = clone(INIT);
+      S.beds = 2;
+      S.shape = "R";
+      S.auto = true;
+      S.opens = S.opens || [];
+      /* The opening layout is built by the layout engine; skipped if a saved plan arrives or the user has already edited. */
+      RemoteEngine.run(
+        "fresh",
+        { state: RemoteEngine.plan(S), sb: RemoteEngine.sb(), beds: 2, shape: "R" },
+        (r) => {
+          if (window.__planLoaded || hist.length) return;
+          ["mins", "porch", "land", "rates", "plot"].forEach((k) => (r[k] = clone(r[k])));
+          S = r;
+          draw();
+        },
+        null,
+        "plan",
+      );
       draw();

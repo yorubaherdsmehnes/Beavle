@@ -9,14 +9,23 @@ const ALLOWED: ReadonlyArray<{ method: string; path: string }> = [
   { method: "GET", path: "boq/catalogue" },
   { method: "POST", path: "boq/takeoff" },
   { method: "POST", path: "boq/snapshot" },
+  { method: "POST", path: "idraw/fresh" },
+  { method: "POST", path: "idraw/tryBrief" },
+  { method: "POST", path: "idraw/matrix" },
+  { method: "POST", path: "idraw/replan" },
+  { method: "GET", path: "homes/loc8d/lite/meta" },
+  { method: "POST", path: "homes/loc8d/lite/rank" },
 ];
 const MAX_BODY_BYTES = 16 * 1024;
+/* A whole house plan is bigger than a BoQ request. */
+const MAX_IDRAW_BODY_BYTES = 96 * 1024;
+const bodyCap = (path: string) => (path.startsWith("idraw/") ? MAX_IDRAW_BODY_BYTES : MAX_BODY_BYTES);
 const UPSTREAM_TIMEOUT_MS = 10_000;
 const RATE_PER_MINUTE = 120; // per client IP, best effort (in memory, per server instance)
 /** Keys a client must never be able to smuggle upstream (entitlement claims). The engine API ignores them too. */
 const STRIPPED_KEYS = new Set(["tier", "accessTier", "access_tier", "app_metadata", "role", "is_pro"]);
 /** Upstream error codes that are safe to show a user. Anything else becomes a generic message. */
-const SAFE_CODES = new Set(["NOT_AVAILABLE_ON_PLAN", "VALIDATION_ERROR", "UNKNOWN_TEMPLATE", "RATE_LIMITED", "PAYLOAD_TOO_LARGE"]);
+const SAFE_CODES = new Set(["NOT_AVAILABLE_ON_PLAN", "PLOT_OUT_OF_RANGE", "VALIDATION_ERROR", "UNKNOWN_TEMPLATE", "RATE_LIMITED", "PAYLOAD_TOO_LARGE"]);
 const NO_STORE = { "cache-control": "no-store" } as const;
 
 const fail = (status: number, code: string, message: string) =>
@@ -84,9 +93,9 @@ async function handle(req: NextRequest, context: { params: Promise<{ path: strin
   if (req.method === "POST") {
     if (!(req.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return fail(415, "UNSUPPORTED_MEDIA_TYPE", "JSON body required.");
     const declared = Number(req.headers.get("content-length"));
-    if (Number.isFinite(declared) && declared > MAX_BODY_BYTES) return fail(413, "PAYLOAD_TOO_LARGE", "Request body too large.");
+    if (Number.isFinite(declared) && declared > bodyCap(path)) return fail(413, "PAYLOAD_TOO_LARGE", "Request body too large.");
     const buf = Buffer.from(await req.arrayBuffer());
-    if (buf.byteLength > MAX_BODY_BYTES) return fail(413, "PAYLOAD_TOO_LARGE", "Request body too large.");
+    if (buf.byteLength > bodyCap(path)) return fail(413, "PAYLOAD_TOO_LARGE", "Request body too large.");
     try { body = JSON.stringify(strip(JSON.parse(buf.toString("utf8")))); } catch { return fail(400, "BAD_REQUEST", "Invalid JSON."); }
   }
 

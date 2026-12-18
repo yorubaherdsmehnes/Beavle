@@ -1,9 +1,8 @@
 // @ts-nocheck
 // Part of the HomesEngine module split. Money/land formatting, ranking
 // helpers, and the share-summary / PDF export builders.
-import { CURRENCIES, T, formatLandSize, DENSITY_RULES } from "./sharedUi";
+import { CURRENCIES, T, formatLandSize } from "./sharedUi";
 import { logHomesShare, logReportExport } from "@/lib/engine-session/client";
-import { hardExcludeLowConfidence } from "./rankingAlgorithms";
 import { buildWhatsAppNarrative } from "./districtNarrator";
 import { buildAiPrompt, shareText } from "./shareTextBuilders";
 import { fetchHomesPdfAd } from "../reports/fetchHomesPdfAd";
@@ -59,71 +58,6 @@ export const LABEL_COLORS = {
   "Quick Payback": T.green,
   "Steady Payback": T.blue,
 };
-
-// ---------- Alternative ranking: prioritise building size over land cost ----------
-// Same eligible pool (same land size + same capital) as the primary "Best Value"
-// scenario, only the ranking priority changes. Instead of optimizing for the
-// blended 8-indicator score (which rewards cheap land and capital headroom),
-// this ranks districts by how much of the permitted building they let you
-// actually build: highest % of permitted GFA used first, then largest
-// absolute GFA as a tiebreaker. A district with pricier land but a much
-// bigger buildable structure for the same budget/land size will outrank a
-// cheaper-land district that only supports a smaller building.
-export function rankByBuildingSize(scored) {
-  const sorted = [...scored].sort((a, b) => {
-    const utilDiff = b.sim.utilizationPct - a.sim.utilizationPct;
-    if (Math.abs(utilDiff) > 0.005) return utilDiff;
-    if (b.sim.gfa !== a.sim.gfa) return b.sim.gfa - a.sim.gfa;
-    return b.score.overall - a.score.overall;
-  });
-  const labels = ["Max Build", "Big Build", "Solid Build"];
-  return sorted.slice(0, 3).map((r, i) => ({ ...r, label: labels[i] }));
-}
-
-// ---------- Alternative ranking: peace of mind (lowest perceived risk) ----------
-// Diaspora clients are financing a project they can't personally walk out to
-// inspect, for that audience, "will I lose this money" usually outweighs
-// "how much could I make." This ranks the same eligible pool by the safety
-// side of the simulation: highest odds of a positive outcome, lowest odds of
-// a budget overrun, and the smallest peak funding gap, i.e. the fewest,
-// smallest surprises over the life of the project.
-export function rankByPeaceOfMind(scored) {
-  // Spec: Peace of Mind hard-excludes low-confidence districts (not a soft
-  // weight like Best Value) -- a "safe" pick on bad data defeats the track's
-  // purpose.
-  const eligible = hardExcludeLowConfidence(scored);
-  const sorted = [...eligible].sort((a, b) => {
-    const downsideDiff =
-      b.score.indicators["Safety Margin"] - a.score.indicators["Safety Margin"];
-    if (Math.abs(downsideDiff) > 0.5) return downsideDiff;
-    const overrunDiff = a.sim.overrunProbability - b.sim.overrunProbability;
-    if (Math.abs(overrunDiff) > 0.005) return overrunDiff;
-    return a.funding.peakGap - b.funding.peakGap;
-  });
-  const labels = ["Safest Bet", "Very Safe", "Low Risk"];
-  return sorted.slice(0, 3).map((r, i) => ({ ...r, label: labels[i] }));
-}
-
-// ---------- Alternative ranking: fastest payback (soonest cash back) ----------
-// A remote, hands-off investor typically wants to see money moving sooner
-// rather than later, every extra month of exposure is a month of trusting a
-// site they can't visit. This ranks by how quickly the project turns cash
-// positive: faster-absorption markets first, then shorter build timelines,
-// then the smallest peak funding gap to carry in the meantime.
-export function rankByFastestPayback(scored) {
-  const absorptionRank = { Fast: 0, Moderate: 1, Slow: 2 };
-  const sorted = [...scored].sort((a, b) => {
-    const absDiff =
-      (absorptionRank[a.district.absorption] ?? 1) -
-      (absorptionRank[b.district.absorption] ?? 1);
-    if (absDiff !== 0) return absDiff;
-    const buildDiff = a.funding.buildMonths - b.funding.buildMonths;
-    if (buildDiff !== 0) return buildDiff;
-    return a.funding.peakGap - b.funding.peakGap;
-  });
-  const labels = ["Fastest Payback", "Quick Payback", "Steady Payback"];
-  return sorted.slice(0, 3).map((r, i) => ({ ...r, label: labels[i] }));
-}
 
 export const SCENARIO_OPTIONS = ["Base", "Fast", "Moderate", "Slow"];
 

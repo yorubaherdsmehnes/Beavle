@@ -20,11 +20,6 @@ import { fmtMoney, scoreLight } from "../lib/exportOrchestration";
 import { shareText, buildAiPrompt } from "../lib/shareTextBuilders";
 import { buildWhatsAppNarrative } from "../lib/districtNarrator";
 import { captureExpandedHomesCharts } from "../lib/chartCapture";
-import {
-  isLowConfidence, hardExcludeLowConfidence, softPenalizeLowConfidence,
-  rankByBestValue as rankByBestValueSpec, rankByRentalIncome, getStoreysBuiltFromBudget,
-  describeStoreys,
-} from "../lib/rankingAlgorithms";
 import { useUser } from "@/hooks/useUser";
 import { logHomesShare, logReportExport } from "@/lib/engine-session/client";
 import InputField from "@/shared/InputField";
@@ -69,7 +64,6 @@ export default function HomesEnginePortfolioSection({ ctx }) {
     hasLandOverride,
     hasRunBefore,
     hiddenStrategySeries,
-    indicators,
     inputsDirty,
     isCapitalValid,
     isMobile,

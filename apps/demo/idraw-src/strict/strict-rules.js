@@ -283,7 +283,7 @@
   }
   const memo = new Map();
   function settle(c) {
-    const key = JSON.stringify([c.rooms, c.doors, c.wins, c.facing, c.multi]);
+    const key = JSON.stringify([c.rooms, c.doors, c.wins, c.facing, c.multi, c.plot, c.porch, c.mins, c.unit, window.SB]); /* the plot, porch, minimums and setbacks all move openings, so they belong in the key */
     const hit = memo.get(key);
     if (hit) { c.doors = cl(hit.doors); c.wins = cl(hit.wins); return c; }
     withState(c, () => stripTerraceWins(c));     // terrace: side walls stay blind
@@ -359,8 +359,6 @@
   };
 
   // every layout the editor builds comes out with its openings already spaced to the rules
-  const F1 = fresh;
-  fresh = function (b, sh) { return settle(F1(b, sh)); };
 
   // the guide line shown while snapping
   const D0 = draw;

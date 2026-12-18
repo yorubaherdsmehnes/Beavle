@@ -18,18 +18,12 @@ import { fmtMoney, scoreLight } from "./lib/exportOrchestration";
 import { shareText, buildAiPrompt } from "./lib/shareTextBuilders";
 import { buildWhatsAppNarrative } from "./lib/districtNarrator";
 import { captureExpandedHomesCharts } from "./lib/chartCapture";
-import {
-  isLowConfidence, hardExcludeLowConfidence, softPenalizeLowConfidence,
-  rankByBestValue as rankByBestValueSpec, rankByRentalIncome, getStoreysBuiltFromBudget,
-  describeStoreys,
-} from "./lib/rankingAlgorithms";
 import { useUser } from "@/hooks/useUser";
 import { logHomesShare, logReportExport } from "@/lib/engine-session/client";
 import InputField from "@/shared/InputField";
 import { ModuleEyebrow } from "@/components/ModuleEyebrow";
 import DistrictCard from "./cards/DistrictCard";
 import { ProcessingStatusText, ProcessingSkeleton } from "./engine/HomesEngine.Skeletons";
-import { MIN_SEARCH_SQM } from "./lib/portfolioScoring";
 
 // Unit/currency pickers shrink a little on narrow screens so the typed value
 // always keeps room. The gauge bar below uses the same token to line up.
@@ -305,7 +299,7 @@ function CustomSelect({ value, onChange, options, T, width, triggerLabel, small,
 // district. No label: the unit picker + a row of "plot" tiles say what it
 // is. Ghost (dashed) tiles = auto; filled tiles = how many standard plots
 // the typed size is.
-function LandInput({ T, landUnit, landUnits, onUnitChange, sqmValue, setSqm, setActive, onEnter }) {
+function LandInput({ minSearchSqm, T, landUnit, landUnits, onUnitChange, sqmValue, setSqm, setActive, onEnter }) {
   const u = landUnits[landUnit] || landUnits.sqm;
   const fmt = (n) => String(n >= 100 ? Math.round(n) : Math.round(n * 100) / 100);
   const [text, setText] = useState("");
@@ -325,7 +319,7 @@ function LandInput({ T, landUnit, landUnits, onUnitChange, sqmValue, setSqm, set
   }, [sqmValue, landUnit, u.toSqm]);
   const sqm = Number(sqmValue);
   const has = sqm > 0;
-  const tooSmall = has && sqm < MIN_SEARCH_SQM;
+  const tooSmall = has && sqm < minSearchSqm;
   const plotSqm = landUnits.plot ? landUnits.plot.toSqm : 500;
   const plots = has ? sqm / plotSqm : 0;
   const ring = tooSmall ? T.shadowFloatError : focused ? T.shadowFloatFocus : T.shadowFloat;
@@ -394,7 +388,7 @@ function LandInput({ T, landUnit, landUnits, onUnitChange, sqmValue, setSqm, set
       {has && (
         <span
           className="hm-adorn"
-          title={tooSmall ? `Minimum ${MIN_SEARCH_SQM.toLocaleString()} m²` : `One standard plot is ${plotSqm.toLocaleString()} m²`}
+          title={tooSmall ? `Minimum ${minSearchSqm.toLocaleString()} m²` : `One standard plot is ${plotSqm.toLocaleString()} m²`}
           aria-hidden="true"
           style={{
             flex: "0 1 auto",
@@ -413,7 +407,7 @@ function LandInput({ T, landUnit, landUnits, onUnitChange, sqmValue, setSqm, set
           }}
         >
           {tooSmall
-            ? `min ${MIN_SEARCH_SQM.toLocaleString()}`
+            ? `min ${minSearchSqm.toLocaleString()}`
             : `≈ ${plots < 10 ? Math.round(plots * 10) / 10 : Math.round(plots)} ${Math.round(plots * 10) / 10 === 1 ? "plot" : "plots"}`}
         </span>
       )}
@@ -460,13 +454,13 @@ export default function HomesEngineInputsSection({ ctx }) {
     hasLandOverride,
     hasRunBefore,
     hiddenStrategySeries,
-    indicators,
     inputsDirty,
     isCapitalValid,
     isMobile,
     isOverSoftCap,
     jumpToDistrict,
     landOverrideValue,
+    minSearchSqm,
     landSizeOverrideSqm,
     landUnit,
     landUnits,
@@ -765,7 +759,7 @@ export default function HomesEngineInputsSection({ ctx }) {
               </div>
             </div>
 
-            <LandInput
+            <LandInput minSearchSqm={minSearchSqm}
               T={T}
               landUnit={landUnit}
               landUnits={landUnits}

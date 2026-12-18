@@ -467,30 +467,36 @@
             return r;
           };
         });
-        /* 8: fresh() must not share references; Reset restores INIT */
-        const F0 = fresh;
-        fresh = (b, s) => {
-          const r = F0(b, s);
-          ["mins", "porch", "land", "rates", "plot"].forEach(
-            (k) => (r[k] = clone(r[k])),
-          );
-          return r;
-        };
+        /* 8: Reset restores the defaults; the starting layout comes from the layout engine */
         $("rs").onclick = () => {
           if (
             hist.length &&
             !confirm("Reset everything to defaults? You can undo.")
           )
             return;
-          hist.push(clone(S));
-          S = clone(INIT);
-          S = fresh(2, "R");
-          sel = null;
-          selEdge = null;
-          selO = null;
-          selWall = null;
-          V = null;
-          draw();
+          const before = clone(S),
+            base = clone(INIT);
+          base.beds = 2;
+          base.shape = "R";
+          base.auto = true;
+          base.opens = base.opens || [];
+          RemoteEngine.run(
+            "fresh",
+            { state: RemoteEngine.plan(base), sb: RemoteEngine.sb(), beds: 2, shape: "R" },
+            (r) => {
+              ["mins", "porch", "land", "rates", "plot"].forEach((k) => (r[k] = clone(r[k])));
+              hist.push(before);
+              S = r;
+              sel = null;
+              selEdge = null;
+              selO = null;
+              selWall = null;
+              V = null;
+              draw();
+            },
+            "Could not reset just now. Your plan is unchanged.",
+            "plan",
+          );
         };
         /* 3: copy */
         $("cp").onclick = async () => {

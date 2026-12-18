@@ -22,11 +22,6 @@ import { fmtMoney, scoreLight, buildHomesCardReportArgs } from "../lib/exportOrc
 import { shareText, buildAiPrompt } from "../lib/shareTextBuilders";
 import { buildWhatsAppNarrative } from "../lib/districtNarrator";
 import { captureExpandedHomesCharts } from "../lib/chartCapture";
-import {
-  isLowConfidence, hardExcludeLowConfidence, softPenalizeLowConfidence,
-  rankByBestValue as rankByBestValueSpec, rankByRentalIncome, getStoreysBuiltFromBudget,
-  describeStoreys,
-} from "../lib/rankingAlgorithms";
 import { useUser } from "@/hooks/useUser";
 import { useAccessUser } from "@/hooks/useEntitlement";
 import { isPdfAdFree } from "@/shared/HideIfAdFree";
@@ -76,7 +71,6 @@ export default function HomesEngineDetailSection({ ctx }) {
     hasLandOverride,
     hasRunBefore,
     hiddenStrategySeries,
-    indicators,
     inputsDirty,
     isCapitalValid,
     isMobile,

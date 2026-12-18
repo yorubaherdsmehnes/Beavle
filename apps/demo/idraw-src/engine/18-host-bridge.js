@@ -82,6 +82,7 @@
           if (m.type === "plan:ping") H.postMessage({ type: "plan:ready" }, O);
           else if (m.type === "plan:theme") theme(m.mode);
           else if (m.type === "plan:load" && m.state) {
+            window.__planLoaded = true;
             S = clone(m.state);
             try {
               stripTerraceWins(S); /* terrace side walls stay blind */

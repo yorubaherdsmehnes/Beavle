@@ -17,27 +17,8 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { ModuleEyebrow } from "@/components/ModuleEyebrow";
 import dynamic from "next/dynamic";
-import {
-  ThemeContext,
-  THEME_LIGHT,
-  THEME_DARK,
-  setNcidIndicatorsSource,
-  useIsMobile,
-  CURRENCIES,
-  getSoftCapitalCeilingNgn,
-  getLandUnits,
-  deriveFAR,
-  deriveLandCost,
-  deriveBuildCost,
-  deriveOccupancy,
-  deriveInfra,
-  deriveFloors,
-  deriveUnitMix,
-} from "../lib/sharedUi";
-import { MIN_SEARCH_SQM } from "../lib/portfolioScoring";
-import { NCID_DATA } from "../lib/ncidDistrictData";
-import { LITE } from "@/config/lite";
-import { useNCID } from "@/domains/ncid/context/NCIDProvider";
+import { ThemeContext, THEME_LIGHT, THEME_DARK, useIsMobile, CURRENCIES, getLandUnits } from "../lib/sharedUi";
+import { rankLoc8d, useLoc8dMeta } from "@/lib/loc8d/client";
 import { useUser } from "@/hooks/useUser";
 import { useThemeMode } from "@/core/theme/useThemeMode";
 import HomesEngineHeader from "../HomesEngineHeader";
@@ -45,28 +26,6 @@ import HomesEngineInputsSection from "../HomesEngineInputsSection";
 import HomesEngineComparisonSectionA from "./HomesEngineComparisonSectionA";
 import HomesEngineComparisonSectionB from "./HomesEngineComparisonSectionB";
 import DistrictCard from "../cards/DistrictCard";
-import {
-  findBestLandSize,
-  getMinLandSizeSqm,
-  scoreDistrict,
-  runPortfolioOptimization,
-} from "../lib/portfolioScoring";
-import {
-  runMonteCarlo,
-  buildFundingSchedule,
-  buildCapitalDrawdownPlan,
-  isPortfolioEligible,
-  deriveFundingStrategy,
-} from "../lib/fundingSimulation";
-import {
-  rankByBuildingSize,
-  rankByPeaceOfMind,
-  rankByFastestPayback,
-} from "../lib/exportOrchestration";
-import {
-  rankByRentalIncome,
-  getStoreysBuiltFromBudget,
-} from "../lib/rankingAlgorithms";
 import {
   buildProcessingPhrases,
   rollPhraseDurations,
@@ -94,17 +53,12 @@ const HomesEngineDetailSection = dynamic(() => import("./HomesEngineDetailSectio
 
 // Module-level singleton.
 
+const DEFAULT_CITIES = ["Abuja", "Lagos"];
+const DEFAULT_MIN_SQM = 300;
+
 export default function HomesEngine() {
-  // ---------- Live NCID data ----------
-  // Repoint the module-level NCID_INDICATORS binding at whatever the real
-  // NCID Console currently holds (including any values a user has edited
-  // there) before this render's calculations run. Cheap, it's just a
-  // reference assignment, not a copy, and every helper further down that
-  // reads NCID_INDICATORS as a closure variable keeps working unchanged.
-  const { indicators: liveNcidIndicators } = useNCID();
-  setNcidIndicatorsSource(liveNcidIndicators);
-  // engineCtx's `indicators` key maps to this renamed value.
-  const indicators = liveNcidIndicators;
+  // City list and limits come from the API (loaded once, shared).
+  const meta = useLoc8dMeta();
 
   // Needed here (not just inside DistrictCard) because the cluster-level
   // "Share summary" / "Download report" buttons below also log against
@@ -210,6 +164,12 @@ export default function HomesEngine() {
   const runNow = (light?: boolean) => {
     clearPhaseTimers();
     setInputsDirty(false);
+    const token = ++runTokenRef.current;
+    const request = rankLoc8d({
+      city,
+      capitalNgn,
+      ...(hasLandOverride ? { landSizeOverrideSqm: landOverrideValue } : {}),
+    }).then((r) => ({ ok: true, r }), (e) => ({ ok: false, e }));
     const allPhrases = buildProcessingPhrases(city, districtCountForCity);
     const phrases = light ? allPhrases.slice(0, 4) : allPhrases;
     const durations = rollPhraseDurations(
@@ -220,7 +180,17 @@ export default function HomesEngine() {
     const statusPhaseMs = durations.reduce((a, b) => a + b, 0);
     setProcessingPhase("status");
     phaseTimersRef.current.push(
-      setTimeout(() => {
+      setTimeout(async () => {
+        // Wait for the API too, in case it is slower than the loading animation.
+        const out: any = await request;
+        if (token !== runTokenRef.current) return; // a newer run replaced this one
+        if (!out.ok) {
+          pushToast(out.e?.message || "The ranking service is unavailable right now. Please try again shortly.", "warn", 8000);
+          setProcessingPhase("idle");
+          return;
+        }
+        setApiResult(out.r.result);
+        setApiPortfolio(out.r.portfolio);
         setRan(true);
         setExpandedIds([]);
         setSelectedDistrictId(null);
@@ -230,13 +200,14 @@ export default function HomesEngine() {
     );
   };
 
-  const cities = useMemo(
-    () => Object.keys(LITE.DISTRICTS),
-    [],
-  );
+  const cities = useMemo(() => (meta ? meta.cities.map((c) => c.city) : DEFAULT_CITIES), [meta]);
+  // If the chosen city is not on the API's list, fall back to the first one.
+  useEffect(() => {
+    if (cities.length > 0 && !cities.includes(city)) setCity(cities[0]);
+  }, [cities, city]);
   const districtCountForCity = useMemo(
-    () => 1, // LOC8d demo: one fixed district per city
-    [city],
+    () => meta?.cities.find((c) => c.city === city)?.districts ?? 1,
+    [meta, city],
   );
 
   // ---------- Guardrail: capital amount ----------
@@ -287,12 +258,14 @@ export default function HomesEngine() {
 
   // A valid manual override (positive number) takes precedence over the
   // engine's own per-district search everywhere below.
+  const minSearchSqm = meta?.minSearchSqm ?? DEFAULT_MIN_SQM;
+  const maxPlotSqm = 1_000_000;
   const landOverrideValue = Number(landSizeOverrideSqm);
   const hasLandOverride =
     showLandOverride &&
     landSizeOverrideSqm !== "" &&
-    landOverrideValue >= LITE.MIN_PLOT &&
-    landOverrideValue <= LITE.MAX_PLOT;
+    landOverrideValue >= minSearchSqm &&
+    landOverrideValue <= maxPlotSqm;
 
   // ---------- Currency switch: convert the displayed value, don't just relabel ----------
   // Anchors through the existing NGN-derived amount so no new conversion
@@ -341,169 +314,12 @@ export default function HomesEngine() {
     // the input below re-derives its displayed number from it in the new unit.
   };
 
-  const isOverSoftCap = capitalNgn >= getSoftCapitalCeilingNgn();
-
-  const result = useMemo(() => {
-    if (!ran) return null;
-    // Soft ceiling: bail out before touching NCID_DATA, findBestLandSize,
-    // or runMonteCarlo. Nothing below this is computed at all for an
-    // over-ceiling input -- the result is just a marker the render layer
-    // uses to show the redirect-to-WaVES screen instead of a report.
-    if (isOverSoftCap) return { overCapitalCeiling: true };
-    const cityDistricts = Object.entries(NCID_DATA).filter(
-      ([, d]) => d.city === city,
-    );
-    const fixedId = (LITE.DISTRICTS as Record<string, string>)[city];
-    const allDerived = cityDistricts.filter(([id]) => id === fixedId).map(([id, d]) => {
-      const cityVals = cityDistricts.map(([, dd]) => dd);
-      const far = deriveFAR(id, d, cityVals);
-      const derived = {
-        landCost: deriveLandCost(d, cityVals),
-        buildCost: deriveBuildCost(d),
-        occupancy: deriveOccupancy(d),
-        infra: deriveInfra(d),
-        far,
-        floors: deriveFloors(id, far, d.city),
-      };
-      return { id, district: d, derived };
-    });
-
-    const sims = allDerived
-      .map(({ id, district, derived }) => {
-        // A manual override still has to respect this district's own minimum
-        // plot size, some low-density/prime districts (see
-        // MIN_LAND_SIZE_SQM_BY_DISTRICT) can't be built below their floor even
-        // if the user's override is smaller, so those districts drop out of
-        // the results rather than silently building below the real minimum.
-        if (hasLandOverride && landOverrideValue < getMinLandSizeSqm(id))
-          return null;
-        const recommendedLandSizeSqm = hasLandOverride
-          ? landOverrideValue
-          : findBestLandSize(id, district, derived, capitalNgn);
-        if (recommendedLandSizeSqm == null) return null;
-        const sim = runMonteCarlo(
-          id,
-          district,
-          derived,
-          recommendedLandSizeSqm,
-          capitalNgn,
-        );
-        const unitMix = deriveUnitMix(district, sim, derived.floors);
-        const funding = buildFundingSchedule(sim, district, capitalNgn);
-        const fundingStrategy = deriveFundingStrategy(sim, funding, district);
-        const drawdownPlan = buildCapitalDrawdownPlan(sim, capitalNgn);
-        // Storeys Built From Budget (engine11-ranking-tracks-spec.md): how
-        // many storeys the provided capital actually constructs, capped by
-        // whichever limit hits first, budget or legal height.
-        const storeys = getStoreysBuiltFromBudget(district, capitalNgn);
-        return {
-          id,
-          district,
-          derived,
-          sim,
-          unitMix,
-          funding,
-          fundingStrategy,
-          drawdownPlan,
-          storeys,
-          recommendedLandSizeSqm,
-        };
-      })
-      .filter((r) => r && r.sim.eligible);
-
-    if (sims.length === 0) return { eligible: [], insufficientCapital: true };
-
-    const npvs = sims.map((r) => r.sim.p50Npv),
-      rois = sims.map((r) => r.sim.p50Roi),
-      yields = sims.map((r) => r.sim.yieldOnCost);
-    const downsides = sims.map(
-      (r) => r.sim.positiveNpvProbability * (1 - r.sim.overrunProbability),
-    );
-    const bounds = {
-      npv: { min: Math.min(...npvs), max: Math.max(...npvs) },
-      roi: { min: Math.min(...rois), max: Math.max(...rois) },
-      yield: { min: Math.min(...yields), max: Math.max(...yields) },
-      downside: { min: Math.min(...downsides), max: Math.max(...downsides) },
-      capital: capitalNgn,
-    };
-
-    const scored = sims.map((r) => ({
-      ...r,
-      score: scoreDistrict(r.id, r.district, r.derived, r.sim, bounds),
-    }));
-
-    let ranked;
-    if (scored.length <= 3) {
-      ranked = [...scored]
-        .sort((a, b) => b.score.overall - a.score.overall)
-        .map((r, i) => ({
-          ...r,
-          label: ["Balanced", "Upside", "Defensive"][i] || "Balanced",
-        }));
-    } else {
-      const byOverall = [...scored].sort(
-        (a, b) => b.score.overall - a.score.overall,
-      )[0];
-      const byUpside = [...scored].sort(
-        (a, b) => b.sim.p50Npv - a.sim.p50Npv,
-      )[0];
-      const byDefensive =
-        [...scored]
-          .filter((r) => r.id !== byOverall.id && r.id !== byUpside.id)
-          .sort(
-            (a, b) =>
-              b.score.indicators["Downside Protection"] -
-              a.score.indicators["Downside Protection"],
-          )[0] ||
-        [...scored].sort(
-          (a, b) =>
-            b.score.indicators["Downside Protection"] -
-            a.score.indicators["Downside Protection"],
-        )[0];
-      ranked = [
-        { ...byOverall, label: "Balanced" },
-        { ...byUpside, label: "Upside" },
-        { ...byDefensive, label: "Defensive" },
-      ].filter((r, i, arr) => arr.findIndex((x) => x.id === r.id) === i);
-    }
-
-    // Alternative rankings: same eligible pool (same capital, each district's
-    // own best-fit land size) in every case, only the priority used to pick
-    // and order the top 3 changes.
-    const rankedByBuilding = rankByBuildingSize(scored);
-    const rankedByPeaceOfMind = rankByPeaceOfMind(scored);
-    const rankedByPayback = rankByFastestPayback(scored);
-    // Rental Income vs Cost (engine11-ranking-tracks-spec.md, mandatory
-    // track): "where does this property pay for itself fastest through
-    // rent". totalDevelopmentCost = sim.baselineCost, the same "Money you'll
-    // need" figure shown elsewhere, so the yield ratio and the cost-
-    // reconciliation fix above are reading the same source of truth.
-    const rankedByRentalIncome = rankByRentalIncome(
-      scored,
-      (r) => r.sim.baselineCost,
-    );
-
-    return {
-      eligible: ranked,
-      eligibleByBuilding: rankedByBuilding,
-      eligibleByPeaceOfMind: rankedByPeaceOfMind,
-      eligibleByPayback: rankedByPayback,
-      eligibleByRentalIncome: rankedByRentalIncome,
-      // GAP FIX (filed): the `portfolio` useMemo below reads
-      // result.allEligibleScored to find candidates for
-      // runPortfolioOptimization. This field was never set here, so
-      // scoredPool was always [], isPortfolioEligible never had real
-      // candidates past the initial gate math, and the $1M+ split panel
-      // could never render regardless of capital entered. `scored` is
-      // already the full eligible+scored pool computed just above (the
-      // same pool `ranked`/rankedByBuilding/etc. are all derived from),
-      // so this is just exposing it rather than adding new computation.
-      allEligibleScored: scored,
-      totalScreened: cityDistricts.length,
-      totalEligible: sims.length,
-      insufficientCapital: false,
-    };
-  }, [ran, city, capitalNgn, hasLandOverride, landOverrideValue]);
+  // The ranking is computed by the Beavle API when the user presses run (see runNow). Until then there is no result.
+  const [apiResult, setApiResult] = useState(null);
+  const [apiPortfolio, setApiPortfolio] = useState(null);
+  const runTokenRef = useRef(0);
+  const isOverSoftCap = meta ? capitalNgn >= meta.softCapitalCeilingNgn : false;
+  const result = ran ? apiResult : null;
 
   // ---------- Portfolio mode (Markowitz split across districts) ----------
   // Gated by isPortfolioEligible (capital comfortably clears the cost of
@@ -537,21 +353,7 @@ export default function HomesEngine() {
     setExpandedClusterKey(null);
     setSelectedClusterKey(null);
   }, [portfolioTab]);
-  const portfolio = useMemo(() => {
-    if (!result || result.insufficientCapital || result.overCapitalCeiling)
-      return null;
-    const pool = result.allEligibleScored || [];
-    if (pool.length < 2) return null;
-    const cheapestBaselineCost = pool.reduce(
-      (min, r) =>
-        Number.isFinite(r?.sim?.baselineCost)
-          ? Math.min(min, r.sim.baselineCost)
-          : min,
-      Infinity,
-    );
-    if (!isPortfolioEligible(capitalNgn, cheapestBaselineCost)) return null;
-    return runPortfolioOptimization(pool, capitalNgn);
-  }, [result, capitalNgn]);
+  const portfolio = result && !result.insufficientCapital && !result.overCapitalCeiling ? apiPortfolio : null;
 
   const activeFrontierEntry = useMemo(() => {
     if (!portfolio) return null;
@@ -918,11 +720,11 @@ export default function HomesEngine() {
     hasLandOverride,
     hasRunBefore,
     hiddenStrategySeries,
-    indicators,
     inputsDirty,
     isCapitalValid,
     isMobile,
     isOverSoftCap,
+    minSearchSqm,
     jumpToDistrict,
     landOverrideValue,
     landSizeOverrideSqm,

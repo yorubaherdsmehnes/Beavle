@@ -32,7 +32,7 @@ import type {
 // RATES_FROM_NGN inside homesEngineCore.ts, so it has to come from there.
 import { RATES_FROM_NGN, type CurrencyCode } from "@/lib/currency";
 import { CURRENCIES } from "./sharedUi";
-import { describeStoreys, type StoreysResult } from "./rankingAlgorithms";
+import { describeStoreys, type StoreysResult } from "@/domains/homes/lib/storeys";
 
 // ---------- Formatting helpers ----------
 

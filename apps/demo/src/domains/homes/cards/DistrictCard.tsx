@@ -7,8 +7,8 @@
 // individual props down two more levels.
 import { useState, useRef, useMemo, useContext, useEffect } from "react";
 import { AlertTriangle, ChevronDown } from "lucide-react";
-import { ThemeContext, ConfidenceDot, deriveUnitMix, CURRENCIES, formatLandSize, useIsMobile, useSwipe } from "../lib/sharedUi";
-import { buildFundingSchedule, deriveFundingStrategy } from "../lib/fundingSimulation";
+import { ThemeContext, ConfidenceDot, CURRENCIES, formatLandSize, useIsMobile, useSwipe } from "../lib/sharedUi";
+import { deriveFundingStrategy } from "@/domains/homes/lib/fundingText";
 import { fmtMoney } from "../lib/exportOrchestration";
 import { useUser } from "@/hooks/useUser";
 import { DistrictDetailSkeleton } from "../engine/HomesEngine.Skeletons";
@@ -190,15 +190,13 @@ function DistrictCard({
         ),
         district,
       };
+    // The API sends these stress views ready-made (see sim.scenarios), so no engine maths runs here.
     const stressDistrict = { ...district, absorption: scenario };
-    const stressUnitMix = deriveUnitMix(stressDistrict, sim, derived.floors);
-    const stressFunding = buildFundingSchedule(sim, stressDistrict, capitalNgn);
-    const stressStrategy = deriveFundingStrategy(
-      sim,
-      stressFunding,
-      stressDistrict,
-      displayCurrency,
-    );
+    const pre = sim?.scenarios?.[scenario];
+    if (!pre) return { unitMix, funding, fundingStrategy: deriveFundingStrategy(sim, funding, district, displayCurrency), district };
+    const stressUnitMix = pre.unitMix;
+    const stressFunding = pre.funding;
+    const stressStrategy = deriveFundingStrategy(sim, stressFunding, stressDistrict, displayCurrency);
     return {
       unitMix: stressUnitMix,
       funding: stressFunding,

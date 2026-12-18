@@ -44,7 +44,6 @@ export default function HomesEngineHeader({ ctx }) {
     hasLandOverride,
     hasRunBefore,
     hiddenStrategySeries,
-    indicators,
     inputsDirty,
     isCapitalValid,
     isMobile,
