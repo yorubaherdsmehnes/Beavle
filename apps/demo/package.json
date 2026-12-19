@@ -19,8 +19,6 @@
     "@beavle/config": "0.1.0",
     "@beavle/types": "0.1.0",
     "@beavle/ui": "0.1.0",
-    "@supabase/ssr": "^0.12.0",
-    "@supabase/supabase-js": "^2.110.0",
     "@tanstack/react-query": "^5.62.0",
     "chart.js": "^4.6.1",
     "clsx": "^2.1.1",

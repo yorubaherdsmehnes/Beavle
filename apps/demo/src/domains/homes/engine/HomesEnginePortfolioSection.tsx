@@ -6,8 +6,7 @@
 import { publicError } from "@/lib/errors/client";
 import { useState, useMemo, useEffect, useRef, useContext } from "react";
 import {
-  MapPin, TrendingUp, ShieldCheck, AlertTriangle, ChevronDown, Info, Sun, Moon, ArrowRight,
-} from "lucide-react";
+  MapPin, TrendingUp, ShieldCheck, AlertTriangle, ChevronDown, Info, Sun, Moon, ArrowRight, Download } from "lucide-react";
 import {
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer,
   Legend, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, PieChart, Pie, Cell,
@@ -137,16 +136,14 @@ export default function HomesEnginePortfolioSection({ ctx }) {
     <>
                 {/* Portfolio mode: only appears once capital clears the
                 threshold to realistically fund more than one build (see
-                isPortfolioEligible). Offers a Markowitz-style split across
+                the API sends one). Offers a split across
                 a few districts as an alternative to going all-in on one. */}
                 {portfolio && activeFrontierEntry && (
                   <div
                     style={{
                       marginBottom: 28,
-                      background: T.surf,
-                      borderRadius: T.radius.lg,
-                      padding: 22,
-                      boxShadow: T.shadowCard,
+                      paddingTop: 22,
+                      borderTop: `1px solid ${T.borderCard}`,
                       animation: "fadeUp 0.4s ease-out both",
                       animationDelay: "600ms",
                     }}
@@ -154,14 +151,15 @@ export default function HomesEnginePortfolioSection({ ctx }) {
                     <div
                       style={{
                         display: "flex",
-                        alignItems: "flex-start",
+                        alignItems: "center",
                         justifyContent: "space-between",
+                        flexWrap: "wrap",
                         gap: 10,
                         marginBottom: 4,
                       }}
                     >
-                      <div>
-                        <div style={{ fontSize: 15, fontWeight: 700, color: T.pri, fontFamily: T.display, letterSpacing: "-0.01em" }}>
+                      <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+                        <div style={{ fontSize: 17, fontWeight: 700, color: T.pri, fontFamily: T.display, letterSpacing: "-0.01em" }}>
                           Split your capital across districts
                         </div>
                       </div>
@@ -211,73 +209,94 @@ export default function HomesEnginePortfolioSection({ ctx }) {
                             }
                           } catch (err) {
                             const errorText = publicError(err, "homes/HomesEnginePortfolioSection:portfolio pdf");
-                            if (pushToast) {
-                              pushToast(
-                                errorText,
-                                "warn",
-                              );
-                            } else {
-                              alert(errorText);
-                            }
+                            pushToast?.(errorText, "warn");
                           } finally {
                             setPortfolioPdfGenerating(false);
                           }
                         }}
                         disabled={portfolioPdfGenerating}
+                        onMouseEnter={(e) => { e.currentTarget.style.textDecoration = "underline"; }}
+                        onMouseLeave={(e) => { e.currentTarget.style.textDecoration = "none"; }}
                         style={{
                           flexShrink: 0,
-                          padding: "10px 15px",
-                          borderRadius: T.radius.pill,
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: 7,
+                          padding: "6px 0",
                           border: "none",
-                          background: T.raised,
+                          background: "transparent",
+                          textUnderlineOffset: 4,
                           color: T.accent,
                           fontSize: 14,
                           fontWeight: 600,
-                          fontFamily: T.display,
+                          fontFamily: "var(--font-inter), system-ui, sans-serif",
                           cursor: portfolioPdfGenerating ? "default" : "pointer",
-                          opacity: portfolioPdfGenerating ? 0.7 : 1,
+                          opacity: portfolioPdfGenerating ? 0.6 : 1,
                           whiteSpace: "nowrap",
                         }}
                       >
+                        <Download size={15} strokeWidth={2.25} aria-hidden="true" />
                         {portfolioPdfGenerating ? "Generating…" : "Download split report (.pdf)"}
                       </button>
                     </div>
 
                     <div
-                      style={{ display: "flex", gap: 6, marginTop: 16, marginBottom: 16, flexWrap: "wrap" }}
+                      role="tablist"
+                      aria-label="Split profile"
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "repeat(3, auto)",
+                        justifyContent: "space-between",
+                        marginTop: 14,
+                        borderBottom: `1px solid ${T.borderCard}`,
+                      }}
                     >
                       {["aggressive", "balanced", "conservative"].map((label) => {
                         const active = portfolioTab === label;
                         return (
                           <button
                             key={label}
+                            role="tab"
+                            aria-selected={active}
                             onClick={() => setPortfolioTab(label)}
                             style={{
-                              padding: "8px 14px",
-                              borderRadius: T.radius.pill,
-                              border: "none",
-                              background: active ? T.accent : T.surf,
-                              color: active ? T.accentOn : T.sec,
-                              fontSize: 14,
-                              fontWeight: active ? 700 : 500,
-                              fontFamily: T.display,
+                              padding: "10px 0",
+                              marginBottom: -1,
+                              borderRadius: 0,
+                              borderTop: "none",
+                              borderLeft: "none",
+                              borderRight: "none",
+                              borderBottom: `2px solid ${active ? T.accent : "transparent"}`,
+                              background: "transparent",
+                              color: active ? T.accent : T.sec,
+                              fontSize: 15,
+                              fontWeight: 600,
+                              fontFamily: "var(--font-inter), system-ui, sans-serif",
                               cursor: "pointer",
                               textTransform: "capitalize",
-                              boxShadow: active ? T.shadowButton : "none",
-                              transition: "all 0.15s",
+                              transition: "color 0.15s, border-color 0.15s",
                             }}
                           >
                             {label}
                           </button>
                         );
                       })}
-                      <div style={{ marginLeft: "auto", alignSelf: "center", display: "flex", gap: 16, fontSize: 14, color: T.dim, fontFamily: T.display }}>
+                    </div>
+                    <div style={{ margin: "12px 0 16px", fontFamily: "var(--font-inter), system-ui, sans-serif", fontSize: 14, lineHeight: 1.45, color: T.sec }}>
+                      <div>
+                        {portfolioTab === "aggressive"
+                          ? "All your capital in the single best district."
+                          : portfolioTab === "balanced"
+                          ? "Spread across 2 to 3 districts to reduce risk."
+                          : "Spread across 4 to 5 districts for the lowest risk."}
+                      </div>
+                      <div style={{ marginTop: 6, display: "flex", flexWrap: "wrap", gap: "2px 18px", color: T.dim }}>
                         <span>
                           {displayedSplit.districtCount}{" "}
                           district{displayedSplit.districtCount === 1 ? "" : "s"}
                         </span>
                         <span>
-                          Expected ROI:{" "}
+                          Expected ROI{" "}
                           <span style={{ color: T.pri, fontWeight: 700 }}>
                             {(displayedSplit.expectedRoi * 100).toFixed(1)}%
                           </span>
@@ -363,16 +382,24 @@ export default function HomesEnginePortfolioSection({ ctx }) {
                               return (
                                 <div
                                   key={cluster.key}
+                                  id={`cluster-option-${cluster.key}`}
                                   style={{
-                                    borderRadius: T.radius.sm,
-                                    background: isOpen ? `${T.accent}0d` : "transparent",
+                                    scrollMarginTop: 80,
+                                    borderBottom: `1px solid ${T.borderCard}`,
                                     overflow: "hidden",
-                                    transition: "background 0.15s ease",
                                   }}
                                 >
                                   <button
                                     onClick={() => {
                                       const next = isOpen ? null : cluster.key;
+                                      // Opening one option while another is open closes the other.
+                                      // Once its collapse has finished, bring the new one to the top.
+                                      if (next && expandedClusterKey && expandedClusterKey !== next) {
+                                        window.setTimeout(
+                                          () => document.getElementById(`cluster-option-${next}`)?.scrollIntoView({ behavior: "smooth", block: "start" }),
+                                          380,
+                                        );
+                                      }
                                       setExpandedClusterKey(next);
                                       // Selecting a cluster (not just peeking
                                       // at its breakdown) is what drives the
@@ -388,28 +415,19 @@ export default function HomesEnginePortfolioSection({ ctx }) {
                                       alignItems: "center",
                                       gap: 12,
                                       width: "100%",
-                                      padding: "12px 12px",
+                                      padding: "14px 0",
                                       background: "transparent",
                                       border: "none",
                                       cursor: "pointer",
                                       textAlign: "left",
                                     }}
-                                    onMouseEnter={(e) => {
-                                      if (!isOpen) e.currentTarget.parentElement.style.background = T.raised;
-                                    }}
-                                    onMouseLeave={(e) => {
-                                      if (!isOpen) e.currentTarget.parentElement.style.background = "transparent";
-                                    }}
                                   >
                                     <div
                                       style={{
-                                        width: 24,
-                                        height: 24,
-                                        borderRadius: "50%",
-                                        background: `${T.accent}14`,
+                                        width: 20,
                                         display: "flex",
                                         alignItems: "center",
-                                        justifyContent: "center",
+                                        justifyContent: "flex-start",
                                         flexShrink: 0,
                                         fontFamily: T.display,
                                         fontWeight: 700,
@@ -426,9 +444,8 @@ export default function HomesEnginePortfolioSection({ ctx }) {
                                           fontWeight: 600,
                                           color: T.pri,
                                           fontFamily: T.display,
-                                          overflow: "hidden",
-                                          textOverflow: "ellipsis",
-                                          whiteSpace: "nowrap",
+                                          lineHeight: 1.35,
+                                          overflowWrap: "anywhere",
                                         }}
                                       >
                                         {names.join(" + ")}

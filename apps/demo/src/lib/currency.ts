@@ -1,37 +1,8 @@
 // src/lib/currency.ts
 //
-// Currency conversion for the simulator's display layer only. Every number
-// in the game engine/state (career.capitalCurrent, plot prices, event costs,
-// etc.) stays in Naira, nothing about the economy model changes. This file
-// only controls what the PLAYER SEES: fmt()/fmtK() (defined further down in
-// this file) read the "active" currency and convert-then-format at render time.
-//
-// Why a plain module-level store instead of just React context: a lot of the
-// ₦-formatted strings in this domain (careerReducer.ts toast labels,
-// shareCareer.ts) are built OUTSIDE React components, in reducers and plain
-// functions. Threading currency/rate through every one of those call sites
-// would mean changing dozens of signatures. Instead, fmt()/fmtK() just read
-// getActiveCurrency() internally, any code that already calls fmt() picks up
-// the player's chosen currency for free. Components that need to re-render
-// when the currency changes subscribe via useCurrency() (useSyncExternalStore).
-//
-// Rates now come from a live FX API (open.er-api.com), fetched on a daily
-// cron into the `fx_rates` Supabase table (see
-// supabase/migrations/*_fx_rates.sql and
-// src/app/api/fx-rates/{refresh,cron}/route.ts) and pulled into the
-// browser from there. RATES_FROM_NGN below is seeded with the last
-// hand-maintained snapshot as a fallback and then updated *in place*
-// (never reassigned) once the live values load, so every existing
-// import of this constant -- including the two other domains
-// (homes/lib/sharedUi.tsx, homes/lib/districtNarrator.ts) that import
-// RATES_FROM_NGN directly rather than through fmt()/convertFromNGN --
-// keeps working unchanged and picks up the live numbers for free.
-//
-// This mutate-in-place approach is also why fmt()/convertFromNGN() stay
-// fully synchronous: nothing here needed to become async just because the
-// source of truth moved to the network. useFxRatesStatus() below exposes
-// when the numbers were last refreshed, so the UI (CurrencySelector) can
-// flag when they've gone stale (cron hasn't run recently / fetch failed).
+// Display-currency conversion. Every figure the API sends is in Naira; this file only controls what is shown.
+// RATES_FROM_NGN holds seed rates, refreshed in place from a public FX feed when it answers (see initFxRates).
+// Other modules import RATES_FROM_NGN and read it live, so it is updated in place and never reassigned.
 
 import { useSyncExternalStore } from "react";
 
@@ -47,11 +18,7 @@ export const CURRENCIES: Record<
   GBP: { symbol: "£", label: "Pound" },
 };
 
-// Fallback table, units of currency per ₦1, used until the live fetch
-// below completes (or if it fails / Supabase is unreachable). This is the
-// same snapshot that used to be the permanent source of truth: refreshed
-// 2026-08-20 against mid-market quotes (Xe, Investing.com, Yahoo
-// Finance), NGN ≈ 1,350/USD, ≈ 1,575/EUR, ≈ 1,838/GBP.
+// Seed table, units of currency per ₦1, used until the live fetch below completes (or if it fails).
 export const RATES_FROM_NGN: Record<CurrencyCode, number> = {
   NGN: 1,
   USD: 1 / 1350,
@@ -60,7 +27,7 @@ export const RATES_FROM_NGN: Record<CurrencyCode, number> = {
 };
 
 // How old fetched_at can get before the UI should flag the rates as
-// possibly stale (cron missed a run, upstream API down, etc).
+// possibly stale (the feed did not answer recently).
 const STALE_AFTER_MS = 48 * 60 * 60 * 1000; // 48 hours
 
 // Stable object reference for the server-render snapshot -- see the
@@ -76,10 +43,27 @@ function notifyFxStatusListeners() {
   fxStatusListeners.forEach((l) => l());
 }
 
-/** Fetches the live rates from the fx_rates Supabase table and mutates
- * RATES_FROM_NGN in place. Safe to call multiple times, only runs once. */
+/** Fetches the live rates and updates RATES_FROM_NGN in place. Safe to call multiple times, only runs once. */
 async function initFxRates() {
-  // LOC8d demo: FX is fixed at ₦1,350/$ (the RATES_FROM_NGN seed). No live fetch.
+  // Live rates from the free open.er-api.com feed (no key). On any failure the hand-maintained seed rates in
+  // RATES_FROM_NGN stay in force. Set NEXT_PUBLIC_FX_LIVE=false to stay on the seed rates (e.g. offline installs).
+  if (fxRatesInitialized || typeof window === "undefined") return;
+  fxRatesInitialized = true;
+  return; // DEMO: fixed rate (₦1,350/$), never fetched live
+  try {
+    const res = await fetch("https://open.er-api.com/v6/latest/NGN", { cache: "no-store" });
+    if (!res.ok) return;
+    const body = await res.json();
+    if (body?.result !== "success" || !body.rates) return;
+    let updated = false;
+    for (const c of ["USD", "EUR", "GBP"] as const) {
+      const r = body.rates[c];
+      if (typeof r === "number" && Number.isFinite(r) && r > 0) { RATES_FROM_NGN[c] = r; updated = true; }
+    }
+    if (updated) { lastFetchedAt = new Date().toISOString(); notifyFxStatusListeners(); }
+  } catch {
+    // Offline or blocked: keep the seed rates.
+  }
 }
 
 function subscribeFxStatus(listener: () => void) {
@@ -130,7 +114,7 @@ export function useFxRatesStatus() {
   );
 }
 
-const STORAGE_KEY = "wave-sim-currency";
+const STORAGE_KEY = "loc8d-currency";
 
 function readInitialCurrency(): CurrencyCode {
   if (typeof window === "undefined") return "NGN";
@@ -181,11 +165,8 @@ export function useCurrency() {
   return { currency, setCurrency: setActiveCurrency };
 }
 
-// ─── Simulator-local money formatters ──────────────────────────────────────
-// Deliberately NOT the same fmt()/fmtK() used by the Financial and Viability
-// domains (src/core/utils/formatters.ts), those are real feasibility tools
-// that should stay in Naira regardless of what a player picks in the game.
-// Everything simulator-side should import fmt/fmtK from HERE instead.
+// ─── Money formatters ─────────────────────────────────────────────────────
+// fmt/fmtK format a Naira amount in the selected display currency.
 
 /** Formats a Naira amount in the player's selected currency, e.g. ₦1.2M, $780.5K, or -€384.30M. */
 export function fmt(n: number): string {

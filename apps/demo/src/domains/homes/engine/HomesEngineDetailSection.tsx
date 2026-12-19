@@ -345,14 +345,7 @@ export default function HomesEngineDetailSection({ ctx }) {
                                   }
                                 } catch (err) {
                                   const errorText = publicError(err, "homes/HomesEngineDetailSection:cluster pdf");
-                                  if (pushToast) {
-                                    pushToast(
-                                      errorText,
-                                      "warn",
-                                    );
-                                  } else {
-                                    alert(errorText);
-                                  }
+                                  pushToast?.(errorText, "warn");
                                 } finally {
                                   setClusterActionsGenerating(false);
                                 }

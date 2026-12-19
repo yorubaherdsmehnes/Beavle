@@ -145,7 +145,7 @@ export default function HomesEngineComparisonSectionA({ ctx }) {
                     style={{
                       fontSize: 14,
                       color: T.dim,
-                      textTransform: "uppercase",
+                      textTransform: "none",
                       marginBottom: 10,
                     }}
                   >

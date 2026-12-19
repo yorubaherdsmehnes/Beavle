@@ -52,8 +52,7 @@ const fmtNumber = (value: unknown, decimals = 1): string => {
 // hardcode a ₦ prefix and ignore whatever display currency the user had
 // picked -- that's why the narrative page always showed Naira even when
 // page 1 was showing USD/EUR/GBP. They now take the display currency,
-// convert using the same shared RATES_FROM_NGN table HOMES's card page and
-// the simulator both read from, and -- when the currency isn't Naira --
+// convert using the same shared RATES_FROM_NGN table the card page reads from, and -- when the currency isn't Naira --
 // append the original Naira figure in brackets so nothing is lost, e.g.
 // "$9.2K (₦12.4M)".
 function convertFromNgn(value: number, currency: CurrencyCode): number {

@@ -9,7 +9,7 @@
 //
 // Persistence is localStorage-only for the GATING state (counts,
 // lastShownAt/outcome) for BOTH signed-in and ghost users -- a signed-in
-// user's *ratings* still go to Supabase (via logExportRating), but there
+// user's ratings go through logExportRating, but there
 // is deliberately no server-side round trip just to decide "should I show
 // this modal," that would turn every single export into a blocking
 // network call before the user even gets their file. Keyed by user id
@@ -41,11 +41,7 @@ const GHOST_STORAGE_KEY = "wave_export_feedback_ghost_v1";
 
 // A guest's rating from ExportRatingModal.tsx (ghost variant), stashed
 // here when they hit "Sign up" so it survives the redirect through
-// /login and can be written to export_feedback_ratings once we have a
-// user_id to attach it to. Without this, a guest's stars + message were
-// silently thrown away every time -- there was no other path for a
-// signed-out rating to reach the database (see the ghost note in the
-// export_feedback_ratings migration).
+// /login and can be sent once there is a user to attach it to.
 const PENDING_GUEST_RATING_KEY = "wave_pending_export_rating_v1";
 
 interface PendingGuestRating {

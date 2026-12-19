@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./loc8d.css";
+import "./demo.css";
 
 export const metadata: Metadata = {
   title: { default: "LOC8d Demo: budget check", template: "%s | LOC8d" },

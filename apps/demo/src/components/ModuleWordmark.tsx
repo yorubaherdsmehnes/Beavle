@@ -8,13 +8,7 @@ export const WORDMARKS = {
   iDRAW: { slug: "idraw", ratio: 6.568 },
   EstimOS: { slug: "estimos", ratio: 7.549 },
   LOC8d: { slug: "loc8d", ratio: 6.509 },
-  WaVES: { slug: "waves", ratio: 6.862 },
   SiteOS: { slug: "siteos", ratio: 6.494 },
-  OrbitOS: { slug: "orbitos", ratio: 7.19 },
-  // The three engines. Same mechanism, but no TM mark: these are internal engine names, not products.
-  NCID: { slug: "ncid", ratio: 3.907 },
-  DCID: { slug: "dcid", ratio: 3.958 },
-  BMED: { slug: "bmed", ratio: 5.149 },
 } as const;
 
 export type ModuleName = keyof typeof WORDMARKS;

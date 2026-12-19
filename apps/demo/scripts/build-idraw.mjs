@@ -18,22 +18,18 @@ import { join } from "node:path";
 
 const root = process.cwd();
 const pub = join(root, "public");
-// The engine sources and the source page live OUTSIDE public/, so only the built bundle in public/idraw/dist is ever served.
-const privSrc = join(root, "idraw-src");
-const srcHtmlPath = join(privSrc, "idraw.html");
+const srcHtmlPath = join(pub, "idraw", "idraw.html");
 const dist = join(pub, "idraw", "dist");
 const THREE_CDN = /^https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js$/;
 
-if (!existsSync(srcHtmlPath)) { console.error("build-idraw: idraw-src/idraw.html not found, run from the project root."); process.exit(1); }
+if (!existsSync(srcHtmlPath)) { process.stderr.write("build-idraw: public/idraw/idraw.html not found, run from the project root.\n"); process.exit(1); }
 
 let esbuild = null;
 try { esbuild = await import("esbuild"); } catch { /* optional */ }
 
 const hash = (s) => createHash("sha256").update(s).digest("hex").slice(0, 10);
-const PRIVATE_PREFIXES = ["/idraw/engine/", "/idraw/strict/"];
 const read = (urlPath) => {
-  const base = PRIVATE_PREFIXES.some((x) => urlPath.startsWith(x)) ? privSrc : pub;
-  const p = join(base, urlPath.replace(/^\/idraw\//, base === privSrc ? "" : "idraw/").replace(/^\//, ""));
+  const p = join(pub, urlPath.replace(/^\//, ""));
   if (!existsSync(p)) throw new Error(`build-idraw: ${urlPath} is referenced by idraw.html but missing on disk`);
   return readFileSync(p, "utf8");
 };
@@ -99,5 +95,5 @@ export const IDRAW_CSS = "/idraw/dist/${cssName}";
 writeFileSync(join(root, "src", "domains", "plan", "idrawAssets.ts"), ts);
 
 const kb = (s) => (Buffer.byteLength(s) / 1024).toFixed(0);
-console.log(`build-idraw: ${scripts.length} scripts -> ${jsName} (${kb(js)} KB), ${sheets.length} stylesheets -> ${cssName} (${kb(css)} KB)${esbuild ? ", minified" : ", not minified (npm i -D esbuild to enable)"}`);
-console.log(`build-idraw: ${readdirSync(dist).length} files in public/idraw/dist`);
+process.stdout.write(`build-idraw: ${scripts.length} scripts -> ${jsName} (${kb(js)} KB), ${sheets.length} stylesheets -> ${cssName} (${kb(css)} KB)${esbuild ? ", minified" : ", not minified (npm i -D esbuild to enable)"}` + "\n");
+process.stdout.write(`build-idraw: ${readdirSync(dist).length} files in public/idraw/dist` + "\n");

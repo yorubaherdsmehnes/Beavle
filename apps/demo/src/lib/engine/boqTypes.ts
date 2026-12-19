@@ -1,4 +1,4 @@
-// Shapes returned by the Beavle engine API (api.beavle /api/v1/boq/*). Types only: no rates, rules or templates live in this app.
+// Shapes returned by the Beavle engine API. Types only: no rates, rules or templates live in this app.
 
 export type StateName = "Abuja" | "Lagos";
 export type Tier = "Affordable" | "Standard" | "Premium";

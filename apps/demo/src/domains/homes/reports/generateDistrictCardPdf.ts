@@ -5,9 +5,7 @@
 // Single-district "card" PDF export. Redraws the on-screen district card +
 // capital drawdown panel natively with pdf-lib (a "screenshot-alike"
 // layout, not the generic brand-report layout the other four engines use).
-// Companion to generateHomesPortfolioReportPdf.ts, which handles the
-// $1M+ split-capital case instead of a single district -- see that file's
-// header comment for why the two are kept separate.
+// Companion to generatePortfolioPdf.ts, which handles the split-capital case.
 //
 // Visual design: every page carries the eazybuilding watermark background
 // (fetched once per export from `public/pdf_background.png` and embedded
@@ -333,9 +331,10 @@ function addWatermarkedPage(doc: PDFDocument, bg: PDFImage): PDFPage {
 
 function drawHeader(page: PDFPage, fonts: Fonts, args: HomesCardReportArgs): number {
   drawRoundedRect(page, { x: 0, y: PAGE_H - HEADER_H, w: PAGE_W, h: HEADER_H, color: PALETTE.headerBg });
+  text(page, "DEMO", MARGIN, PAGE_H - 30, { font: fonts.bold, size: 11, color: PALETTE.white }); // DEMO
   text(page, args.district.name, MARGIN, PAGE_H - 72, { font: fonts.bold, size: 34, color: PALETTE.white });
 
-  const subtitle = `${args.district.city ? `${args.district.city} - ` : ""}${args.scenario} scenario`;
+  const subtitle = `${args.district.city ? `${args.district.city} - ` : ""}${args.scenario} scenario - LOC8d DEMO, restricted`; // DEMO
   text(page, subtitle, MARGIN, PAGE_H - 92, { font: fonts.regular, size: 10.5, color: withAlpha(PALETTE.white, PALETTE.headerBg, 0.7) });
 
   const scoreLabel = `Score ${args.score.overall.toFixed(0)}/100`;

@@ -38,7 +38,7 @@ function str(value: unknown): string | undefined {
   return undefined;
 }
 
-// Works for Error objects, Supabase/Postgres-style error objects ({ message, code, details, hint }) and plain strings.
+// Works for Error objects, server-style error objects ({ message, code, details, hint }) and plain strings.
 function describe(err: unknown): ErrorDetails {
   if (typeof err === "string") return { message: err };
   if (err && typeof err === "object") {

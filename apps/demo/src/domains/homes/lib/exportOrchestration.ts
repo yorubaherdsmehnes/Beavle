@@ -206,7 +206,7 @@ export function exportAssessment({
     },
     fundingStrategyNotes: fundingStrategy,
     disclaimer:
-      "Financial assumptions anchored to the live NCID Console (see footer). FAR marked VERIFIED comes from DCID DENSITY_RULES; all other FAR values are Tier-Estimated and unverified \u2014 confirm with the relevant state planning authority before use in submissions.",
+      "FAR marked VERIFIED comes from verified local density rules; all other FAR values are estimates and unverified \u2014 confirm with the relevant state planning authority before use in submissions.",
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], {
     type: "application/json",
@@ -340,12 +340,7 @@ export async function exportAssessmentPDF({
       viability: null,
       risk: null,
       funding: null,
-      // Not one of the four typed keys above (this file is @ts-nocheck,
-      // and ReportExportPayload's fields are all `unknown` anyway), kept
-      // here so the audit row captures which district/scenario/rank the
-      // PDF actually covered, same "store what was actually there"
-      // approach engine_report_exports already uses for the other four
-      // engines' payload column.
+      // Which district, scenario and rank the PDF covered.
       homes: {
         district: district.name,
         city: district.city,
@@ -357,8 +352,4 @@ export async function exportAssessmentPDF({
   }
 }
 
-// ============================================================
-// UX-only additions: toast system + multi-phase processing UI.
-// None of this touches the scoring/simulation engine above, it only
-// wraps presentation of existing derived state.
-// ============================================================
+// Toast system and multi-phase processing UI: presentation only.

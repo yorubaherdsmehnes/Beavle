@@ -177,103 +177,10 @@ export function ToolkitPrompt({ onClose, onContinue }) {
   );
 }
 
-export function ToastStack({ toasts, onDismiss }) {
-  const T = useContext(ThemeContext);
-  if (!toasts.length) return null;
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      style={{
-        position: "fixed",
-        top: 14,
-        left: "50%",
-        transform: "translateX(-50%)",
-        zIndex: 100,
-        display: "flex",
-        flexDirection: "column",
-        gap: 10,
-        width: "min(92vw, 460px)",
-      }}
-    >
-      {toasts.map((t) => (
-        <div
-          key={t.id}
-          role="button"
-          tabIndex={0}
-          aria-label="Dismiss notification"
-          onClick={() => onDismiss(t.id)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              onDismiss(t.id);
-            }
-          }}
-          style={{
-            display: "flex",
-            alignItems: "flex-start",
-            gap: 10,
-            padding: "14px 18px",
-            borderRadius: 10,
-            cursor: "pointer",
-            // Toasts used to be a faint ~11%-opacity tint of the tone
-            // color, which read as barely-there against either theme's
-            // background. They're now fully opaque, using the *inverse*
-            // of the current theme (solid white on dark mode, solid
-            // black on light mode) so a toast always has the maximum
-            // contrast available against whatever's behind it, in
-            // either mode. The tone color moves to a left accent bar
-            // instead, so warn/info/default are still distinguishable.
-            background: T.isLight ? "#0E1116" : "#FFFFFF",
-            borderTop: "none",
-            borderRight: "none",
-            borderBottom: "none",
-            borderLeft: `4px solid ${t.tone === "warn" ? T.red : t.tone === "info" ? T.blue : T.accent}`,
-            boxShadow: "0 8px 28px rgba(0,0,0,0.45)",
-            animation: "toastIn 0.18s ease-out",
-          }}
-        >
-          {t.tone === "warn" && (
-            <AlertTriangle
-              size={15}
-              color={T.red}
-              style={{ flexShrink: 0, marginTop: 2 }}
-            />
-          )}
-          {t.tone === "info" && (
-            <Info
-              size={15}
-              color={T.blue}
-              style={{ flexShrink: 0, marginTop: 2 }}
-            />
-          )}
-          <div
-            style={{
-              fontSize: 14,
-              fontWeight: t.tone === "warn" ? 700 : 600,
-              // Text color is the inverse of the toast background above
-              // (dark text on the opaque white toast, light text on the
-              // opaque black one), so it stays legible in both modes.
-              color: T.isLight ? "#FFFFFF" : "#0E1116",
-              lineHeight: 1.5,
-            }}
-          >
-            {t.message}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 // ---------- Phase 1: cycling status text ----------
-// Deliberately paced to feel like real staged work (reading -> screening ->
-// simulating -> scoring -> ranking) rather than a decorative flicker. Each
-// phrase names the stage plainly so the user always knows what's happening.
-// Phrases carry a relative `weight`, heavier stages (Monte Carlo, scoring
-// hundreds of outcomes) hold on screen longer than light ones (reading
-// inputs), plus a bit of per-run jitter so the exact same run never ticks
-// at an identical, obviously-fake cadence twice.
+// Shown only while the API is actually working, and never longer than that: the results replace it the moment they
+// arrive (see runNow in HomesEngine.tsx). Each phrase names the stage plainly; the last one holds until the answer
+// lands. Phrases carry a relative `weight` (heavier stages stay a little longer), plus per-run jitter.
 export const PROCESSING_STAGES = [
   { text: "Reading your inputs…", weight: 0.55 },
   { text: (city) => `Loading district data for ${city}…`, weight: 0.75 },
@@ -283,10 +190,10 @@ export const PROCESSING_STAGES = [
     weight: 1.15,
   },
   { text: "Checking land-size minimums…", weight: 0.7 },
-  { text: "Searching each district for its best-fit plot size…", weight: 1.3 },
-  { text: "Running Monte Carlo scenarios…", weight: 1.9 },
-  { text: "Simulating hundreds of what-could-happen outcomes…", weight: 1.7 },
-  { text: "Scoring against 8 weighted indicators…", weight: 1.25 },
+  { text: "Finding the right plot size…", weight: 1.3 },
+  { text: "Running scenarios…", weight: 1.9 },
+  { text: "Testing what could go right and wrong…", weight: 1.7 },
+  { text: "Scoring each district…", weight: 1.25 },
   { text: "Comparing every ranking strategy…", weight: 1.0 },
   { text: "Ranking your top districts…", weight: 0.85 },
 ];
@@ -305,8 +212,15 @@ export function rollPhraseDurations(phrases, baseMs) {
     return Math.round(baseMs * p.weight * jitter);
   });
 }
-export const STATUS_PHRASE_MS_FULL = 1300;
-export const STATUS_PHRASE_MS_LIGHT = 650;
+// A full run answers in a second or two, so stages advance quickly and the last one waits for the real answer.
+export const STATUS_PHRASE_MS_FULL = 380;
+export const STATUS_PHRASE_MS_LIGHT = 260;
+// A repeat run shows four of the stages, ending on the generic "ranking" one so it can wait there honestly.
+const LIGHT_STAGE_INDEXES = [0, 2, 7, 9];
+export function phrasesFor(city, districtCount, light) {
+  const full = buildProcessingPhrases(city, districtCount);
+  return light ? LIGHT_STAGE_INDEXES.map((i) => full[i]) : full;
+}
 export function ProcessingStatusText({ city, districtCount, light, durations, closing = false }) {
   const T = useContext(ThemeContext);
   // Stay mounted briefly after `closing` flips so the overlay can fade out.
@@ -316,10 +230,7 @@ export function ProcessingStatusText({ city, districtCount, light, durations, cl
     const t = setTimeout(() => setGone(true), 380);
     return () => clearTimeout(t);
   }, [closing]);
-  const phrases = useMemo(() => {
-    const full = buildProcessingPhrases(city, districtCount);
-    return light ? full.slice(0, 4) : full;
-  }, [city, districtCount, light]);
+  const phrases = useMemo(() => phrasesFor(city, districtCount, light), [city, districtCount, light]);
   const [i, setI] = useState(0);
   useEffect(() => {
     setI(0);

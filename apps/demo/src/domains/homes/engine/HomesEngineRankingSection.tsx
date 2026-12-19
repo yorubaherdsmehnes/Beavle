@@ -235,8 +235,7 @@ export default function HomesEngineRankingSection({ ctx }) {
                 scenario tab. Falls back to the scenario-agreement master
                 ranking (every district that wins at least one scenario,
                 ranked by how many scenarios agree on it, click jumps to that
-                scenario's tab) when there's no portfolio yet (below $1M /
-                below the 1.5x multiple gate) -- OR on the Aggressive tab
+                scenario's tab) when there's no portfolio yet -- OR on the Aggressive tab
                 (see effectiveLeaderboardEntries): Aggressive is always a
                 single district at 100% weight, so the real portfolio
                 entries would only ever show one row; using the master
@@ -281,17 +280,9 @@ export default function HomesEngineRankingSection({ ctx }) {
                       >
                         Best location for your capital
                       </div>
-                      {effectiveLeaderboardEntries && (
-                        <div
-                          style={{
-                            fontSize: 14,
-                            color: T.dim,
-                            textTransform: "capitalize",
-                          }}
-                        >
-                          {portfolioTab} split
-                        </div>
-                      )}
+                    </div>
+                    <div style={{ margin: "-2px 0 8px", fontSize: 14, lineHeight: 1.45, color: T.sec }}>
+                      Districts ranked for your budget. Tap one to see its land, building and funding numbers.
                     </div>
                     {/* Desktop: lay the ranked entries out as a 2-column
                     grid of compact cards instead of one long vertical list
@@ -325,7 +316,7 @@ export default function HomesEngineRankingSection({ ctx }) {
                                 gap: 14,
                                 padding: isMobile ? "16px 0" : "13px 12px",
                                 borderRadius: T.radius.sm,
-                                background: isMobile ? "transparent" : T.raised,
+                                background: "transparent",
                                 borderTop: `1px solid ${T.borderCard}`,
                                 borderRight: isMobile ? "none" : `1px solid ${T.borderCard}`,
                                 borderLeft: isMobile ? "none" : `1px solid ${T.borderCard}`,
@@ -337,18 +328,13 @@ export default function HomesEngineRankingSection({ ctx }) {
                                 animation: "fadeUp 0.35s ease-out both",
                                 animationDelay: `${120 + Math.min(i, 8) * 35}ms`,
                               }}
-                              onMouseEnter={(e) => (e.currentTarget.style.background = T.raised)}
-                              onMouseLeave={(e) => (e.currentTarget.style.background = isMobile ? "transparent" : T.raised)}
-                            >
+                                                                                        >
                               <div
                                 style={{
                                   width: 24,
-                                  height: 24,
-                                  borderRadius: "50%",
-                                  background: `${T.accent}14`,
                                   display: "flex",
                                   alignItems: "center",
-                                  justifyContent: "center",
+                                  justifyContent: "flex-start",
                                   flexShrink: 0,
                                   fontFamily: T.display,
                                   fontWeight: 700,
@@ -441,18 +427,15 @@ export default function HomesEngineRankingSection({ ctx }) {
                         >
                           <div
                             style={{
-                              width: 34,
-                              height: 34,
-                              borderRadius: "50%",
-                              background: T.accent,
+                              width: 28,
                               display: "flex",
                               alignItems: "center",
-                              justifyContent: "center",
+                              justifyContent: "flex-start",
                               flexShrink: 0,
                               fontFamily: T.display,
                               fontWeight: 700,
-                              color: T.accentOn || "#fff",
-                              fontSize: 16,
+                              color: T.accent,
+                              fontSize: 20,
                             }}
                           >
                             {i + 1}
@@ -488,18 +471,41 @@ export default function HomesEngineRankingSection({ ctx }) {
                                 minHeight: 18,
                               }}
                             >
-                              {(() => {
-                                const ranks = entry.appearances.map((a) => a.rank);
-                                const best = Math.min(...ranks);
-                                const n = ranks.length;
+                              {entry.appearances.map((a) => {
                                 return (
-                                  <>
-                                    <span style={{ fontSize: 14, fontFamily: T.display, fontWeight: 500, color: T.sec }}>
-                                      {`${best === Math.max(...ranks) ? "" : "Best "}#${best} in ${n} ${n === 1 ? "strategy" : "strategies"}`}
+                                  <span
+                                    key={a.mode}
+                                    style={{ position: "relative", display: "inline-flex" }}
+                                  >
+                                    <span
+                                      style={{
+                                        // LOC8d keeps its 14px minimum type size.
+                                        fontSize: 14,
+                                        fontFamily: T.display,
+                                        fontWeight: 600,
+                                        color: a.color,
+                                        background: "transparent",
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        justifyContent: "center",
+                                        gap: 6,
+                                        minHeight: 18,
+                                      }}
+                                    >
+                                      <span
+                                        style={{
+                                          width: 6,
+                                          height: 6,
+                                          borderRadius: "50%",
+                                          background: a.color,
+                                          flexShrink: 0,
+                                        }}
+                                      />
+                                      {a.label} #{a.rank}
                                     </span>
-                                  </>
+                                  </span>
                                 );
-                              })()}
+                              })}
                             </div>
                           </div>
 

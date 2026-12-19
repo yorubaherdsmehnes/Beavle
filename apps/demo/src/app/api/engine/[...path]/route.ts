@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { LITE, type LiteCity } from "@/config/lite";
 
 // Same-origin gateway between this app's browser code and the Beavle engine API.
-// The credential lives only here, on the server. The browser can reach exactly the three BoQ routes below.
+// The credential lives only here, on the server. The browser can reach exactly the three EstimOS routes and the two
+// LOC8d routes below. The LOC8d demo limits (cities, budget, plot size, one district per city) are enforced here.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
@@ -9,23 +11,56 @@ const ALLOWED: ReadonlyArray<{ method: string; path: string }> = [
   { method: "GET", path: "boq/catalogue" },
   { method: "POST", path: "boq/takeoff" },
   { method: "POST", path: "boq/snapshot" },
-  { method: "POST", path: "idraw/fresh" },
-  { method: "POST", path: "idraw/tryBrief" },
-  { method: "POST", path: "idraw/matrix" },
-  { method: "POST", path: "idraw/replan" },
-  { method: "GET", path: "homes/loc8d/lite/meta" },
-  { method: "POST", path: "homes/loc8d/lite/rank" },
+  { method: "GET", path: "homes/loc8d/meta" },
+  { method: "POST", path: "homes/loc8d/rank" },
 ];
+const LOC8D_BODY_BYTES = 2 * 1024;
+const bodyCap = (path: string) => (path.startsWith("homes/loc8d/") ? LOC8D_BODY_BYTES : MAX_BODY_BYTES);
 const MAX_BODY_BYTES = 16 * 1024;
-/* A whole house plan is bigger than a BoQ request. */
-const MAX_IDRAW_BODY_BYTES = 96 * 1024;
-const bodyCap = (path: string) => (path.startsWith("idraw/") ? MAX_IDRAW_BODY_BYTES : MAX_BODY_BYTES);
 const UPSTREAM_TIMEOUT_MS = 10_000;
 const RATE_PER_MINUTE = 120; // per client IP, best effort (in memory, per server instance)
 /** Keys a client must never be able to smuggle upstream (entitlement claims). The engine API ignores them too. */
 const STRIPPED_KEYS = new Set(["tier", "accessTier", "access_tier", "app_metadata", "role", "is_pro"]);
 /** Upstream error codes that are safe to show a user. Anything else becomes a generic message. */
-const SAFE_CODES = new Set(["NOT_AVAILABLE_ON_PLAN", "PLOT_OUT_OF_RANGE", "VALIDATION_ERROR", "UNKNOWN_TEMPLATE", "RATE_LIMITED", "PAYLOAD_TOO_LARGE"]);
+const SAFE_CODES = new Set(["NOT_AVAILABLE_ON_PLAN", "VALIDATION_ERROR", "UNKNOWN_TEMPLATE", "RATE_LIMITED", "PAYLOAD_TOO_LARGE"]);
+
+const isObj = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
+const NGN_CEILING = LITE.MAX_CAPITAL_USD * LITE.NGN_PER_USD;
+
+/** The demo accepts exactly a city it offers, a budget under the cap and, optionally, a plot size inside the demo range. */
+function checkRankBody(raw: unknown): { body: Record<string, unknown> } | { message: string } {
+  if (!isObj(raw) || Object.keys(raw).some((k) => !["city", "capitalNgn", "landSizeOverrideSqm"].includes(k))) return { message: "Those inputs were not accepted." };
+  if (typeof raw.city !== "string" || !Object.prototype.hasOwnProperty.call(LITE.DISTRICTS, raw.city)) return { message: "The demo covers Abuja and Lagos." };
+  if (typeof raw.capitalNgn !== "number" || !Number.isFinite(raw.capitalNgn) || raw.capitalNgn <= 0) return { message: "Enter a budget." };
+  if (raw.capitalNgn > NGN_CEILING) return { message: `Demo budgets are capped at $${LITE.MAX_CAPITAL_USD.toLocaleString("en-US")}.` };
+  const out: Record<string, unknown> = { city: raw.city, capitalNgn: raw.capitalNgn };
+  if (raw.landSizeOverrideSqm !== undefined) {
+    const n = raw.landSizeOverrideSqm;
+    if (typeof n !== "number" || !Number.isFinite(n) || n < LITE.MIN_PLOT || n > LITE.MAX_PLOT) return { message: `Demo plots are ${LITE.MIN_PLOT} to ${LITE.MAX_PLOT.toLocaleString("en-US")} m².` };
+    out.landSizeOverrideSqm = n;
+  }
+  return { body: out };
+}
+
+/** City list, minimum plot and budget ceiling as the demo offers them. Nothing else from the answer is passed on. */
+function projectMeta(data: unknown): unknown {
+  const upstream = isObj(data) && Array.isArray(data.cities) ? (data.cities as { city?: unknown }[]).map((c) => c?.city) : [];
+  const cities = (Object.keys(LITE.DISTRICTS) as LiteCity[]).filter((c) => upstream.length === 0 || upstream.includes(c));
+  return { cities: cities.map((city) => ({ city, districts: 1 })), minSearchSqm: LITE.MIN_PLOT, softCapitalCeilingNgn: NGN_CEILING };
+}
+
+/** Keeps only the demo district for the city. The portfolio split (a full-LOC8d feature) is dropped. */
+function projectRank(city: LiteCity, data: unknown): unknown {
+  if (!isObj(data)) return data;
+  const { portfolio: _portfolio, ...rest } = data;
+  if (rest.overCapitalCeiling || rest.insufficientCapital) return rest;
+  const id = LITE.DISTRICTS[city];
+  const entries = isObj(rest.entries) && isObj(rest.entries[id]) ? { [id]: rest.entries[id] } : {};
+  const lists: Record<string, unknown[]> = {};
+  if (isObj(rest.lists)) for (const [k, v] of Object.entries(rest.lists)) lists[k] = Array.isArray(v) ? v.filter((d) => isObj(d) && d.id === id) : [];
+  const order = Array.isArray(rest.order) ? rest.order.filter((x) => x === id) : [];
+  return { ...rest, entries, lists, order, totalScreened: 1, totalEligible: order.length };
+}
 const NO_STORE = { "cache-control": "no-store" } as const;
 
 const fail = (status: number, code: string, message: string) =>
@@ -79,7 +114,9 @@ async function handle(req: NextRequest, context: { params: Promise<{ path: strin
   const path = normalize((await context.params).path);
   if (!path || !ALLOWED.some((r) => r.method === req.method && r.path === path)) return fail(403, "FORBIDDEN", "Endpoint or method not allowed.");
 
-  const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || "unknown";
+  // The platform's own header first (a visitor cannot set it), then the first forwarded hop.
+  const platformIp = req.headers.get("x-vercel-forwarded-for") ?? req.headers.get("x-real-ip");
+  const ip = (platformIp?.trim() ? platformIp : (req.headers.get("x-forwarded-for") ?? "")).split(",")[0]?.trim().slice(0, 64) || "unknown";
   if (rateLimited(ip)) return fail(429, "RATE_LIMITED", "Too many requests. Please slow down.");
 
   const base = process.env.BEAVLE_API_URL;
@@ -90,13 +127,20 @@ async function handle(req: NextRequest, context: { params: Promise<{ path: strin
   }
 
   let body: string | undefined;
+  let parsed: unknown;
   if (req.method === "POST") {
     if (!(req.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) return fail(415, "UNSUPPORTED_MEDIA_TYPE", "JSON body required.");
     const declared = Number(req.headers.get("content-length"));
     if (Number.isFinite(declared) && declared > bodyCap(path)) return fail(413, "PAYLOAD_TOO_LARGE", "Request body too large.");
     const buf = Buffer.from(await req.arrayBuffer());
     if (buf.byteLength > bodyCap(path)) return fail(413, "PAYLOAD_TOO_LARGE", "Request body too large.");
-    try { body = JSON.stringify(strip(JSON.parse(buf.toString("utf8")))); } catch { return fail(400, "BAD_REQUEST", "Invalid JSON."); }
+    try { parsed = strip(JSON.parse(buf.toString("utf8"))); } catch { return fail(400, "BAD_REQUEST", "Invalid JSON."); }
+    if (path === "homes/loc8d/rank") {
+      const checked = checkRankBody(parsed);
+      if ("message" in checked) return fail(400, "VALIDATION_ERROR", checked.message);
+      parsed = checked.body;
+    }
+    body = JSON.stringify(parsed);
   }
 
   const controller = new AbortController();
@@ -112,6 +156,16 @@ async function handle(req: NextRequest, context: { params: Promise<{ path: strin
       cache: "no-store",
     });
     const text = await upstream.text();
+    if (upstream.ok && path.startsWith("homes/loc8d/")) {
+      try {
+        const json = JSON.parse(text) as { version?: unknown; data?: unknown };
+        const city = isObj(parsed) ? (parsed.city as LiteCity) : undefined;
+        const data = path === "homes/loc8d/meta" ? projectMeta(json.data) : projectRank(city as LiteCity, json.data);
+        return NextResponse.json({ version: json.version ?? "1", data }, { status: 200, headers: NO_STORE });
+      } catch {
+        return fail(502, "BAD_GATEWAY", "The estimate service is unavailable. Please try again.");
+      }
+    }
     if (upstream.ok) return new NextResponse(text, { status: 200, headers: { "content-type": "application/json", ...NO_STORE } });
 
     let code = "";

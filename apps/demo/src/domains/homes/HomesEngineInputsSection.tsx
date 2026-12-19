@@ -12,7 +12,7 @@ import {
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, ResponsiveContainer,
   Legend, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, PieChart, Pie, Cell,
 } from "recharts";
-import { ThemeContext, THEME_LIGHT, CURRENCIES, SOFT_CAPITAL_CEILING_USD, formatLandSize, getSoftCapitalCeilingNgn } from "./lib/sharedUi";
+import { ThemeContext, THEME_LIGHT, CURRENCIES, SOFT_CAPITAL_CEILING_USD, WAVES_VIABILITY_URL, formatLandSize, getGaugeCeilingNgn } from "./lib/sharedUi";
 import { useFxRatesStatus } from "@/lib/currency";
 import { fmtMoney, scoreLight } from "./lib/exportOrchestration";
 import { shareText, buildAiPrompt } from "./lib/shareTextBuilders";
@@ -31,11 +31,7 @@ import { ProcessingStatusText, ProcessingSkeleton } from "./engine/HomesEngine.S
 // uses Georgia for headings only).
 const PANEL_T = { ...THEME_LIGHT, display: THEME_LIGHT.mono };
 
-// Demo limits: every option is listed, but only Naira and US dollars (and m² for land) can be picked.
-const ALLOWED_CURRENCIES = ["NGN", "USD"];
-const ALLOWED_LAND_UNITS = ["sqm"];
-
-// Every HOMES city is listed, but the demo only runs Abuja.
+// Every HOMES city is listed. A city can be picked when the loaded reference data has districts for it.
 const ALL_CITIES = ["Lagos", "Abuja", "Port Harcourt", "Ibadan", "Kano", "Kaduna"];
 
 const SMALL_SELECT_W = "clamp(76px, 26%, 90px)";
@@ -299,7 +295,7 @@ function CustomSelect({ value, onChange, options, T, width, triggerLabel, small,
 // district. No label: the unit picker + a row of "plot" tiles say what it
 // is. Ghost (dashed) tiles = auto; filled tiles = how many standard plots
 // the typed size is.
-function LandInput({ minSearchSqm, T, landUnit, landUnits, onUnitChange, sqmValue, setSqm, setActive, onEnter }) {
+function LandInput({ minSearchSqm, maxSqm, T, landUnit, landUnits, onUnitChange, sqmValue, setSqm, setActive, onEnter }) {
   const u = landUnits[landUnit] || landUnits.sqm;
   const fmt = (n) => String(n >= 100 ? Math.round(n) : Math.round(n * 100) / 100);
   const [text, setText] = useState("");
@@ -320,9 +316,11 @@ function LandInput({ minSearchSqm, T, landUnit, landUnits, onUnitChange, sqmValu
   const sqm = Number(sqmValue);
   const has = sqm > 0;
   const tooSmall = has && sqm < minSearchSqm;
+  const tooLarge = has && sqm > maxSqm;
+  const bad = tooSmall || tooLarge;
   const plotSqm = landUnits.plot ? landUnits.plot.toSqm : 500;
   const plots = has ? sqm / plotSqm : 0;
-  const ring = tooSmall ? T.shadowFloatError : focused ? T.shadowFloatFocus : T.shadowFloat;
+  const ring = bad ? T.shadowFloatError : focused ? T.shadowFloatFocus : T.shadowFloat;
   return (
     <div
       style={{
@@ -340,7 +338,7 @@ function LandInput({ minSearchSqm, T, landUnit, landUnits, onUnitChange, sqmValu
       <CustomSelect
         value={landUnit}
         onChange={onUnitChange}
-        options={Object.entries(landUnits).map(([key, v]) => ({ value: key, label: v.label, disabled: !ALLOWED_LAND_UNITS.includes(key) }))}
+        options={Object.entries(landUnits).map(([key, v]) => ({ value: key, label: v.label }))}
         triggerLabel={u.label.split(" (")[0]}
         T={T}
         width={SMALL_SELECT_W}
@@ -348,7 +346,7 @@ function LandInput({ minSearchSqm, T, landUnit, landUnits, onUnitChange, sqmValu
        title="Land unit"
       />
       <input
-        className={"hm-in" + (tooSmall ? " warn" : "")}
+        className={"hm-in" + (bad ? " warn" : "")}
         placeholder="Auto"
         type="text"
         inputMode="decimal"
@@ -380,7 +378,7 @@ function LandInput({ minSearchSqm, T, landUnit, landUnits, onUnitChange, sqmValu
           fontSize: 16,
           fontWeight: 600,
           fontFamily: T.mono,
-          color: tooSmall ? T.amber : T.pri,
+          color: bad ? T.amber : T.pri,
           outline: "none",
           border: "none",
         }}
@@ -388,7 +386,7 @@ function LandInput({ minSearchSqm, T, landUnit, landUnits, onUnitChange, sqmValu
       {has && (
         <span
           className="hm-adorn"
-          title={tooSmall ? `Minimum ${minSearchSqm.toLocaleString()} m²` : `One standard plot is ${plotSqm.toLocaleString()} m²`}
+          title={tooSmall ? `Minimum ${minSearchSqm.toLocaleString()} m²` : tooLarge ? `Maximum ${maxSqm.toLocaleString()} m²` : `One standard plot is ${plotSqm.toLocaleString()} m²`}
           aria-hidden="true"
           style={{
             flex: "0 1 auto",
@@ -403,11 +401,13 @@ function LandInput({ minSearchSqm, T, landUnit, landUnits, onUnitChange, sqmValu
             fontFamily: T.mono,
             fontSize: 12,
             fontWeight: 500,
-            color: tooSmall ? T.amber : T.dim,
+            color: bad ? T.amber : T.dim,
           }}
         >
           {tooSmall
             ? `min ${minSearchSqm.toLocaleString()}`
+            : tooLarge
+            ? `max ${maxSqm.toLocaleString()}`
             : `≈ ${plots < 10 ? Math.round(plots * 10) / 10 : Math.round(plots)} ${Math.round(plots * 10) / 10 === 1 ? "plot" : "plots"}`}
         </span>
       )}
@@ -461,6 +461,9 @@ export default function HomesEngineInputsSection({ ctx }) {
     jumpToDistrict,
     landOverrideValue,
     minSearchSqm,
+    maxLandSqm,
+    landTooLarge,
+    runError,
     landSizeOverrideSqm,
     landUnit,
     landUnits,
@@ -535,7 +538,7 @@ export default function HomesEngineInputsSection({ ctx }) {
   // Budget gauge: where this budget sits on the screener's range (log scale,
   // ~₦5M up to the soft ceiling). Amber when it's below / above that range.
   const GAUGE_LO_NGN = 5000000;
-  const gaugeHi = getSoftCapitalCeilingNgn();
+  const gaugeHi = getGaugeCeilingNgn();
   const gaugePct = isCapitalValid
     ? Math.max(0.04, Math.min(1, Math.log10(Math.max(capitalNgn, GAUGE_LO_NGN) / GAUGE_LO_NGN) / Math.log10(gaugeHi / GAUGE_LO_NGN)))
     : 0;
@@ -543,6 +546,7 @@ export default function HomesEngineInputsSection({ ctx }) {
   const showApprox = isCapitalValid && capitalCurrency !== "NGN";
 
   return (
+    <div className="hm-hero">
     <div className="hm-inputs">
           <style>{`
             .hm-inputs { width: 100%; max-width: 640px; margin: 0 auto; padding: 12px 24px calc(20px + env(safe-area-inset-bottom, 0px)); }
@@ -584,9 +588,9 @@ export default function HomesEngineInputsSection({ ctx }) {
               .hm-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
               .hm-loc { grid-column: 1 / -1; }
             }
-            .hm-head { margin: 0 0 20px; text-align: center; }
-            .hm-head h1 { margin: 0; font: 700 var(--fs-title, 1.5rem)/1.2 Georgia, 'Times New Roman', serif; color: var(--charcoal, #303438); }
-            .hm-head p { margin: 6px auto 0; max-width: 28em; font-size: var(--fs-body, 1rem); line-height: 1.4; color: var(--muted, #62676c); }
+            .hm-head { margin: 0 0 20px; padding-top: 10px; text-align: left; }
+            .hm-head h1 { margin: 0; font: 700 clamp(2rem, 6vw, 2.75rem)/1.08 Georgia, 'Times New Roman', serif; letter-spacing: -0.02em; color: var(--charcoal, #303438); text-shadow: 0 0 18px var(--ivory, #faf6ec), 0 0 5px var(--ivory, #faf6ec); }
+            .hm-head p { margin: 10px 0 0; max-width: 17em; font-size: clamp(1.05rem, 2.6vw, 1.25rem); line-height: 1.35; font-weight: 600; color: var(--charcoal, #303438); text-shadow: 0 0 14px var(--ivory, #faf6ec), 0 0 4px var(--ivory, #faf6ec); }
             .hm-card { padding: 16px; background: var(--surface, #fffdf8); border: 1px solid var(--line, #e6ded0); border-radius: 16px; box-shadow: 0 1px 3px rgba(20,20,15,.05), 0 10px 28px -14px rgba(20,20,15,.14); }
             .hm-card .hm-run { margin-top: 16px; max-width: none; }
             .hm-card .hm-run-btn { margin-bottom: 0 !important; }
@@ -604,7 +608,7 @@ export default function HomesEngineInputsSection({ ctx }) {
           )}
           <div className="hm-head">
             <h1>Budget check</h1>
-            <p>Enter your budget to see which Abuja districts it fits.</p>
+            <p>Enter your budget to see which {city} districts it fits.</p>
           </div>
           <div className="hm-card">
           <div className="hm-fields">
@@ -621,7 +625,7 @@ export default function HomesEngineInputsSection({ ctx }) {
                   <CustomSelect
                     value={city}
                     onChange={setCity}
-                    options={ALL_CITIES.map((c) => ({ value: c, label: c, disabled: c !== "Abuja" }))}
+                    options={(cities?.length ? cities : ["Abuja", "Lagos"]).map((c) => ({ value: c, label: c }))}
                     T={T}
                     title="Choose city"
                   />
@@ -649,7 +653,6 @@ export default function HomesEngineInputsSection({ ctx }) {
                 value={capitalCurrency}
                 onChange={handleCurrencyChange}
                 options={Object.entries(CURRENCIES).map(([key, c]) => ({
-                  disabled: !ALLOWED_CURRENCIES.includes(key),
                   value: key,
                   label: c.label,
                 }))}
@@ -759,7 +762,7 @@ export default function HomesEngineInputsSection({ ctx }) {
               </div>
             </div>
 
-            <LandInput minSearchSqm={minSearchSqm}
+            <LandInput minSearchSqm={minSearchSqm} maxSqm={maxLandSqm}
               T={T}
               landUnit={landUnit}
               landUnits={landUnits}
@@ -773,11 +776,49 @@ export default function HomesEngineInputsSection({ ctx }) {
               }}
             />
           </div>
-          {(capitalTooLow || (isCapitalValid && isOverSoftCap)) && (
-            <div style={{ marginTop: 10, fontSize: 12.5, fontWeight: 600, lineHeight: 1.4, color: T.amber, fontFamily: T.display }}>
-              {capitalTooLow
-                ? `Low for ${city}. Check the amount and currency.`
-                : "Above the $100,000 demo limit. The full LOC8d covers this size."}
+          {isCapitalValid && isOverSoftCap && (
+            <div
+              role="alert"
+              style={{
+                marginTop: 14,
+                display: "flex",
+                gap: 12,
+                alignItems: "flex-start",
+                padding: "14px 16px",
+                borderRadius: T.radius.md,
+                border: `1.5px solid ${T.amber}`,
+                background: `color-mix(in srgb, ${T.amber} 14%, transparent)`,
+                color: T.pri,
+                fontFamily: T.display,
+              }}
+            >
+              <AlertTriangle size={22} color={T.amber} strokeWidth={2.25} style={{ flexShrink: 0, marginTop: 1 }} />
+              <div>
+                <div style={{ fontSize: 16, fontWeight: 700, lineHeight: 1.3 }}>This budget is too large for LOC8d</div>
+                <div style={{ marginTop: 3, fontSize: 14.5, fontWeight: 500, lineHeight: 1.45 }}>
+                  LOC8d was not built to compute budgets this large, so any results may not be reliable.
+                </div>
+              </div>
+            </div>
+          )}
+          {Number(landSizeOverrideSqm) > 0 && Number(landSizeOverrideSqm) < minSearchSqm && (
+            <div role="status" aria-live="polite" style={{ marginTop: 10, fontSize: 13, fontWeight: 600, lineHeight: 1.4, color: T.amber, fontFamily: T.display }}>
+              {`Land size is below the ${minSearchSqm.toLocaleString()} m² minimum, so LOC8d will use its automatic land size instead.`}
+            </div>
+          )}
+          {landTooLarge && (
+            <div role="alert" style={{ marginTop: 10, fontSize: 13, fontWeight: 600, lineHeight: 1.4, color: T.amber, fontFamily: T.display }}>
+              {`Maximum land size is ${maxLandSqm.toLocaleString()} m² (${(maxLandSqm / 10000).toLocaleString()} ha). Reduce it to run.`}
+            </div>
+          )}
+          {capitalTooLow && !isOverSoftCap && (
+            <div role="status" aria-live="polite" style={{ marginTop: 10, fontSize: 12.5, fontWeight: 600, lineHeight: 1.4, color: T.amber, fontFamily: T.display }}>
+              {`Low for ${city}. Check the amount and currency.`}
+            </div>
+          )}
+          {runError && (
+            <div role="alert" style={{ marginTop: 12, fontSize: 14, fontWeight: 600, lineHeight: 1.4, color: T.red, fontFamily: T.display }}>
+              {runError}
             </div>
           )}
           {/* Run button stays a single centered column even on
@@ -788,9 +829,11 @@ export default function HomesEngineInputsSection({ ctx }) {
 
           <button
             className="hm-run-btn"
+            aria-busy={processingPhase === "status" || processingPhase === "skeleton"}
             onClick={() => runNow(hasRunBefore)}
             disabled={
               !isCapitalValid ||
+              landTooLarge ||
               processingPhase === "status" ||
               processingPhase === "skeleton"
             }
@@ -839,11 +882,13 @@ export default function HomesEngineInputsSection({ ctx }) {
               }
             }}
           >
-            {hasRunBefore
-              ? inputsDirty
-                ? "Re-run with new inputs"
-                : "Refresh results now"
-              : "Find the best districts"}
+            {processingPhase === "status" || processingPhase === "skeleton"
+              ? "Finding districts…"
+              : hasRunBefore
+                ? inputsDirty
+                  ? "Re-run with new inputs"
+                  : "Refresh results now"
+                : "Find the best districts"}
           </button>
           <div
             className="hm-run-gap"
@@ -896,40 +941,37 @@ export default function HomesEngineInputsSection({ ctx }) {
                   />
                   <div style={{ fontSize: 14, color: T.pri, lineHeight: 1.6 }}>
                     <div style={{ fontWeight: 700, marginBottom: 4 }}>
-                      Lite is capped at $100,000.
+                      You really shouldn't be here.
                     </div>
-                    <div style={{ fontSize: 13.5, color: T.sec }}>
+                    <div style={{ fontSize: 14, color: T.sec }}>
                       {capitalAmount.toLocaleString()} {capitalCurrency} (
-                      {fmtMoney(capitalNgn, "NGN")}) is above the demo limit.
-                      Use the full LOC8d for larger budgets.
+                      {fmtMoney(capitalNgn, "NGN")}) is past the limit of
+                      this demo. The full LOC8d has no such cap and covers every
+                      district.
                     </div>
                   </div>
                 </div>
                 <button
-                  onClick={() =>
-                    window.open(
-                      "https://loc8d.beavle.com",
-                      "_blank",
-                      "noopener,noreferrer",
-                    )
-                  }
+                  type="button"
+                  onClick={() => window.open(WAVES_VIABILITY_URL, "_blank", "noopener,noreferrer")}
                   style={{
                     alignSelf: "flex-start",
                     display: "flex",
                     alignItems: "center",
                     gap: 8,
-                    padding: "10px 16px",
+                    minHeight: 44,
+                    padding: "10px 18px",
                     borderRadius: 999,
                     border: "none",
                     background: T.accent,
-                    color: T.accentOn,
-                    fontSize: 13.5,
+                    color: T.accentOn || "#fff",
+                    fontSize: 14,
                     fontWeight: 700,
                     cursor: "pointer",
                     boxShadow: T.shadowButton,
                   }}
                 >
-                  Open the full LOC8d
+                  Get the full LOC8d
                   <ArrowRight size={14} />
                 </button>
               </div>
@@ -1009,6 +1051,7 @@ export default function HomesEngineInputsSection({ ctx }) {
                 </button>
               </div>
             )}
+    </div>
     </div>
   );
 }

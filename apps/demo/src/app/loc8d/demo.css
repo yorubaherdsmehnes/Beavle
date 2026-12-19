@@ -1,0 +1,8 @@
+/* The slim DEMO strip under the site bar. Colours come from the shared theme tokens. */
+.demo-strip { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; padding: 8px 16px; font: 500 13px/1.4 var(--font-inter), system-ui, sans-serif;
+  color: var(--charcoal); background: color-mix(in srgb, var(--terracotta) 12%, var(--ivory)); border-bottom: 1px solid var(--line); text-align: center; }
+.demo-strip strong { padding: 2px 8px; border-radius: 999px; background: var(--terracotta); color: var(--ivory); font-size: 11px; letter-spacing: .08em; }
+.demo-strip a { color: var(--terracotta); font-weight: 600; }
+/* The strip is one line on desktop (about 37px); keep the page body the same height as the full LOC8d's. */
+.shell { min-height: calc(100dvh - 69px - 37px); }
+.shell[data-view="results"] { min-height: calc(100dvh - 69px - 37px); }

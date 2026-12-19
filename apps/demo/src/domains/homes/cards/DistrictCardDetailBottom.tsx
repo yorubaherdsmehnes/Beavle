@@ -100,7 +100,7 @@ export default function DistrictCardDetailBottom({ ctx }) {
               style={{
                 fontSize: 14,
                 color: T.dim,
-                textTransform: "uppercase",
+                textTransform: "none",
                 marginBottom: 10,
               }}
             >
@@ -136,7 +136,7 @@ export default function DistrictCardDetailBottom({ ctx }) {
               style={{
                 fontSize: 14,
                 color: T.dim,
-                textTransform: "uppercase",
+                textTransform: "none",
                 marginBottom: 10,
               }}
             >
@@ -304,9 +304,9 @@ export default function DistrictCardDetailBottom({ ctx }) {
                   style={{
                     fontSize: 14,
                     color: T.sec,
-                    textTransform: "uppercase",
+                    textTransform: "none",
                     fontWeight: 700,
-                    letterSpacing: 0.6,
+                    letterSpacing: 0,
                     lineHeight: 1.25,
                     marginBottom: isMobile ? 14 : 14,
                   }}
@@ -590,9 +590,9 @@ export default function DistrictCardDetailBottom({ ctx }) {
                   style={{
                     fontSize: 14,
                     color: T.sec,
-                    textTransform: "uppercase",
+                    textTransform: "none",
                     fontWeight: 700,
-                    letterSpacing: 0.6,
+                    letterSpacing: 0,
                     lineHeight: 1.25,
                     marginBottom: 14,
                   }}
@@ -832,14 +832,7 @@ export default function DistrictCardDetailBottom({ ctx }) {
                       exportRatingPrompt.notifyExport("homes");
                     } catch (err) {
                       const errorText = publicError(err, "homes/DistrictCardDetailBottom:pdf");
-                      if (pushToast) {
-                        pushToast(
-                          errorText,
-                          "warn",
-                        );
-                      } else {
-                        alert(errorText);
-                      }
+                      pushToast?.(errorText, "warn");
                     } finally {
                       setPdfGenerating(false);
                     }

@@ -241,20 +241,50 @@
 @media (prefers-reduced-motion: reduce) { .shell, .shell *, .shell *::before { animation: none !important; transition: none !important; } }
 
 /* ---- Results and page chrome in the EstimOS / iDRAW look ----
-   Scoped to .hm-shell. The inputs panel (.hm-inputs) deliberately keeps the HOMES look. */
+   Scoped to .hm-shell. The inputs panel (.hm-inputs) keeps its own look. */
 .hm-shell :is(button, a, input, select, [tabindex]):focus-visible:not(.hm-inputs *) { outline: 2px solid var(--teal); outline-offset: 2px; }
 .hm-shell { -webkit-font-smoothing: antialiased; }
 .hm-shell ::selection { background: var(--teal-tint); }
 
-/* ---- Results page: the step header from EstimOS, in an iDRAW-style framed panel ---- */
+/* ---- Results page: the step header from EstimOS, flat on the page (no framed card) ---- */
 .hm-results { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 0 40px; }
 .hm-results-head { padding: 20px 20px 0; }
 .hm-results-head h1 { margin: 16px 0 0; font: 700 var(--fs-title) / 1.2 Georgia, "Times New Roman", serif; color: var(--charcoal); }
 .hm-results-head p { margin: 6px 0 0; font-size: var(--fs-body); line-height: 1.4; color: var(--muted); }
 .hm-results-body { display: flex; flex-direction: column; padding: 20px 20px 0; }
-@media (min-width: 600px) {
-  .hm-shell[data-view="results"] { background-color: color-mix(in srgb, var(--ivory) 82%, var(--charcoal)) !important; }
-  .hm-results { width: calc(100% - 32px); margin: 24px auto 40px; padding-bottom: 24px; background: var(--ivory);
-    border: 1px solid color-mix(in srgb, #9c8f7c 35%, transparent); border-radius: 28px; box-shadow: 0 24px 60px -16px rgba(20, 20, 15, .24); }
-}
 @media (min-width: 1024px) { .hm-results { max-width: 900px; } }
+
+/* ---- Top bar: Beavle wordmark left; product pill and beavle.com link right (desktop). Below 768px: wordmark | product. ---- */
+.app-header { position: sticky; top: 0; z-index: 20; height: 69px; background: var(--ivory); color: var(--charcoal); border-bottom: 1px solid var(--line); }
+.app-header-inner { display: flex; align-items: center; gap: 14px; height: 100%; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+.app-header-brand { display: inline-flex; align-items: center; color: var(--charcoal); text-decoration: none; border-radius: 6px; }
+.app-header-brand .wm { height: 22px; margin-inline: 0; }
+.app-header-divider { width: 1px; height: 20px; background: var(--line-strong); }
+.app-header-product { display: inline-flex; align-items: center; font-size: 17px; line-height: 1; color: var(--charcoal); }
+.app-header-actions { display: none; margin-left: auto; align-items: center; gap: 12px; }
+.app-header-pill { display: inline-flex; align-items: center; height: 36px; padding: 0 18px; border-radius: 999px; font-size: 22px; line-height: 1;
+  color: var(--terracotta); background: color-mix(in srgb, var(--terracotta) 14%, var(--ivory)); }
+.app-header-link { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--terracotta);
+  font: 600 var(--fs-small) / 1 var(--font-inter), system-ui, sans-serif; color: var(--terracotta); text-decoration: none; transition: background-color 0.15s ease; }
+.app-header-link:hover { background: color-mix(in srgb, var(--terracotta) 8%, transparent); }
+.app-header-link svg { width: 12px; height: 12px; flex: none; }
+.app-header-brand:focus-visible, .app-header-link:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+@media (min-width: 768px) {
+  .app-header-divider, .app-header-product { display: none; }
+  .app-header-actions { display: flex; }
+}
+
+/* ---------- Perceived speed ---------- */
+/* Tapping never waits for a double-tap check, and never flashes the browser's grey highlight. */
+button, a, input, select, [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* Press feedback comes from CSS, so touch screens (which skip mouse-down) get it too. */
+.hm-run-btn:active:not(:disabled) { transform: scale(0.98) !important; }
+/* The results page eases in instead of snapping into place. */
+@keyframes hmEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.hm-results { animation: hmEnter 0.26s ease-out both; }
+
+/* ---------- Notices (failed exports and similar) ---------- */
+.hm-toasts { position: fixed; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 1100; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 16px; pointer-events: none; }
+.hm-toast { pointer-events: auto; display: flex; align-items: flex-start; gap: 12px; max-width: 480px; padding: 12px 14px; border-radius: 14px; background: var(--charcoal, #303438); color: var(--ivory, #faf6ec); font-size: 14px; font-weight: 600; line-height: 1.4; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); user-select: text; animation: hmEnter 0.2s ease-out both; }
+.hm-toast button { flex-shrink: 0; display: grid; place-items: center; width: 28px; height: 28px; margin: -4px -6px -4px 0; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .hm-results, .hm-toast { animation: none; } }

@@ -1,9 +1,8 @@
 /**
  * Standalone demo engine. No database, no server.
  *
- * It holds one demo project as a plain object and applies the same rules as the SiteOS database functions
- * (see supabase/migrations). Where a rule already exists as shared domain code, that code is reused:
- *   - payment moves:  evaluateTransition (paymentMachine.ts, parity-tested against the SQL)
+ * It holds one demo project as a plain object and applies the full SiteOS rules. Where a rule already exists as shared domain code, that code is reused:
+ *   - payment moves:  evaluateTransition (paymentMachine.ts)
  *   - schedule:       buildSchedule (schedule.ts)
  *   - estimate:       buildDemoEstimate (demoEstimate.ts)
  *   - contractor:     nextEvent (demoScript.ts)

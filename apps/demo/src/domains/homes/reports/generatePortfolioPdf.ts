@@ -2,11 +2,11 @@
 
 // src/domains/homes/generateHomesPortfolioReportPdf.ts
 //
-// Dedicated PDF template for portfolio-mode ($1M+ split-capital) results.
+// Dedicated PDF template for portfolio-mode (split-capital) results.
 // Deliberately a separate document from generateHomesCardReportPdf.ts (the
 // single-district card export) rather than a bolted-on section there, since
 // the two answer different questions: "which one district" vs "how to
-// split across several". This report lays out the full efficient frontier
+// split across several". This report lays out the three allocations
 // (aggressive / balanced / conservative) plus the candidate pool it was
 // drawn from, so the reader sees the split, not just whichever allocation
 // happened to be selected on screen when they exported.
@@ -157,7 +157,7 @@ async function loadFonts(doc: PDFDocument): Promise<Fonts> {
   };
 }
 
-// ---------- Types matching runPortfolioOptimization's output shape ----------
+// ---------- Types matching the API's portfolio output ----------
 
 export interface PortfolioAllocationRow {
   id: string;
@@ -222,16 +222,17 @@ function addWatermarkedPage(doc: PDFDocument, bg: PDFImage): PDFPage {
 
 function drawHeader(page: PDFPage, fonts: Fonts, args: HomesPortfolioReportArgs): number {
   drawRoundedRect(page, { x: 0, y: PAGE_H - HEADER_H, w: PAGE_W, h: HEADER_H, color: PALETTE.headerBg });
+  text(page, "DEMO", MARGIN, PAGE_H - 30, { font: fonts.bold, size: 11, color: PALETTE.white }); // DEMO
   text(page, "Portfolio Capital Split", MARGIN, PAGE_H - 72, { font: fonts.bold, size: 28, color: PALETTE.white });
 
-  const subtitle = `${args.city} - Capital: ${args.capitalLabel}`;
+  const subtitle = `${args.city} - Capital: ${args.capitalLabel} - LOC8d DEMO, restricted`; // DEMO
   text(page, subtitle, MARGIN, PAGE_H - 92, { font: fonts.regular, size: 10.5, color: withAlpha(PALETTE.white, PALETTE.headerBg, 0.7) });
 
   drawRoundedRect(page, { x: 0, y: PAGE_H - HEADER_H - 4, w: PAGE_W, h: 4, color: PALETTE.accentStripe });
 
   let y = PAGE_H - HEADER_H - 30;
   const introLines = wrapText(
-    "Your budget clears the threshold where spreading capital across a few districts beats putting it all into one. This report lays out three allocations along the efficient frontier, aggressive, balanced, and conservative, plus the individual district candidates each was drawn from.",
+    "Your budget clears the threshold where spreading capital across a few districts beats putting it all into one. This report lays out three allocations: aggressive, balanced, and conservative, plus the individual district candidates each was drawn from.",
     fonts.regular,
     9.5,
     CONTENT_W,
@@ -316,7 +317,7 @@ function drawCandidatePoolPage(page: PDFPage, fonts: Fonts, args: HomesPortfolio
   y -= 18;
   text(
     page,
-    "Every district considered for this portfolio split, ranked by its own mean simulated ROI. Not all of these appear in every allocation above, low-weight slivers are trimmed from the tables.",
+    "Every district considered for this portfolio split, ranked by its own expected ROI. Not all of these appear in every allocation above, low-weight slivers are trimmed from the tables.",
     MARGIN,
     y,
     { font: fonts.regular, size: 9, color: PALETTE.dim },

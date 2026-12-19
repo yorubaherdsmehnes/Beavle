@@ -104,9 +104,14 @@ function EstimateFlow({ catalogue, fullAppUrl }: { catalogue: BoqCatalogue; full
     window.scrollTo(0, 0);
   }
 
-  // Picking only selects: the preview updates and the top Next button moves on. Locked buildings can't be picked in the demo.
+  // Tapping a new building selects it (the preview updates). Tapping the building that is already selected acts as Next,
+  // so select + tap again moves on without reaching for the top button. Locked buildings can't be picked in the demo.
   function pickTemplate(t: CatalogueTemplate) {
     if (!t.open) return;
+    if (t.id === templateId) {
+      goTo(1);
+      return;
+    }
     setTemplateId(t.id);
   }
 
@@ -243,7 +248,7 @@ function EstimateFlow({ catalogue, fullAppUrl }: { catalogue: BoqCatalogue; full
                     type="button"
                     onClick={() => pickTemplate(t)}
                     className={`est-opt${selected ? " selected" : ""}`}
-                    aria-label={title}
+                    aria-label={selected ? `${title} (selected, tap again to continue)` : title}
                     title={title}
                     disabled={locked}
                     aria-pressed={locked ? undefined : selected}

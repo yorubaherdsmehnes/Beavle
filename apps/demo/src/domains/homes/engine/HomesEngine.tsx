@@ -1,11 +1,8 @@
 // @ts-nocheck
 "use client";
 //
-// This file is a direct port of a self-contained, dynamically-typed JS
-// engine (Monte Carlo simulation + 8-indicator scoring across 75 districts
-// and 200 NCID indicators). Type-checking is turned off for this file
-// specifically -- see the module split's other files for the fully-typed
-// boundary.
+// The results screen of LOC8d. It is dynamically typed, so type-checking is off for this file. Every number it shows
+// comes from the API; nothing is scored or simulated here.
 //
 // This is the entry point: hooks/state only. The page shell and results
 // UI are split into sibling section components (HomesEngineHeader,
@@ -14,11 +11,12 @@
 // HomesEngineDetailSection), all fed via a single `engineCtx` bag built
 // below so state doesn't have to be threaded as three dozen individual
 // props.
+import { LITE } from "@/config/lite";
 import { useState, useMemo, useEffect, useRef } from "react";
 import { ModuleEyebrow } from "@/components/ModuleEyebrow";
 import dynamic from "next/dynamic";
-import { ThemeContext, THEME_LIGHT, THEME_DARK, useIsMobile, CURRENCIES, getLandUnits } from "../lib/sharedUi";
-import { rankLoc8d, useLoc8dMeta } from "@/lib/loc8d/client";
+import { ThemeContext, THEME_LIGHT, THEME_DARK, useIsMobile, CURRENCIES, getLandUnits, getSoftCapitalCeilingNgn } from "../lib/sharedUi";
+import { Loc8dError, rankLoc8d, useLoc8dMeta } from "@/lib/loc8d/client";
 import { useUser } from "@/hooks/useUser";
 import { useThemeMode } from "@/core/theme/useThemeMode";
 import HomesEngineHeader from "../HomesEngineHeader";
@@ -26,8 +24,10 @@ import HomesEngineInputsSection from "../HomesEngineInputsSection";
 import HomesEngineComparisonSectionA from "./HomesEngineComparisonSectionA";
 import HomesEngineComparisonSectionB from "./HomesEngineComparisonSectionB";
 import DistrictCard from "../cards/DistrictCard";
+import { publicError } from "@/lib/errors/client";
+import ToastStack from "./ToastStack";
 import {
-  buildProcessingPhrases,
+  phrasesFor,
   rollPhraseDurations,
   STATUS_PHRASE_MS_FULL,
   STATUS_PHRASE_MS_LIGHT,
@@ -46,6 +46,19 @@ const HomesEngineDetailSection = dynamic(() => import("./HomesEngineDetailSectio
   loading: () => <div style={{ minHeight: 240 }} aria-hidden="true" />,
 });
 
+// Starts downloading the three results chunks (recharts and the section code) so they are already in the browser when
+// a run finishes. Called once the page is idle and again the moment a run starts; the import cache makes repeats free.
+const preloadResultSections = () =>
+  Promise.all([
+    import("./HomesEnginePortfolioSection"),
+    import("./HomesEngineRankingSection"),
+    import("./HomesEngineDetailSection"),
+  ]).catch(() => {});
+
+// A run never waits on a decorative animation: results show as soon as the API answers. This only stops the loader
+// from flashing on and off when the answer is nearly instant.
+const MIN_LOADER_MS = 450;
+
 // HOMES_REQUIRED_RANK removed (2026-09-15): HOMES results are no longer
 // rank-gated at all -- see exportGate.ts's ENGINE_PAID_REQUIRED_RANK for
 // the one rank check that still matters to HOMES, which now only applies
@@ -55,6 +68,7 @@ const HomesEngineDetailSection = dynamic(() => import("./HomesEngineDetailSectio
 
 const DEFAULT_CITIES = ["Abuja", "Lagos"];
 const DEFAULT_MIN_SQM = 300;
+const MAX_LAND_SQM = LITE.MAX_PLOT; // DEMO: manual plot size capped
 
 export default function HomesEngine() {
   // City list and limits come from the API (loaded once, shared).
@@ -76,7 +90,7 @@ export default function HomesEngine() {
   // ---------- Theme (light/dark toggle) ----------
   // Uses the shared useThemeMode hook (same one AppShell/NavigationRoot use)
   // instead of local state, so toggling here also sets `data-mode` on
-  // <html>. That attribute is what globals.css and BrandLogo's CSS-based
+  // <html>. That attribute is what globals.css and the CSS-based
   // light/dark image swap key off of -- a plain local useState here left
   // that attribute unset on this route (HOMES has no AppShell), so the
   // header's token re-skin (T) worked but the logo never swapped.
@@ -85,15 +99,13 @@ export default function HomesEngine() {
   const { mode: themeMode, setThemeMode } = useThemeMode();
   const T = themeMode === "light" ? THEME_LIGHT : THEME_DARK;
 
-  // Recommended land size is always shown/entered in square meters, the
-  // engine searches for its own best-fit plot size per district (see
-  // findBestLandSize) unless the user overrides it with a manual value,
-  // which is then applied to every district instead of the search result.
+  // Land size is always shown/entered in square meters. The API picks a plot size per district unless the user
+  // enters one, which is then applied to every district.
   const isMobile = useIsMobile();
   const [showComparisonMobile, setShowComparisonMobile] = useState(false);
   const [capitalAmount, setCapitalAmount] = useState(null);
   const [capitalCurrency, setCapitalCurrency] = useState("USD");
-  const [city, setCity] = useState("Abuja");
+  const [city, setCity] = useState("Lagos");
   const [expandedIds, setExpandedIds] = useState([]);
   const [ran, setRan] = useState(false);
   const [viewMode, setViewMode] = useState("value"); // "value" | "building"
@@ -110,21 +122,21 @@ export default function HomesEngine() {
   // reveals the full scenario label for that one badge via a small tooltip.
   const [openBadgeTooltip, setOpenBadgeTooltip] = useState(null); // `${entryId}:${mode}` or null
 
-  // ---------- Toasts ----------
+  // Inline message for a failed run.
+  const [runError, setRunError] = useState("");
+
+  // Short notices (a failed export, mostly). Failures stay until dismissed so the Error ID can be read or copied.
   const [toasts, setToasts] = useState([]);
-  const pushToast = (message, tone = "default", ttl = 3200) => {
-    const id = Math.random().toString(36).slice(2);
-    setToasts((t) => [...t, { id, message, tone }]);
-    if (ttl)
-      setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), ttl);
+  const toastIdRef = useRef(0);
+  const dismissToast = (id) => setToasts((prev) => prev.filter((x) => x.id !== id));
+  const pushToast = (message, kind = "info") => {
+    const id = ++toastIdRef.current;
+    setToasts((prev) => [...prev.slice(-2), { id, message, kind }]);
+    if (kind !== "warn") window.setTimeout(() => dismissToast(id), 4000);
   };
-  const dismissToast = (id) => setToasts((t) => t.filter((x) => x.id !== id));
 
   // ---------- FX rate status, presentation only ----------
-  // Rates come from the shared table in src/lib/currency.ts,
-  // which is now fetched live (daily cron -> Supabase, see
-  // src/app/api/fx-rates/*) instead of being a hand-maintained static
-  // snapshot. The dismissible banner below shows the current rate and,
+  // Rates come from the shared table in src/lib/currency.ts, fetched live. The dismissible banner below shows the current rate and,
   // via useFxRatesStatus(), flags when the live refresh hasn't landed
   // recently so the number might be stale -- see HomesEngineInputsSection.
   const [fxBannerDismissed, setFxBannerDismissed] = useState(false);
@@ -142,6 +154,7 @@ export default function HomesEngine() {
   const [phraseDurations, setPhraseDurations] = useState(null);
   const debounceRef = useRef(null);
   const phaseTimersRef = useRef([]);
+  const abortRef = useRef(null);
 
   const clearPhaseTimers = () => {
     phaseTimersRef.current.forEach(clearTimeout);
@@ -160,51 +173,58 @@ export default function HomesEngine() {
   const SKELETON_PHASE_MS_FULL = 4500;
   const SKELETON_PHASE_MS_LIGHT = 3200;
 
-  // Animated status loader only (rotating phrases); no skeleton phase. Results appear as soon as the phrases finish.
+  // The loader shows while the API works and gives way to the results the moment they arrive.
   const runNow = (light?: boolean) => {
+    if (landTooLarge) return;
+    setRunError("");
     clearPhaseTimers();
     setInputsDirty(false);
     const token = ++runTokenRef.current;
-    const request = rankLoc8d({
-      city,
-      capitalNgn,
-      ...(hasLandOverride ? { landSizeOverrideSqm: landOverrideValue } : {}),
-    }).then((r) => ({ ok: true, r }), (e) => ({ ok: false, e }));
-    const allPhrases = buildProcessingPhrases(city, districtCountForCity);
-    const phrases = light ? allPhrases.slice(0, 4) : allPhrases;
-    const durations = rollPhraseDurations(
-      phrases,
-      light ? STATUS_PHRASE_MS_LIGHT : STATUS_PHRASE_MS_FULL,
+    const startedAt = Date.now();
+    void preloadResultSections();
+    abortRef.current?.abort(); // a stale request never finishes after a newer one
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    const request = rankLoc8d(
+      {
+        city,
+        capitalNgn,
+        ...(hasLandOverride ? { landSizeOverrideSqm: landOverrideValue } : {}),
+      },
+      ctrl.signal,
+    ).then((r) => ({ ok: true, r }), (e) => ({ ok: false, e }));
+    setPhraseDurations(
+      rollPhraseDurations(
+        phrasesFor(city, districtCountForCity, light),
+        light ? STATUS_PHRASE_MS_LIGHT : STATUS_PHRASE_MS_FULL,
+      ),
     );
-    setPhraseDurations(durations);
-    const statusPhaseMs = durations.reduce((a, b) => a + b, 0);
     setProcessingPhase("status");
-    phaseTimersRef.current.push(
-      setTimeout(async () => {
-        // Wait for the API too, in case it is slower than the loading animation.
-        const out: any = await request;
-        if (token !== runTokenRef.current) return; // a newer run replaced this one
-        if (!out.ok) {
-          pushToast(out.e?.message || "The ranking service is unavailable right now. Please try again shortly.", "warn", 8000);
-          setProcessingPhase("idle");
-          return;
-        }
-        setApiResult(out.r.result);
-        setApiPortfolio(out.r.portfolio);
-        setRan(true);
-        setExpandedIds([]);
-        setSelectedDistrictId(null);
-        setProcessingPhase("done");
-        setHasRunBefore(true);
-      }, statusPhaseMs),
-    );
+    request.then((out: any) => {
+      const wait = Math.max(0, MIN_LOADER_MS - (Date.now() - startedAt));
+      phaseTimersRef.current.push(
+        setTimeout(() => {
+          if (token !== runTokenRef.current) return; // a newer run replaced this one
+          if (!out.ok) {
+            if (out.e?.name === "AbortError") return;
+            setRunError(out.e instanceof Loc8dError ? out.e.message : publicError(out.e, "loc8d/run"));
+            setProcessingPhase("idle");
+            return;
+          }
+          setApiResult(out.r.result);
+          setApiPortfolio(out.r.portfolio);
+          setRan(true);
+          setExpandedIds([]);
+          setSelectedDistrictId(null);
+          setProcessingPhase("done");
+          setHasRunBefore(true);
+        }, wait),
+      );
+    });
   };
 
   const cities = useMemo(() => (meta ? meta.cities.map((c) => c.city) : DEFAULT_CITIES), [meta]);
-  // If the chosen city is not on the API's list, fall back to the first one.
-  useEffect(() => {
-    if (cities.length > 0 && !cities.includes(city)) setCity(cities[0]);
-  }, [cities, city]);
+  // Every city stays selectable; the API list only supplies district counts.
   const districtCountForCity = useMemo(
     () => meta?.cities.find((c) => c.city === city)?.districts ?? 1,
     [meta, city],
@@ -240,13 +260,21 @@ export default function HomesEngine() {
     () => () => {
       clearPhaseTimers();
       clearTimeout(debounceRef.current);
+      abortRef.current?.abort();
     },
     [],
   );
 
+  // Warm the results code while the visitor is still filling in the form.
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((cb) => window.setTimeout(cb, 1500));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    const handle = idle(() => void preloadResultSections());
+    return () => cancel(handle);
+  }, []);
+
   // Normalize presentation-layer inputs to what the engine actually expects:
-  // capital in NGN. The Monte Carlo / scoring logic below never sees a
-  // currency, only this derived number.
+  // capital in NGN. The API never sees a display currency, only this derived number.
   const capitalNgn = capitalAmount * CURRENCIES[capitalCurrency].toNgn;
 
   // Capital-based soft paywall removed (2026-09-15): HOMES results are
@@ -256,16 +284,17 @@ export default function HomesEngine() {
   // pipeline from running at all above $3M for cost/compute reasons, not
   // as a monetization gate, and stays as-is per product decision.
 
-  // A valid manual override (positive number) takes precedence over the
-  // engine's own per-district search everywhere below.
+  // A valid manual override (at least the MIN_SEARCH_SQM floor) takes
+  // precedence over the engine's own per-district search everywhere below.
   const minSearchSqm = meta?.minSearchSqm ?? DEFAULT_MIN_SQM;
-  const maxPlotSqm = 1_000_000;
+  const maxLandSqm = MAX_LAND_SQM;
   const landOverrideValue = Number(landSizeOverrideSqm);
   const hasLandOverride =
     showLandOverride &&
     landSizeOverrideSqm !== "" &&
-    landOverrideValue >= minSearchSqm &&
-    landOverrideValue <= maxPlotSqm;
+    landOverrideValue >= minSearchSqm;
+  // Over the maximum: the run is blocked until the land size is reduced (message in the inputs panel).
+  const landTooLarge = landSizeOverrideSqm !== "" && landOverrideValue > maxLandSqm;
 
   // ---------- Currency switch: convert the displayed value, don't just relabel ----------
   // Anchors through the existing NGN-derived amount so no new conversion
@@ -280,10 +309,6 @@ export default function HomesEngine() {
         : Math.round(converted * 100) / 100;
     setCapitalCurrency(nextCurrency);
     setCapitalAmount(rounded);
-    pushToast(
-      `Converted ${CURRENCIES[capitalCurrency].symbol}${capitalAmount.toLocaleString()} → ${CURRENCIES[nextCurrency].symbol}${rounded.toLocaleString()} at today's rate`,
-      "info",
-    );
   };
   // (Removed: an unused, exact-duplicate "handleScenarioChange" used to
   // live here, dead code left over from a rename, identical to
@@ -300,16 +325,6 @@ export default function HomesEngine() {
     setLandUnit(nextUnit);
     if (landSizeOverrideSqm === "" || Number(landSizeOverrideSqm) <= 0) return;
     const sqm = Number(landSizeOverrideSqm);
-    const prevDisplay = sqm / landUnits[prevUnit].toSqm;
-    const nextDisplay = sqm / landUnits[nextUnit].toSqm;
-    const round = (n) =>
-      n >= 100
-        ? Math.round(n).toLocaleString()
-        : (Math.round(n * 100) / 100).toLocaleString();
-    pushToast(
-      `Converted ${round(prevDisplay)} ${landUnits[prevUnit].label} → ${round(nextDisplay)} ${landUnits[nextUnit].label}`,
-      "info",
-    );
     // landSizeOverrideSqm itself is unchanged, it's already the canonical m² value,
     // the input below re-derives its displayed number from it in the new unit.
   };
@@ -318,15 +333,12 @@ export default function HomesEngine() {
   const [apiResult, setApiResult] = useState(null);
   const [apiPortfolio, setApiPortfolio] = useState(null);
   const runTokenRef = useRef(0);
-  const isOverSoftCap = meta ? capitalNgn >= meta.softCapitalCeilingNgn : false;
+  // Worked out here, not from the API, so the prompt shows while typing even before /meta has loaded.
+  const isOverSoftCap = capitalNgn >= getSoftCapitalCeilingNgn();
   const result = ran ? apiResult : null;
 
-  // ---------- Portfolio mode (Markowitz split across districts) ----------
-  // Gated by isPortfolioEligible (capital comfortably clears the cost of
-  // more than one build). Reuses result.allEligibleScored so this doesn't
-  // redo the single-district land-size search / scoring pass -- it only
-  // re-runs the Monte Carlo for the top few candidates with shared shocks
-  // (see runPortfolioOptimization) so their ROI series are correlated.
+  // ---------- Portfolio mode ----------
+  // The API sends the portfolio ready-made once the budget is large enough to fund more than one build.
   const [portfolioTab, setPortfolioTab] = useState("balanced"); // "aggressive" | "balanced" | "conservative"
   const [portfolioPdfGenerating, setPortfolioPdfGenerating] = useState(false);
   // Downloading/sharing the stacked per-district detail cards shown for a
@@ -406,8 +418,7 @@ export default function HomesEngine() {
   // (see displayedSplit above), so this list can never disagree with it --
   // whether that's the default tier split or a user-selected cluster.
   //
-  // Falls back to the scenario-based allScenarioRanking below $1M / below
-  // the 1.5x multiple gate, where there's no portfolio/split to mirror.
+  // Falls back to the scenario-based allScenarioRanking when there is no portfolio/split to mirror.
   const portfolioLeaderboardEntries = useMemo(() => {
     if (!portfolio || !displayedSplit) return null;
     const pool = result?.allEligibleScored || [];
@@ -468,7 +479,7 @@ export default function HomesEngine() {
   // Cross-strategy radar: takes the #1 pick from each of the four ranking
   // modes (Best Value, Bigger Building, Peace of Mind, Fastest Payback) —
   // which can each be a different district, and plots all four on the same
-  // 8-indicator axes so you can see what you trade away by choosing one
+  // indicator axes so you can see what you trade away by choosing one
   // strategy over another, even when the underlying district changes.
   const MODE_COMPARISON = [
     { key: "eligible", label: "Best Value", color: T.accent },
@@ -607,6 +618,7 @@ export default function HomesEngine() {
   // scroll it into view. Runs after the tab switch commits so the card
   // exists in the DOM to scroll to.
   const [pendingScrollId, setPendingScrollId] = useState(null);
+  const forceScrollRef = useRef(false);
   // Which single district (if any) the user explicitly picked from the
   // "Best Location/Capital Ranked" list. Only this one renders in the
   // detail list below, picking a new one replaces it, and nothing shows
@@ -630,9 +642,18 @@ export default function HomesEngine() {
   }, [processingPhase]);
   useEffect(() => {
     if (!pendingScrollId) return;
-    const el =
-      document.getElementById(`district-row-${pendingScrollId}`) ||
-      document.getElementById(`district-${pendingScrollId}`);
+    const id = pendingScrollId;
+    const find = () =>
+      document.getElementById(`district-row-${id}`) || document.getElementById(`district-${id}`);
+    if (forceScrollRef.current) {
+      // Another option was open and is closing. Wait for its collapse animation (0.34s) to finish
+      // so the row has reached its final position, then bring it to the top (below the sticky header).
+      forceScrollRef.current = false;
+      window.setTimeout(() => find()?.scrollIntoView({ behavior: "smooth", block: "start" }), 380);
+      setPendingScrollId(null);
+      return;
+    }
+    const el = find();
     if (el) {
       // Only nudge the page when the row is off-screen or tucked under the
       // header; if it's already comfortably in view, the inline panel just
@@ -645,17 +666,9 @@ export default function HomesEngine() {
     }
   }, [pendingScrollId, activeList]);
   function jumpToDistrict(districtId, mode) {
-    if (mode !== viewMode) {
-      const label =
-        SCENARIO_MODES.find((m) => m.mode === mode)?.label ??
-        {
-          value: "Best Value",
-          building: "Bigger Building",
-          peace: "Peace of Mind",
-          payback: "Fastest Payback",
-        }[mode];
-      pushToast(`Switched to "${label}" to show this district`, "default");
-    }
+    // Opening one option while another is open closes the other, which shifts the page.
+    // In that case the newly opened row is always brought to the top of the visible page.
+    forceScrollRef.current = selectedDistrictId !== null && selectedDistrictId !== districtId;
     setViewMode(mode);
     setPendingScrollId(districtId);
     setSelectedDistrictId(districtId);
@@ -668,17 +681,35 @@ export default function HomesEngine() {
 
   const resultsReady =
     processingPhase === "done" && !!result && !result.overCapitalCeiling && !result.insufficientCapital;
-  // A finished run opens the results page; Back returns to the form.
-  useEffect(() => {
-    if (resultsReady) {
-      setView("results");
-      if (typeof window !== "undefined") window.scrollTo(0, 0);
-    }
-  }, [resultsReady]);
+  // A finished run opens the results page; Back returns to the form. The results page is a real history entry, so the
+  // browser or phone Back button returns to the form instead of leaving the app.
+  const resultsReadyRef = useRef(false);
+  resultsReadyRef.current = resultsReady;
   const goToView = (v) => {
+    if (typeof window !== "undefined") {
+      const onResults = window.history.state?.hm === "results";
+      if (v === "results" && !onResults) window.history.pushState({ hm: "results" }, "");
+      if (v === "form" && onResults) {
+        window.history.back(); // the popstate listener below shows the form
+        return;
+      }
+      window.scrollTo(0, 0);
+    }
     setView(v);
-    if (typeof window !== "undefined") window.scrollTo(0, 0);
   };
+  useEffect(() => {
+    if (resultsReady) goToView("results");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resultsReady]);
+  useEffect(() => {
+    const onPop = () => {
+      const onResults = window.history.state?.hm === "results";
+      setView(onResults && resultsReadyRef.current ? "results" : "form");
+      window.scrollTo(0, 0);
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   const engineCtx = {
     canViewResults: resultsReady && view === "form",
@@ -701,7 +732,6 @@ export default function HomesEngine() {
     clusterActionsGenerating,
     compareView,
     debounceRef,
-    dismissToast,
     displayedSplit,
     districtCountForCity,
     effectiveLeaderboardEntries,
@@ -724,7 +754,10 @@ export default function HomesEngine() {
     isCapitalValid,
     isMobile,
     isOverSoftCap,
+    runError,
     minSearchSqm,
+    maxLandSqm,
+    landTooLarge,
     jumpToDistrict,
     landOverrideValue,
     landSizeOverrideSqm,
@@ -741,7 +774,6 @@ export default function HomesEngine() {
     portfolioPdfGenerating,
     portfolioTab,
     processingPhase,
-    pushToast,
     radarData,
     ran,
     result,
@@ -779,12 +811,13 @@ export default function HomesEngine() {
     setShowToolkitPrompt,
     setThemeMode,
     setToasts,
+    pushToast,
+    toasts,
     setViewMode,
     showComparisonMobile,
     showLandOverride,
     showToolkitPrompt,
     themeMode,
-    toasts,
     user,
     viewMode,
     // TODO: no local variable named `district` exists at this scope, and it
@@ -837,6 +870,7 @@ export default function HomesEngine() {
             purely for readability, not because it has to be. */}
         {/* On-page ads are switched off: the AdUnit bars are intentionally not rendered. */}
         <HomesEngineHeader ctx={engineCtx} />
+        <ToastStack toasts={toasts} onDismiss={dismissToast} />
         {view === "form" || !resultsReady ? (
           <HomesEngineInputsSection ctx={engineCtx} />
         ) : (

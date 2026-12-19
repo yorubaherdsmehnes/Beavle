@@ -1,4 +1,3 @@
-import path from "node:path";
 import type { NextConfig } from "next";
 
 // The browser only ever talks to this site (the /api/engine proxy); it must never be able to reach the engine API or
@@ -8,10 +7,6 @@ const CSP = "connect-src 'self'; object-src 'none'; base-uri 'self'; form-action
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // @beavle/* workspace packages export raw TypeScript, so Next must compile them.
-  transpilePackages: ["@beavle/config", "@beavle/types", "@beavle/auth"],
-  // Pin the Turbopack root to the monorepo root so it can resolve workspace packages outside apps/estimos.
-  turbopack: { root: path.join(__dirname, "../..") },
   async headers() {
     return [
       {

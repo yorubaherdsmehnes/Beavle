@@ -1,7 +1,7 @@
 import { ModuleWordmark, type ModuleName } from "./ModuleWordmark";
 
 // Swaps each module and engine name in a piece of text for its wordmark (the module ones carry their TM mark).
-const NAMES = /(iDRAW|EstimOS|LOC8d|WaVES|SiteOS|OrbitOS|NCID|DCID|BMED)/g;
+const NAMES = /(iDRAW|EstimOS|LOC8d|SiteOS)/g;
 
 export function WithTm({ text }: { text: string }) {
   // split() with a capture group puts the matched names at the odd indexes.

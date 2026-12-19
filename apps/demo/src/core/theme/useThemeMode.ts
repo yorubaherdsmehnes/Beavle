@@ -2,20 +2,13 @@
 
 // src/core/theme/useThemeMode.ts
 //
-// Manifest 10, dark mode toggle + persistence.
+// Dark mode toggle + persistence.
 //
 // Applies `data-mode="dark" | "light"` on <html>, which is all
 // globals.css's [data-mode="dark"] block needs to flip every wave-*
 // token app-wide (see that file's comment block).
 //
-// Persistence: localStorage only, for now. The manifest calls for a
-// cross-device preference (a profiles column), not just local storage —
-// that needs a `profiles.theme_mode` migration and a write into
-// useProfile.ts's ProfileUpdate shape, neither of which exist yet and
-// aren't safe to fabricate against a schema I can't see. This hook is
-// written so that swap is additive: replace the two localStorage calls
-// below with a profile read/write once that column exists, nothing else
-// about the hook's shape needs to change.
+// Persistence: localStorage only.
 
 import { useCallback, useEffect, useState } from "react";
 

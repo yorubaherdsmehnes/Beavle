@@ -1,7 +1,7 @@
 # SiteOS demo (/siteos)
 
 The standalone SiteOS demo, folded into this app. It runs entirely in the visitor's browser (no server routes, no
-Supabase; state is in `localStorage` for 7 days).
+database; state is in `localStorage` for 7 days).
 
 - Screens: `src/app/siteos/**` (landing, `setup`, `project/*`). Layout and scoped Tailwind: `layout.tsx`, `siteos.css`.
 - Engine: `src/lib/siteos/` (`localEngine`, `demoApi`, `workspaceAdapter`, hash-chained audit record).

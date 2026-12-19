@@ -136,7 +136,7 @@ export function buildAiPrompt(args: BuildAiPromptArgs): string {
   lines.push("");
   lines.push(`Derived inputs: land ${fmtMoney(derived.landCost.value, currency)}/sqm, build ${fmtMoney(derived.buildCost.value, currency)}/sqm, occupancy ${pct(derived.occupancy.value)}, infra index ${Math.round(derived.infra.value)}, FAR ${derived.far.value}${derived.far.source ? ` (${derived.far.source})` : ""}, max floors ${derived.floors.value}${derived.floors.source ? ` (${derived.floors.source})` : ""}.`);
   lines.push("");
-  lines.push("Financial assumptions anchored to the live NCID Console. FAR marked VERIFIED comes from DCID DENSITY_RULES; all other FAR values are Tier-Estimated and unverified -- confirm with the relevant state planning authority before use in submissions.");
+  lines.push("FAR marked VERIFIED comes from verified local density rules; all other FAR values are estimates and unverified -- confirm with the relevant state planning authority before use in submissions.");
 
   return lines.join("\n");
 }

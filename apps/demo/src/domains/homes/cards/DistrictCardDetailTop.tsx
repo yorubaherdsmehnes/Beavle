@@ -22,12 +22,12 @@ export default function DistrictCardDetailTop({ ctx }) {
   });
   // Section eyebrow (Sales pace scenario): small caps, bold, so it reads as a heading.
   const labelStyle = {
-    fontSize: 14,
+    fontSize: 16,
     lineHeight: 1.25,
-    color: T.sec,
-    textTransform: "uppercase",
+    color: T.pri,
+    textTransform: "none",
     fontWeight: 700,
-    letterSpacing: 0.6,
+    letterSpacing: 0,
   };
   // Label for a figure: quiet sentence case, so the number is what you read first.
   const statLabel = {
@@ -100,30 +100,9 @@ export default function DistrictCardDetailTop({ ctx }) {
                         gridTemplateColumns: "repeat(3, 1fr)",
                         width: isMobile ? "100%" : "fit-content",
                         marginTop: 14,
-                        padding: 4,
-                        borderRadius: T.radius.pill,
-                        background: "color-mix(in srgb, #303438 7%, transparent)",
+                        borderBottom: `1px solid ${T.borderCard}`,
                       }}
                     >
-                      {/* Sliding thumb: glides between options instead of
-                          each button snapping its own background. */}
-                      <div
-                        aria-hidden
-                        style={{
-                          position: "absolute",
-                          top: 4,
-                          bottom: 4,
-                          left: 4,
-                          width: "calc((100% - 8px) / 3)",
-                          borderRadius: T.radius.pill,
-                          background: T.accent,
-                          boxShadow: T.shadowButton,
-                          transform: `translateX(${activeIdx * 100}%)`,
-                          transition:
-                            "transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)",
-                          pointerEvents: "none",
-                        }}
-                      />
                       {OPTS.map((opt, idx) => {
                         const isBaseOption = opt === district.absorption;
                         const isActive = idx === activeIdx;
@@ -150,12 +129,17 @@ export default function DistrictCardDetailTop({ ctx }) {
                               fontFamily: "inherit",
                               minHeight: 52,
                               padding: isMobile ? "8px 10px" : "8px 22px",
-                              borderRadius: T.radius.pill,
+                              borderRadius: 0,
                               cursor: "pointer",
-                              border: "none",
+                              borderTop: "none",
+                              borderLeft: "none",
+                              borderRight: "none",
+                              borderBottom: `2px solid ${isActive ? T.accent : "transparent"}`,
+                              marginBottom: -1,
                               background: "transparent",
-                              color: isActive ? T.accentOn : T.sec,
-                              transition: "color 0.24s ease",
+                              color: isActive ? T.accent : T.sec,
+                              fontWeight: isActive ? 700 : 600,
+                              transition: "color 0.2s ease, border-color 0.2s ease",
                               whiteSpace: "nowrap",
                               WebkitTapHighlightColor: "transparent",
                             }}
@@ -379,7 +363,7 @@ export default function DistrictCardDetailTop({ ctx }) {
               style={{
                 fontSize: 14,
                 color: T.dim,
-                textTransform: "uppercase",
+                textTransform: "none",
                 marginBottom: 10,
               }}
             >
@@ -466,7 +450,7 @@ export default function DistrictCardDetailTop({ ctx }) {
               style={{
                 fontSize: 14,
                 color: T.dim,
-                textTransform: "uppercase",
+                textTransform: "none",
                 marginBottom: 10,
               }}
             >
@@ -492,11 +476,9 @@ export default function DistrictCardDetailTop({ ctx }) {
                       display: "flex",
                       alignItems: "center",
                       gap: 10,
-                      padding: "6px 8px",
-                      background: T.raised,
-                      borderRadius: 8,
+                      padding: "6px 0",
+                      background: "transparent",
                       border: "none",
-                      boxShadow: T.shadowFloat,
                       animation: "fadeUp 0.26s ease-out both",
                       animationDelay: `${320 + i * 40}ms`,
                     }}

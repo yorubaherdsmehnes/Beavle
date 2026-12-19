@@ -1,0 +1,290 @@
+/* LOC8d Lite. Light only. Colours, type sizes and shapes come from ../theme.css so this page matches EstimOS and iDRAW:
+   titles --fs-title, card headings --fs-heading, text --fs-body, labels and hints --fs-small (14px, the floor). */
+.shell, .shell * { box-sizing: border-box; }
+.shell {
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-fraunces);
+  --bg: var(--ivory);
+  --surf: var(--surface);
+  --pri: var(--charcoal);
+  --sec: var(--muted);
+  --dim: var(--muted);
+  --accent: var(--terracotta);
+  --on: #fff;
+  --warn: #8a6420;
+  --track: color-mix(in srgb, var(--charcoal) 12%, transparent);
+  min-height: calc(100dvh - 69px);
+  margin: 0;
+  padding-bottom: 48px;
+  font-family: var(--font-body);
+  position: relative;
+  background: var(--ivory);
+  color: var(--pri);
+}
+.shell .hero, .shell .rhead, .shell .wrap { position: relative; z-index: 1; }
+/* The result is its own page: ivory like iDRAW and EstimOS, with no photo. */
+.shell[data-view="results"] { background: var(--bg); }
+.shell .rhead { padding: 10px 0 0; }
+.shell .rhead h1 { margin: 6px 0 0; font-size: var(--fs-figure); line-height: 1.1; font-weight: 700; color: var(--pri); }
+.shell .rhead p { margin: 8px 0 0; font-size: var(--fs-body); color: var(--sec); }
+.shell h1, .shell h2, .shell h3, .shell .line strong, .shell .ring b { font-family: var(--font-display); }
+.shell .kicker { font-family: var(--font-body); }
+.shell .wrap { max-width: 640px; margin: 0 auto; padding: 0 20px; }
+
+/* Page head: no fill, so the photo shows through. Only the title and one line, so the eye goes straight to the form. */
+.shell .hero { padding: 10px 0 80px; color: var(--pri); background: transparent; }
+.shell .hero h1 { margin: 6px 0 0; font-size: var(--fs-figure); line-height: 1.1; font-weight: 700; color: var(--pri); }
+.shell .hero p { margin: 8px 0 0; font-size: var(--fs-body); color: var(--sec); max-width: 24em; }
+
+/* Form card: frosted white, so the photo shows faintly under it. Attention order inside it: budget, then the button, then the rest. */
+.shell .form-wrap { position: relative; margin-top: -46px; }
+.shell .form, .shell .results { display: flex; flex-direction: column; gap: 12px; }
+.shell .card.form-card { gap: 22px; padding: 24px 20px 22px; border-radius: 26px; animation: none;
+  background: rgba(255, 255, 255, .95); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  border: 1px solid rgba(16, 60, 55, .08);
+  box-shadow: 0 2px 4px rgba(16, 60, 55, .05), 0 20px 44px rgba(16, 60, 55, .12); }
+.shell .results { margin-top: 20px; }
+.shell .field { display: flex; flex-direction: column; gap: 8px; }
+.shell .lbl { display: flex; align-items: center; gap: 8px; font-size: var(--fs-small); font-weight: 600; letter-spacing: .02em; color: var(--sec); }
+.shell .field-main .lbl { color: var(--pri); font-weight: 700; }
+.shell .lbl em { margin-left: auto; font-style: normal; font-weight: 500; color: var(--dim); }
+
+/* Secondary controls: quiet, light edges */
+.shell input, .shell select {
+  height: 48px; min-width: 0; padding: 0 16px;
+  border-radius: 14px; border: 1px solid #e4ddcf; background: #fbf9f4; color: var(--pri);
+  font: 600 var(--fs-body) var(--font-body);
+}
+.shell input::placeholder { font-weight: 400; color: var(--dim); opacity: .75; }
+.shell input:focus { border-color: var(--teal); background: #fff; box-shadow: 0 0 0 3px color-mix(in srgb, var(--teal) 18%, transparent); }
+.shell input:focus-visible, .shell select:focus-visible, .shell button:focus-visible, .shell a:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* Budget: the EstimOS control look. A recessed ivory tray holding raised white pieces: the currency button and the amount. */
+.shell .money { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px; border: 1px solid var(--line-strong); border-radius: var(--radius-control);
+  background: var(--ivory); box-shadow: var(--shadow-input-inset); transition: border-color .2s var(--ease-smooth), box-shadow .2s var(--ease-smooth); }
+.shell .money:focus-within { border-color: var(--teal); box-shadow: var(--shadow-input-inset), 0 0 0 1px var(--teal); }
+.shell .money[data-invalid="1"] { border-color: var(--terracotta); box-shadow: var(--shadow-input-inset), 0 0 0 1px var(--terracotta); }
+.shell .cur-dd { position: relative; flex: none; }
+.shell .cur-btn { display: flex; align-items: center; justify-content: space-between; gap: 8px; height: 48px; min-width: 96px; padding: 0 12px 0 16px;
+  border: 0; border-radius: 12px; background: var(--surface); box-shadow: var(--shadow-button); color: var(--charcoal); font: 700 var(--fs-body) var(--font-body); text-align: left; cursor: pointer; }
+.shell .cur-btn .chev { flex: none; color: var(--muted); transition: transform .2s var(--ease-smooth); }
+.shell .cur-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.shell .cur-list { position: absolute; z-index: 30; left: 0; top: calc(100% + 10px); width: 220px; max-width: calc(100vw - 40px); margin: 0; padding: 6px; list-style: none;
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 14px; box-shadow: var(--shadow-lift); outline: 0; animation: loc8d-up .15s ease-out both; }
+.shell .cur-opt { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; color: var(--pri); font: 600 var(--fs-body) var(--font-body); cursor: pointer; }
+.shell .cur-opt .l { flex: none; }
+.shell .cur-opt .m { flex: 1; min-width: 0; font-size: var(--fs-small); font-weight: 500; color: var(--sec); }
+.shell .cur-opt .ck { flex: none; color: var(--terracotta); }
+.shell .cur-opt.active { background: var(--teal-tint); }
+.shell .cur-opt[aria-selected="true"] .l { color: var(--terracotta); }
+.shell .money input { flex: 1; height: 48px; padding: 0 8px; border: 0; border-radius: 0; background: transparent; box-shadow: none; color: var(--teal);
+  font: 700 var(--fs-heading) var(--font-body); font-variant-numeric: tabular-nums; }
+.shell .money input::placeholder { color: var(--dim); font-size: var(--fs-body); font-weight: 500; }
+.shell .money input:focus { box-shadow: none; background: transparent; }
+
+/* City: a quiet toggle, a white pill sliding on a tinted track */
+.shell .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 14px; background: var(--teal-tint); }
+.shell .seg::before { content: ""; position: absolute; inset: 4px auto 4px 4px; width: calc(50% - 4px); border-radius: 10px; background: #fff; box-shadow: 0 1px 3px rgba(16, 60, 55, .18); transition: transform .35s cubic-bezier(.3, 1.3, .5, 1); }
+.shell .seg[data-on="1"]::before { transform: translateX(100%); }
+.shell .seg button { position: relative; height: 40px; border: 0; background: none; color: var(--sec); font: 600 var(--fs-body) var(--font-body); cursor: pointer; transition: color .2s; }
+.shell .seg button[aria-pressed=true] { color: var(--teal); font-weight: 700; }
+
+/* Primary button: the loudest thing on the page once the form is ready; a calm, flat placeholder until then. */
+.shell .cta {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 58px; padding: 0 20px;
+  border: 0; border-radius: 999px; background: var(--accent); color: var(--on);
+  box-shadow: var(--shadow-button);
+  font: 700 var(--fs-body) var(--font-body); letter-spacing: .01em; text-align: center; text-decoration: none; cursor: pointer;
+  transition: background-color .2s, transform .15s, box-shadow .2s;
+}
+.shell .cta::after { content: "\2192"; margin-left: 10px; transition: transform .2s; }
+.shell .cta:hover { background: var(--terracotta-dark); }
+.shell .cta:hover::after { transform: translateX(4px); }
+.shell .cta:active { transform: translateY(1px); box-shadow: var(--shadow-button-active); }
+.shell .cta:disabled { opacity: 1; background: color-mix(in srgb, var(--teal) 10%, #fff); color: var(--dim); box-shadow: none; cursor: not-allowed; }
+.shell .cta:disabled::after { display: none; }
+
+/* Result actions, same pair as EstimOS: a filled terracotta "Download summary" over an outlined teal "Get the full estimate". */
+.shell .actions { display: flex; flex-direction: column; gap: 10px; }
+.shell .act {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; padding: 0 20px;
+  border-radius: 999px; font: 600 var(--fs-body) var(--font-body); text-align: center; text-decoration: none; cursor: pointer;
+  transition: background-color .2s, transform .15s;
+}
+.shell .act:active { transform: translateY(1px); }
+.shell .act.primary { border: 0; background: var(--terracotta); color: #fff; }
+.shell .act.primary:hover { background: var(--terracotta-dark); }
+.shell .act.primary:disabled { opacity: .7; cursor: progress; }
+.shell .act.secondary { border: 1px solid var(--teal); background: transparent; color: var(--teal); }
+.shell .act.secondary:hover { background: var(--teal-tint); }
+.shell .actions .warn { text-align: center; }
+
+.shell .warn { margin: 0; font-size: var(--fs-small); color: var(--warn); }
+.shell .warn a { color: inherit; }
+.shell .dim { font-size: var(--fs-small); color: var(--dim); }
+.shell .hint { min-height: 20px; display: flex; align-items: center; margin-top: -10px; }
+.shell .hint p { margin: 0; line-height: 1.4; }
+.shell .link { background: none; border: 0; padding: 0; color: var(--teal); font: 700 var(--fs-small) var(--font-body); text-align: left; text-decoration: underline; cursor: pointer; }
+
+/* Cards */
+.shell .card { padding: 18px; background: var(--surf); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); animation: loc8d-up .45s ease-out both; }
+.shell .card h3 { margin: 0 0 14px; font-size: var(--fs-heading); }
+.shell .card .dim { margin: 14px 0 0; }
+
+/* Result: three levels. 1) the doughnut and the one number that matters, 2) the
+   stages and costs, tucked into two collapsible sections, 3) the button. Sizes step down on short screens. */
+.shell .hero-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; padding: 18px; border: 0; color: #fff; background: linear-gradient(160deg, #17504d, var(--teal)); }
+.shell .ring { width: 96px; height: 96px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background: radial-gradient(closest-side, #17504d 80%, transparent 81%), conic-gradient(#f2b59f calc(var(--p) * 1%), rgba(255,255,255,.14) 0); }
+.shell .ring b { font: 700 var(--fs-title)/1.1 var(--font-display); color: #fff; }
+.shell .ring small { font-size: var(--fs-small); line-height: 1.1; color: rgba(255,255,255,.68); }
+.shell .hero-text { min-width: 0; }
+/* Hierarchy: context line (quiet) > verdict (status, heading size) > the one headline figure (largest). */
+.shell .hero-card .meta { grid-column: 1 / -1; margin: 0; min-width: 0; font-size: var(--fs-small); line-height: 1.3; color: rgba(255,255,255,.68); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell .hero-text h2 { margin: 0; font-size: var(--fs-heading); line-height: 1.25; font-weight: 600; color: rgba(255,255,255,.94); }
+.shell .key { display: flex; flex-direction: column; gap: 4px; margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.16); }
+.shell .key span { font-size: var(--fs-small); line-height: 1.2; color: rgba(255,255,255,.7); }
+.shell .key strong { font: 700 var(--fs-figure)/1.05 var(--font-display); letter-spacing: -.01em; font-variant-numeric: tabular-nums; white-space: nowrap; color: #fff; }
+
+.shell .acc { padding: 0; overflow: hidden; }
+.shell .acc-item + .acc-item { border-top: 1px solid var(--line); }
+.shell .acc-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 18px; background: none; border: 0; color: var(--pri); font: 700 var(--fs-body) var(--font-body); text-align: left; cursor: pointer; }
+.shell .acc-head span { flex: 1; }
+.shell .acc-head em { font-style: normal; font-weight: 600; font-size: var(--fs-small); line-height: 1; color: var(--teal); background: var(--teal-tint); padding: 5px 10px; margin-left: auto; border-radius: 999px; }
+.shell .acc-head svg { flex: none; color: var(--dim); transition: transform .2s; }
+.shell .acc-head[aria-expanded="true"] svg { transform: rotate(180deg); }
+.shell .acc-body { padding: 4px 18px 18px; animation: loc8d-up .25s ease-out both; }
+
+/* Build stages: name is the anchor, cost is supporting, a status dot and bar show how far the budget reaches. */
+.shell .stages { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: clamp(9px, 1.7dvh, 15px); }
+.shell .stage-top { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 7px; font-size: var(--fs-body); line-height: 1.25; }
+.shell .stage-name { display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 600; color: var(--pri); }
+.shell .stage-top b { font-size: var(--fs-small); font-weight: 500; color: var(--sec); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.shell .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid var(--teal); background: transparent; transform: translateY(1px); }
+.shell .stages li[data-state="full"] .dot { background: var(--teal); }
+.shell .stages li[data-state="part"] .dot { background: linear-gradient(90deg, var(--teal) 50%, transparent 50%); }
+.shell .stages li[data-state="none"] .dot { border-color: color-mix(in srgb, var(--charcoal) 28%, transparent); }
+.shell .stages li[data-state="none"] .stage-name { font-weight: 500; color: var(--sec); }
+.shell .stages li[data-state="none"] .stage-top b { color: var(--dim); }
+.shell .track { height: 6px; border-radius: 6px; background: color-mix(in srgb, var(--charcoal) 9%, transparent); overflow: hidden; }
+.shell .track i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, var(--teal), color-mix(in srgb, var(--teal) 70%, #6fc3b8)); transform-origin: left; animation: loc8d-grow .6s ease-out both; }
+
+/* Cost breakdown: land and build are the two parts of the total; the bar shows their split. */
+.shell .split { display: flex; height: 6px; margin: 6px 0 16px; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, var(--terracotta) 55%, #fff); }
+.shell .split i { display: block; height: 100%; background: var(--teal); transform-origin: left; animation: loc8d-grow .6s ease-out both; }
+.shell .costs { display: grid; gap: 12px; margin: 0; }
+.shell .costs div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.shell .costs dt { display: flex; align-items: center; gap: 8px; font-size: var(--fs-small); color: var(--sec); }
+.shell .costs dd { margin: 0; font-size: var(--fs-body); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.shell .costs .c-land dt::before, .shell .costs .c-build dt::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 3px; }
+.shell .costs .c-land dt::before { background: var(--teal); }
+.shell .costs .c-build dt::before { background: color-mix(in srgb, var(--terracotta) 55%, #fff); }
+.shell .costs .c-total { margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line); }
+.shell .costs .c-total dt { font-weight: 700; color: var(--pri); }
+.shell .costs .c-total dd { font-size: var(--fs-heading); font-weight: 700; }
+.shell .costs .c-budget dd { font-weight: 500; color: var(--sec); }
+.shell .fine { margin: 0; font-size: var(--fs-small); line-height: 1.35; color: var(--dim); }
+.shell .fine-in { margin-top: 12px; }
+.shell .fine-out { display: none; }
+
+/* The result page is a normal scrolling page. */
+.shell[data-view="results"] { min-height: calc(100dvh - 69px); padding-bottom: 32px; overflow: visible; }
+.shell[data-view="results"] .rhead { padding: 6px 0 0; }
+.shell[data-view="results"] .rhead .mod-eyebrow { margin-bottom: 8px; }
+.shell[data-view="results"] .results { width: 100%; margin: 0 auto; padding-bottom: 8px; }
+
+/* Short screens (the default tier on a phone): smaller doughnut and type, no meta line, tight rows. */
+@media (max-height: 700px) {
+  .shell .hero-card { gap: 14px; padding: 12px 16px; }
+  .shell .ring { width: 78px; height: 78px; }
+  .shell .ring b { font-size: var(--fs-heading); }
+  .shell .hero-card .meta { display: none; }
+  .shell .hero-text h2 { font-size: var(--fs-body); }
+  .shell .key { margin-top: 8px; padding-top: 8px; }
+  .shell .key strong { font-size: var(--fs-figure); }
+  .shell .acc-head { min-height: 44px; }
+  .shell .acc-body { padding-bottom: 12px; }
+  .shell .stage-top { margin-bottom: 3px; }
+  .shell .cta { min-height: 48px; }
+  .shell .act { min-height: 46px; }
+  .shell .actions { gap: 8px; }
+}
+/* Tall screens: room for the district line and the note under the cards. */
+@media (min-height: 701px) {
+  .shell .fine-out { display: block; }
+  .shell .fine-in { display: none; }
+}
+
+/* Working screen and skeletons */
+.shell .overlay { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; text-align: center;
+  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(6px); font-size: var(--fs-body); }
+.shell .overlay p { margin: 0; animation: loc8d-up .3s ease-out; }
+.shell .bars { display: flex; gap: 6px; height: 36px; }
+.shell .bars i { width: 6px; border-radius: 3px; background: var(--accent); transform-origin: bottom; animation: loc8d-bar 1s ease-in-out infinite; }
+.shell .pips { display: flex; gap: 6px; }
+.shell .pips i { width: 6px; height: 5px; border-radius: 3px; background: var(--track); }
+.shell .pips i.on { background: var(--accent); }
+.shell .skel { border-radius: 16px; background: linear-gradient(100deg, #30343814 30%, #30343828 50%, #30343814 70%) 0 0 / 200% 100%; animation: loc8d-shimmer 1.2s linear infinite; }
+
+/* Error screen (data service unavailable) */
+.shell [role=alert] { max-width: 28rem; margin: 64px auto; padding: 24px; text-align: center; border: 1px solid var(--line); border-radius: 16px; background: var(--surf); }
+.shell [role=alert] h1 { margin: 0 0 8px; font-size: var(--fs-title); color: var(--pri); }
+.shell [role=alert] p { margin: 8px 0 0; font-size: var(--fs-body); color: var(--sec); }
+.shell [role=alert] button { margin-top: 20px; min-height: 52px; padding: 0 28px; border: 0; border-radius: 999px; background: var(--accent); color: var(--on); font: 600 var(--fs-body) var(--font-body); cursor: pointer; }
+.shell [role=alert] button:disabled { opacity: .6; }
+.shell [role=alert] .detail { word-break: break-word; font-family: ui-monospace, monospace; font-size: var(--fs-small); color: var(--dim); }
+
+@keyframes loc8d-up { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+@keyframes loc8d-grow { from { transform: scaleX(0); } }
+@keyframes loc8d-bar { 0%, 100% { transform: scaleY(.32); opacity: .55; } 50% { transform: scaleY(1); opacity: 1; } }
+@keyframes loc8d-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .shell, .shell *, .shell *::before { animation: none !important; transition: none !important; } }
+
+/* ---- Results and page chrome in the EstimOS / iDRAW look ----
+   Scoped to .hm-shell. The inputs panel (.hm-inputs) deliberately keeps the HOMES look. */
+.hm-shell :is(button, a, input, select, [tabindex]):focus-visible:not(.hm-inputs *) { outline: 2px solid var(--teal); outline-offset: 2px; }
+.hm-shell { -webkit-font-smoothing: antialiased; }
+.hm-shell ::selection { background: var(--teal-tint); }
+
+/* ---- Results page: the step header from EstimOS, flat on the page (no framed card) ---- */
+.hm-results { width: 100%; max-width: 760px; margin: 0 auto; padding: 0 0 40px; }
+.hm-results-head { padding: 20px 20px 0; }
+.hm-results-head h1 { margin: 16px 0 0; font: 700 var(--fs-title) / 1.2 Georgia, "Times New Roman", serif; color: var(--charcoal); }
+.hm-results-head p { margin: 6px 0 0; font-size: var(--fs-body); line-height: 1.4; color: var(--muted); }
+.hm-results-body { display: flex; flex-direction: column; padding: 20px 20px 0; }
+@media (min-width: 1024px) { .hm-results { max-width: 900px; } }
+
+/* ---- Top bar: Beavle wordmark left; product pill and beavle.com link right (desktop). Below 768px: wordmark | product. ---- */
+.app-header { position: sticky; top: 0; z-index: 20; height: 69px; background: var(--ivory); color: var(--charcoal); border-bottom: 1px solid var(--line); }
+.app-header-inner { display: flex; align-items: center; gap: 14px; height: 100%; max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+.app-header-brand { display: inline-flex; align-items: center; color: var(--charcoal); text-decoration: none; border-radius: 6px; }
+.app-header-brand .wm { height: 22px; margin-inline: 0; }
+.app-header-divider { width: 1px; height: 20px; background: var(--line-strong); }
+.app-header-product { display: inline-flex; align-items: center; font-size: 17px; line-height: 1; color: var(--charcoal); }
+.app-header-actions { display: none; margin-left: auto; align-items: center; gap: 12px; }
+.app-header-pill { display: inline-flex; align-items: center; height: 36px; padding: 0 18px; border-radius: 999px; font-size: 22px; line-height: 1;
+  color: var(--terracotta); background: color-mix(in srgb, var(--terracotta) 14%, var(--ivory)); }
+.app-header-link { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--terracotta);
+  font: 600 var(--fs-small) / 1 var(--font-inter), system-ui, sans-serif; color: var(--terracotta); text-decoration: none; transition: background-color 0.15s ease; }
+.app-header-link:hover { background: color-mix(in srgb, var(--terracotta) 8%, transparent); }
+.app-header-link svg { width: 12px; height: 12px; flex: none; }
+.app-header-brand:focus-visible, .app-header-link:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+@media (min-width: 768px) {
+  .app-header-divider, .app-header-product { display: none; }
+  .app-header-actions { display: flex; }
+}
+
+/* ---------- Perceived speed ---------- */
+/* Tapping never waits for a double-tap check, and never flashes the browser's grey highlight. */
+button, a, input, select, [role="button"] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* Press feedback comes from CSS, so touch screens (which skip mouse-down) get it too. */
+.hm-run-btn:active:not(:disabled) { transform: scale(0.98) !important; }
+/* The results page eases in instead of snapping into place. */
+@keyframes hmEnter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.hm-results { animation: hmEnter 0.26s ease-out both; }
+
+/* ---------- Notices (failed exports and similar) ---------- */
+.hm-toasts { position: fixed; left: 0; right: 0; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 1100; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 16px; pointer-events: none; }
+.hm-toast { pointer-events: auto; display: flex; align-items: flex-start; gap: 12px; max-width: 480px; padding: 12px 14px; border-radius: 14px; background: var(--charcoal, #303438); color: var(--ivory, #faf6ec); font-size: 14px; font-weight: 600; line-height: 1.4; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); user-select: text; animation: hmEnter 0.2s ease-out both; }
+.hm-toast button { flex-shrink: 0; display: grid; place-items: center; width: 28px; height: 28px; margin: -4px -6px -4px 0; border: 0; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .hm-results, .hm-toast { animation: none; } }

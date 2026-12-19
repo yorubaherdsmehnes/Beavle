@@ -2,19 +2,13 @@
 
 // src/shared/HideIfAdFree.tsx
 //
-// Manifest §4 Step 5 — Ad threshold rename + rank checks.
-//
-// Replaces HideIfPro.tsx. Hides promotional/ad content for users at or
+// Hides promotional/ad content for users at or
 // above the websiteAds threshold (rank >= 1, any paid tier). Name
 // reflects what the threshold actually means — "ad-free" — not the old
 // tier label "Pro" which is now one of 6 tiers.
 //
 // AD_FREE_THRESHOLDS.websiteAds = 1: any paid subscription removes
 // on-site promo banners/strips and the AdUnit.
-//
-// Call sites: replace <HideIfPro> with <HideIfAdFree> everywhere.
-// HideIfPro.tsx is kept as a re-export shim (see that file) so any
-// call site not yet updated still compiles.
 
 import type { ReactNode } from "react";
 import { useEntitlement } from "@/hooks/useEntitlement";

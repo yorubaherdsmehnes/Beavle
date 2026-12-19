@@ -1,14 +1,15 @@
-import { APPS } from "@beavle/config";
-import { AppHome } from "@beavle/ui";
-import { requireModule } from "@beavle/access/server";
+import type { Metadata } from "next";
+import HomesEngine from "@/domains/homes/engine/HomesEngine";
+import { AppHeader } from "@/components/AppHeader";
+import Providers from "./Providers";
 
-// Signed out -> account login. Signed in without loc8d in an active subscription -> account plans.
-export default async function Home() {
-  const { user } = await requireModule("loc8d");
+export const metadata: Metadata = { title: "Budget check" };
+
+export default function Page() {
   return (
-    <>
-      <AppHome app={APPS.find((a) => a.slug === "loc8d")!} />
-      <p style={{ fontFamily: "system-ui, sans-serif", padding: "0 3rem" }}>Signed in as <code>{user.email ?? user.id}</code></p>
-    </>
+    <Providers>
+      <AppHeader />
+      <HomesEngine />
+    </Providers>
   );
 }

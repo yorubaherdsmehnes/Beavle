@@ -206,7 +206,7 @@ export default function TrySetupPage() {
           </div>
           <div className="flex items-baseline justify-between gap-4 px-4 py-2">
             <dt className="text-sm text-wave-muted">Planned finish</dt>
-            <dd className="text-base font-semibold text-wave-ink">{preview.sched.finish ? formatDay(preview.sched.finish) : "Not set yet"}</dd>
+            <dd className="text-base font-semibold text-wave-ink">{formatDay(preview.sched.finish)}</dd>
           </div>
           <div className="flex items-baseline justify-between gap-4 px-4 py-2">
             <dt className="text-sm text-wave-muted">Project</dt>

@@ -55,6 +55,11 @@ describe("nothing proprietary in EstimOS", () => {
     }
   });
 
+  it("names no other Beavle product, package or internal document", () => {
+    for (const f of sources) expect(text(f), rel(f)).not.toMatch(/Manifest \d|@beavle\/|engine_pdf_|supabase|apps\/estimos|packages\/core/i);
+    expect(existsSync(join(ROOT, "src/shared")), "src/shared").toBe(false);
+  });
+
   it("keeps secrets out of tracked files", () => {
     const ignore = readFileSync(join(ROOT, ".gitignore"), "utf8");
     expect(ignore).toMatch(/^\.env$/m);

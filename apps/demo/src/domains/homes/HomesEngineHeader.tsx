@@ -3,7 +3,7 @@
 // Part of the HomesEngine module split. Page shell: hero background
 // layer, nav bar, title/subtitle, toast stack, and the toolkit upsell
 // prompt. Fed via the `engineCtx` bag built in HomesEngine.tsx.
-import { ToastStack, ToolkitPrompt } from "./engine/HomesEngine.Skeletons";
+import { ToolkitPrompt } from "./engine/HomesEngine.Skeletons";
 
 export default function HomesEngineHeader({ ctx }) {
   const {
@@ -150,25 +150,15 @@ export default function HomesEngineHeader({ ctx }) {
         @keyframes fadeUp { 0% { opacity: 0; transform: translateY(14px) scale(0.98); } 60% { opacity: 1; } 100% { opacity: 1; transform: translateY(0) scale(1); } }
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
         @keyframes shimmerSweep { 0% { background-position: 120% 0; } 100% { background-position: -120% 0; } }
-        @keyframes toastIn { from { opacity: 0; transform: translate(-50%, -6px); } to { opacity: 1; transform: translate(-50%, 0); } }
         @keyframes chartBarGrow { 0%, 100% { transform: scaleY(0.32); opacity: 0.55; } 50% { transform: scaleY(1); opacity: 1; } }
         @keyframes chartLoaderFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
         .content-fade { animation: fadeUp 0.28s ease-out both; }
       `}</style>
 
-        <ToastStack toasts={toasts} onDismiss={dismissToast} />
-
         {showToolkitPrompt && (
           <ToolkitPrompt
             onClose={() => setShowToolkitPrompt(false)}
-            onContinue={() => {
-              window.open(
-                "https://app.beavle.com/viability",
-                "_blank",
-                "noopener,noreferrer",
-              );
-              setShowToolkitPrompt(false);
-            }}
+            onContinue={() => setShowToolkitPrompt(false)}
           />
         )}
     </>

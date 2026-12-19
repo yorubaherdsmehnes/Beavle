@@ -165,19 +165,10 @@ function DistrictCard({
     return { data: rounded, decimals };
   };
 
-  // Scenario override re-runs the unit-mix + 24-month funding-gap layers only
-  // (fast, deterministic) against a hypothetical absorption speed for this
-  // district, it does NOT re-run the 400-iteration Monte Carlo, so NPV/ROI/
-  // overrun figures above stay pinned to the district's real, scored
-  // absorption profile. This is a stress test on financing shape, not a
-  // re-score of the district.
+  // A scenario override only changes the financing view. The API sends those views ready-made, so the district's
+  // scored figures stay as they are.
   const effective = useMemo(() => {
-    // Funding notes are re-formatted for the currently selected display
-    // currency every time, cheap (it's just text formatting over numbers
-    // already computed in NGN), so it never requires re-running the Monte
-    // Carlo engine, but it does mean the notes always match what's on
-    // screen instead of staying pinned to whatever currency was picked
-    // when the district was first scored.
+    // Funding notes are re-formatted for the selected display currency each time.
     if (scenario === "Base")
       return {
         unitMix,
@@ -224,11 +215,8 @@ function DistrictCard({
         embedded
           ? { borderRadius: T.radius.lg, background: "transparent" }
           : {
-              borderRadius: T.radius.lg,
-              background: T.surf,
-              overflow: "hidden",
-              boxShadow: T.shadowCard,
-              marginBottom: 24,
+              background: "transparent",
+              borderBottom: `1px solid ${T.borderCard}`,
             }
       }
     >
@@ -241,7 +229,7 @@ function DistrictCard({
           display: "flex",
           alignItems: "center",
           gap: 16,
-          padding: "16px",
+          padding: "18px 0",
           background: "none",
           border: "none",
           cursor: "pointer",
@@ -328,8 +316,7 @@ function DistrictCard({
             embedded
               ? { padding: 0 }
               : {
-                  padding: `0 ${isMobile ? 20 : 28}px ${isMobile ? 20 : 24}px`,
-                  borderTop: `1px solid ${T.border}`,
+                  padding: `0 0 ${isMobile ? 24 : 28}px`,
                 }
           }
         >

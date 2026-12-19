@@ -2,9 +2,8 @@
 "use client";
 // Part of the HomesEngine module split (see HomesEngine.tsx for the entry
 // point). Theming, mobile breakpoint hook, currency / land-unit constants,
-// NCID indicator plumbing, per-district derivation helpers (land cost,
-// build cost, occupancy, infra, FAR, floors, unit mix), and the shared
-// financial-assumption / RNG getters.
+// per-district display helpers, and land-unit and currency helpers.
+import { LITE } from "@/config/lite";
 import { useState, useEffect, useLayoutEffect, useContext, createContext } from "react";
 import { RATES_FROM_NGN } from "@/lib/currency";
 
@@ -430,28 +429,8 @@ export function formatLandSize(sqm, unit, city) {
 }
 
 // ---------- Currency conversion ----------
-// Rates come from src/lib/currency.ts, the one place in the
-// project that fetches and holds the NGN exchange table (see that file:
-// it's now populated from a live FX API and refreshed daily, replacing the
-// old manually-updated static table). HOMES used to keep its own separate
-// hardcoded copy here (USD 1500 / EUR 1750 / GBP 2000), which had already
-// drifted from the simulator's numbers (USD 1550 / EUR 1680 / GBP 1960),
-// two sources of truth silently disagreeing. Reading from the shared table
-// means HOMES and the simulator always quote the same rate, and there's one
-// place the live fetch needs to land instead of several.
-//
-// IMPORTANT: `toNgn` below is a getter, not a plain number. currency.ts's
-// live rates arrive asynchronously (after a Supabase round-trip) and
-// mutate RATES_FROM_NGN *in place* once they land -- if these were plain
-// values computed once at module-evaluation time (`1 / RATES_FROM_NGN.USD`
-// as a static property), they'd permanently freeze whatever rate happened
-// to be in RATES_FROM_NGN at the instant this module was first imported
-// (almost always the hardcoded fallback, since that import happens
-// synchronously and the live fetch hasn't resolved yet) and never update
-// even after a successful refresh. Getters make every `CURRENCIES[code]
-// .toNgn` read go back to RATES_FROM_NGN live, at zero cost to the ~8
-// existing call sites across HOMES, none of which need to change since
-// property access (`.toNgn`) and getter access look identical to callers.
+// Rates come from src/lib/currency.ts, the one place that holds the NGN exchange table. `toNgn` is a getter on purpose:
+// the live rates arrive after first render and update that table in place, so every read must go back to it.
 export const CURRENCIES = {
   NGN: { label: "NGN", symbol: "₦", get toNgn() { return 1; } },
   USD: { label: "USD", symbol: "$", get toNgn() { return 1 / RATES_FROM_NGN.USD; } },
@@ -460,28 +439,27 @@ export const CURRENCIES = {
 };
 
 // ---------- Soft capital ceiling ----------
-// HOMES is a quick screener for a single build/plot, not a portfolio-scale
-// underwriting tool. Above this ceiling the input stops being a realistic
-// "one project" budget and the right tool is WaVES's Viability Engine, which
-// is built for that scale. The ceiling is expressed in USD terms ($3,000,000)
-// and converted through the same shared rate table CURRENCIES already reads
-// from, so it means the same real amount no matter which currency the user
-// typed in. When it's crossed, the engine deliberately never runs the
-// Monte Carlo / scoring pipeline below -- there's nothing to compute, only
-// a redirect.
-//
-// Same live-rate concern as CURRENCIES above applies here: this has to be
-// computed fresh on every read, not once at import time, or it freezes on
-// the fallback rate forever. A plain exported `const` can't do that (ESM
-// bindings aren't re-evaluated on each import), so this is a function --
-// its one call site (HomesEngine.tsx) calls it instead of reading a value.
-export const SOFT_CAPITAL_CEILING_USD = 100000; // LOC8d demo cap: $100,000
+// The API decides the real ceiling (see Loc8dMeta). This is only the fallback used before the city list has loaded.
+// NEXT_PUBLIC_MAX_CAPITAL_USD overrides it: a positive number sets a different ceiling; 0, "none", "off" or
+// "unlimited" removes it. Unset or empty keeps the default.
+const DEFAULT_CEILING_USD = LITE.MAX_CAPITAL_USD; // DEMO: capped
+function resolveCeilingUsd(): number {
+  const raw = (process.env.NEXT_PUBLIC_MAX_CAPITAL_USD ?? "").trim().toLowerCase();
+  if (raw === "") return DEFAULT_CEILING_USD;
+  if (["0", "none", "off", "unlimited"].includes(raw)) return Infinity;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : DEFAULT_CEILING_USD;
+}
+export const SOFT_CAPITAL_CEILING_USD: number = LITE.MAX_CAPITAL_USD; // DEMO: fixed, no environment override
+/** Where the over-ceiling screen sends people. Override with NEXT_PUBLIC_WAVES_URL. */
+// DEMO: the over-limit screen links to the full LOC8d.
+export const WAVES_VIABILITY_URL: string = LITE.FULL_APP_URL;
 export function getSoftCapitalCeilingNgn(): number {
   return SOFT_CAPITAL_CEILING_USD / RATES_FROM_NGN.USD;
 }
+/** Top of the budget gauge in the inputs panel. Finite on purpose: the gauge is a log scale, so it uses $3M when there is no cap. */
+export const GAUGE_REFERENCE_USD = LITE.MAX_CAPITAL_USD; // DEMO
+export function getGaugeCeilingNgn(): number {
+  return Math.min(SOFT_CAPITAL_CEILING_USD, GAUGE_REFERENCE_USD) / RATES_FROM_NGN.USD;
+}
 
-// Free-tier capital paywall removed (2026-09-15): HOMES results are no
-// longer gated by capital size -- see exportGate.ts for the only gate
-// left (export count, not viewing). The $3M SOFT_CAPITAL_CEILING_USD
-// compute guard above is UNCHANGED, it's a cost guard, not a
-// monetization gate.

@@ -13,7 +13,7 @@ download the cost estimate as a PDF or spreadsheet.
 ## Where the numbers come from
 
 This repo holds **no rates, formulas, quantity ratios, building templates or geometry**. Every price and quantity is
-computed by the Beavle engine API (api.beavle.com). The app only draws what it is told.
+computed by the Beavle engine API (api.beavle.com). The app only draws what it is told. A snapshot carries cost and quantity per line, so the API's lite key must not return per-line costs: dividing one by the other gives the unit rate.
 
     Browser  ->  /api/engine/boq/...  (this app's server route)  ->  api.beavle.com   (key added server-side)
 
@@ -39,5 +39,5 @@ computed by the Beavle engine API (api.beavle.com). The app only draws what it i
 
 ## Changing rates or buildings
 
-Not here. Rates, formulas and templates are edited in the API repo (`packages/core/src/boq`). Template pictures live in
-`public/estimos/`; the Blender scripts that make them are kept with the API (`tools/estimos-renders`).
+Not here. Rates, formulas and templates are edited in the engine API's own repo. Template pictures live in
+`public/estimos/`; the scripts that make them are kept with the API.

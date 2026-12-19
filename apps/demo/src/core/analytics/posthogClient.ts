@@ -10,12 +10,7 @@
 // plus a tiny pre-init queue so early capture()/identify()/reset() calls
 // (which can fire before the dynamic import resolves) aren't lost.
 //
-// Session replay + autocapture are on by default, this app's whole point
-// is understanding how people actually move through the simulator, so we
-// want clicks/inputs/scroll depth captured without hand-instrumenting
-// every element up front. Custom events (see analytics.ts) layer on top
-// for the moments that matter (leaderboard scope switch, career
-// complete, verification funnel, etc).
+// Session replay and autocapture are on by default; custom events (see analytics.ts) layer on top.
 
 type PostHogLike = {
   init: (key: string, options: Record<string, unknown>) => void;

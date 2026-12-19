@@ -1,30 +1,20 @@
-# apps/site: the Beavle marketing site (www.beavle.com)
+# Beavle demos
 
-Next.js 16 (App Router) + Tailwind 4. Fully static: one route per page, SEO files and analytics.
+Next.js 16 (App Router). One site with a router page and four demos: LOC8d, EstimOS, iDRAW and SiteOS.
 
-    npm install            # from the repo root
-    npm run dev -w @beavle/site     # http://localhost:3000
-    npm test -w @beavle/site
+## LOC8d demo (`/loc8d`)
+The page body is the same code as the standalone LOC8d (`src/domains/homes`), with four differences:
 
-## Pages
-- `/` hero and links to everything else
-- `/suites`, `/suites/[slug]`: the three suites and a subscribe form for each (eazybuild, jv-desk, pd-viability)
-- `/modules`, `/modules/[slug]`: modules and engines on one page (NCID, DCID, BMED and the non-reliance notice under `#engines`), plus a preview per module
-- `/plots`, `/waves`: product pages. `/homes` redirects to `/plots`, `/engines` to `/modules#engines`
-- `/install`: a standalone screen with its own top bar (the site header, footer and floating Install button are hidden there by `ChromeGate`)
-- `/adverts`, `/help`, `/help/[topic]`, `/contact`, `/careers`, `/news`, `/data-security`, `/data-governance`, `/privacy`, `/terms`, `/cookies`
+- It is labelled DEMO: a strip under the site bar, and a DEMO mark on the PDF headers.
+- Abuja and Lagos only, one district each (Gwarinpa and Ajah), budgets up to $100,000 at a fixed ₦1,350/$, manual plot sizes 300 to 1,000 m².
+- No portfolio split.
+- The over-limit screen links to the full LOC8d.
 
-## Edit things here
-- `src/config/site.ts`: site name, URLs, tool links, page list (drives nav, footer, sitemap)
-- `src/config/landing.ts`: suites, modules, prices and copy for the home page. **Keep it equal to `packages/config`**: `src/config/catalog-drift.test.ts` fails if suites, prices, module lists or module wording differ
-- `src/app/*/page.tsx`: page copy
-- `.env.example`: every environment variable the site reads (all optional, all public)
+The limits are enforced on the server, in `src/app/api/engine/[...path]/route.ts`, not in the screens: the route rejects
+anything outside them before the API is called and trims the answer to the one demo district. `src/config/lite.ts` holds the numbers.
+`npm test` covers them (`src/app/api/engine/__tests__/loc8dDemo.test.ts`).
 
-## Fonts
-Inter is self-hosted from `src/app/fonts/` (it used to be read from `node_modules`, which breaks when npm moves packages to the repo root). Plus Jakarta Sans and JetBrains Mono come from Google Fonts at build time, so the build machine needs internet.
+No scoring, rates, market data or tuning numbers are in this app. They come from the Beavle engine API through the route above.
 
-## Analytics
-GA4, PostHog (proxied at `/ingest`), Microsoft Clarity and Bing UET load only when their env var is set. All calls go through `src/lib/analytics.ts`. There is no cookie banner: see `/privacy` and `/cookies`.
-
-## Legal
-`/privacy`, `/terms` and `/cookies` are drafts. Have a Nigerian lawyer review them before launch.
+## Environment (`.env.example`)
+`BEAVLE_API_URL` and `BEAVLE_LITE_API_KEY` are server-side only. Never prefix them with `NEXT_PUBLIC_`.
